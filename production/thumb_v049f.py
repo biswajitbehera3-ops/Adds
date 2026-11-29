@@ -31,6 +31,19 @@ rl = Image.new('RGBA', (W, H), (255, 230, 170, 255)); rl.putalpha(rim.point(lamb
 gs = Image.new('L', (W, H)); gd = ImageDraw.Draw(gs)
 for y in range(1740, H): gd.line([(0, y), (W, y)], fill=int(235 * min(1, (y - 1740) / 120)))
 c = Image.composite(Image.new('RGBA', (W, H), (14, 12, 12, 255)), c, gs); c.alpha_composite(t, (tx, ty))
+# ---- unified Vice City sunset grade (teal shadows, warm pink/orange highlights), like the official GTA VI art ----
+import numpy as np
+arr = np.asarray(c.convert('RGB')).astype(np.float32) / 255.0
+lum = (0.3 * arr[..., 0] + 0.59 * arr[..., 1] + 0.11 * arr[..., 2])[..., None]
+shadow = np.array([0.10, 0.22, 0.32]); high = np.array([1.00, 0.62, 0.55])
+graded = arr + (1 - lum) * (shadow - arr) * 0.22 + lum * (high - arr) * 0.18
+graded = np.clip((graded - 0.5) * 1.08 + 0.5, 0, 1)
+c = Image.fromarray((graded * 255).astype(np.uint8)).convert('RGBA')
+# soft sun light-leak from the top-left + vignette
+lk = Image.new('L', (W, H)); ImageDraw.Draw(lk).ellipse((-500, -300, 700, 900), fill=255)
+ll = Image.new('RGBA', (W, H), (255, 150, 110, 255)); ll.putalpha(lk.filter(ImageFilter.GaussianBlur(160)).point(lambda v: int(v * .45))); c.alpha_composite(ll)
+vg = Image.new('L', (W, H)); ImageDraw.Draw(vg).ellipse((-300, -200, W + 300, H + 200), fill=255)
+c = Image.composite(c, Image.new('RGBA', (W, H), (20, 6, 30, 255)), vg.filter(ImageFilter.GaussianBlur(220)))
 # top shade for text
 shade = Image.new('L', (W, H)); dd = ImageDraw.Draw(shade)
 for y in range(720): dd.line([(0, y), (W, y)], fill=int(170 * (1 - y / 720)))
@@ -38,8 +51,19 @@ c = Image.composite(Image.new('RGBA', (W, H), (10, 8, 20, 255)), c, shade); d = 
 def word(txt, y, size, fill, sw=12):
     f = A(size); w = d.textlength(txt, font=f)
     d.text(((W - w) / 2 + 7, y + 9), txt, font=f, fill=(0, 0, 0, 180)); d.text(((W - w) / 2, y), txt, font=f, fill=fill, stroke_width=sw, stroke_fill=(8, 8, 12))
-word('SECRET BUNKER', 250, 100, (255, 255, 255), 10)
-word('FREE TANK!', 360, 230, PINK)
+def grad_word(txt, y, size, top, bot, sw=13):
+    global c, d
+    f = A(size); w = d.textlength(txt, font=f); x = (W - w) / 2
+    d.text((x + 8, y + 10), txt, font=f, fill=(20, 0, 30, 190)); d.text((x, y), txt, font=f, fill=(20, 6, 34), stroke_width=sw, stroke_fill=(20, 6, 34))
+    m = Image.new('L', (W, H)); ImageDraw.Draw(m).text((x, y), txt, font=f, fill=255)
+    bb = m.getbbox(); g = Image.new('RGB', (1, H))
+    for yy in range(H):
+        k = min(1, max(0, (yy - bb[1]) / max(bb[3] - bb[1], 1))); g.putpixel((0, yy), tuple(int(top[i] + (bot[i] - top[i]) * k) for i in range(3)))
+    gl = g.resize((W, H)).convert('RGBA'); gl.putalpha(m); c.alpha_composite(gl)
+    hl = Image.new('RGBA', (W, H), (255, 255, 255, 255)); hl.putalpha(ImageChops.subtract(m, ImageChops.offset(m, 0, 5)).point(lambda v: int(v * .5))); c.alpha_composite(hl)
+    d = ImageDraw.Draw(c)
+word('SECRET BUNKER', 250, 96, (255, 255, 255), 10)
+grad_word('FREE TANK!', 360, 232, (255, 120, 220), (255, 150, 60))
 # keypad inset (code 1), top-right of the tank
 ix, iy, R = 870, 1040, 140
 ins = Image.new('RGBA', (2 * R, 2 * R), (24, 26, 24, 255)); idd = ImageDraw.Draw(ins)
@@ -49,7 +73,9 @@ for r_ in range(3):
     for k_ in range(3):
         bx = 62 + k_ * 56; by = 106 + r_ * 48; idd.rounded_rectangle((bx, by, bx + 46, by + 38), 7, fill=(70, 72, 66)); idd.text((bx + 15, by + 2), str(r_ * 3 + k_ + 1), font=A(28), fill=(220, 220, 210))
 cm = Image.new('L', ins.size); ImageDraw.Draw(cm).ellipse((0, 0, 2 * R, 2 * R), fill=255)
-d.ellipse((ix - R - 14, iy - R - 14, ix + R + 14, iy + R + 14), fill=RED); c.paste(ins, (ix - R, iy - R), cm)
+gw = Image.new('L', (W, H)); ImageDraw.Draw(gw).ellipse((ix - R - 30, iy - R - 30, ix + R + 30, iy + R + 30), fill=255)
+gl2 = Image.new('RGBA', (W, H), (255, 80, 160, 255)); gl2.putalpha(gw.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .55))); c.alpha_composite(gl2); d = ImageDraw.Draw(c)
+d.ellipse((ix - R - 14, iy - R - 14, ix + R + 14, iy + R + 14), fill=(255, 70, 170)); c.paste(ins, (ix - R, iy - R), cm)
 vi = Image.open('/tmp/claude-0/-home-user-Adds/2286a8c0-ed81-596f-88c3-0b00ce15c5a6/scratchpad/th43/vi_logo.png').convert('RGBA')
 vi = vi.resize((190, int(190 * vi.height / vi.width)), Image.LANCZOS); c.alpha_composite(vi, (40, 40))
 c.convert('RGB').save(OUT, quality=93); print('saved', OUT)
