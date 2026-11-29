@@ -1,4 +1,4 @@
-"""Thumbnail 049 v4 (9:16): Rockstar's official GTA VI cover art as the full background (kept as is, only a dark
+"""Thumbnail 049 v5 (9:16), text stack styled on ZoneX/Arekkz tank-bunker thumbnails. Based on v4: Rockstar's official GTA VI cover art as the full background (kept as is, only a dark
 fade at the bottom for legibility), 'FREE TANK' under the cover logo, the user's tank small at the bottom with a gold
 glow, and a small red-ringed keypad inset with the first code. Usage: python3 thumb_v049d.py <tank_cutout.png> <out.jpg>"""
 import sys
@@ -14,7 +14,11 @@ def word(txt, y, size, fill):
     f = A(size); w = d.textlength(txt, font=f)
     d.text(((W - w) / 2 + 8, y + 10), txt, font=f, fill=(0, 0, 0, 180))
     d.text(((W - w) / 2, y), txt, font=f, fill=fill, stroke_width=12, stroke_fill=(8, 8, 12))
-word('FREE TANK', 1250, 190, GOLD)
+# text stack in the style of the best tank/bunker thumbnails: small white label, huge magenta word, huge white word
+def word_at(txt, x, y, size, fill, sw=12):
+    f = A(size); d.text((x + 7, y + 9), txt, font=f, fill=(0, 0, 0, 180)); d.text((x, y), txt, font=f, fill=fill, stroke_width=sw, stroke_fill=(8, 8, 12))
+word('SECRET BUNKER', 1215, 92, (255, 255, 255))
+word('FREE TANK!', 1320, 200, (255, 60, 200))
 # small tank with gold backlight
 t = Image.open(TANK).convert('RGBA'); t = ImageEnhance.Contrast(t).enhance(1.1)
 tw = 560; t = t.resize((tw, int(tw * t.height / t.width)), Image.LANCZOS); tx, ty = 430, 1860 - t.height
