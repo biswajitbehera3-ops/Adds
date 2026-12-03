@@ -1,7 +1,15 @@
 LINES = [{"id": "L1", "who": "questioner", "roman": "Ruko ruko ruko... seedha bolo, ye ground stop hota kya hai?", "deva": "रुको रुको रुको... सीधा बोलो, ये ग्राउंड स्टॉप होता क्या है?", "mixed": "रुको रुको रुको... सीधा बोलो, ये ground stop होता क्या है?"}, {"id": "L2", "who": "genius", "roman": "Simple bhasha mein? Jab airport pe traffic bahut zyada ho jaye, toh order aata hai: abhi koi flight udaan nahi bharegi.", "deva": "सिंपल भाषा में? जब एयरपोर्ट पे ट्रैफ़िक बहुत ज़्यादा हो जाए, तो ऑर्डर आता है: अभी कोई फ़्लाइट उड़ान नहीं भरेगी।", "mixed": "Simple भाषा में? जब airport पे traffic बहुत ज़्यादा हो जाए, तो order आता है: अभी कोई flight उड़ान नहीं भरेगी।"}, {"id": "L3", "who": "genius", "roman": "Aur socho, ek chhota sa computer glitch, aur hazaaron flights ek saath ruk jaati hain!", "deva": "और सोचो, एक छोटा सा कंप्यूटर ग्लिच, और हज़ारों फ़्लाइट्स एक साथ रुक जाती हैं!", "mixed": "और सोचो, एक छोटा सा computer glitch, और हज़ारों flights एक साथ रुक जाती हैं!"}]
 # Voice test (CPU): Indic Parler-TTS (Apache-2.0) and OmniVoice (VoiceStudio's default engine, NON-COMMERCIAL weights,
 # reference only). Same 3 Hinglish lines as the local Kokoro test. Each engine runs in its own subprocess.
-import json, subprocess, sys, textwrap, time
+import json, os, subprocess, sys, textwrap, time
+# Indic Parler-TTS is gated on Hugging Face: the owner accepts its terms on huggingface.co and adds a read token
+# as the Kaggle secret HF_TOKEN (Add-ons > Secrets, switched on for this notebook). Never hard-code the token.
+try:
+    from kaggle_secrets import UserSecretsClient
+    os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+    print("HF token: found", flush=True)
+except Exception as e:
+    print("HF token: NOT found -", type(e).__name__, flush=True)
 json.dump(LINES, open("/kaggle/working/lines.json", "w"), ensure_ascii=False)
 PARLER = textwrap.dedent("""
 import json, time, torch, soundfile as sf
