@@ -18,20 +18,19 @@ except Exception as e:
     MODEL = "sdxl-base"
 pipe = pipe.to("cuda")
 # Each prompt must stay under CLIP's 77-token limit (v1 lost the outfits to truncation). Style + outfit come first.
-STYLE = "3d animated movie character, pixar disney style render, stylized realistic, soft studio light, plain light grey background"
-FACE = "young Indian woman, warm brown skin, big brown eyes, soft smile, long wavy chestnut hair"
-NEG = ("photo, photograph, real person, photorealistic skin pores, 2d, anime, sketch, deformed, extra fingers, bad hands, "
-       "multiple people, text, watermark, nsfw, cleavage, cropped head, cropped feet, close-up")
+STYLE = "3d animated movie character, pixar style render, soft studio light, plain grey background"
+FACE = "beautiful Indian woman, fair skin, attractive face, big brown eyes, soft smile, long wavy chestnut hair"
+BODY = "curvy healthy figure, full hips, upright confident posture"
+NEG = ("photo, photograph, real person, 2d, anime, sketch, deformed, extra fingers, bad hands, skinny, thin, slouching, "
+       "multiple people, text, watermark, nsfw, cleavage, revealing, cropped head, cropped feet, close-up, bindi, heavy jewellery")
 SHOTS = {
-    "full_cargo": (f"{STYLE}, full body shot head to toe, {FACE}, black sleeveless collared shirt, khaki cargo trousers, white heels, "
-                   "hands in pockets, standing", 832, 1216),
-    "full_blazer": (f"{STYLE}, full body shot head to toe, {FACE}, beige oversized blazer, white top, light blue wide jeans, "
-                    "white sneakers, standing", 832, 1216),
+    "full_cargo": (f"{STYLE}, full body head to toe, {FACE}, {BODY}, black sleeveless shirt, khaki cargo pants, white heels", 832, 1216),
+    "full_blazer": (f"{STYLE}, full body head to toe, {FACE}, {BODY}, beige blazer, white top, blue jeans, white sneakers", 832, 1216),
     "portrait": (f"{STYLE}, head and shoulders portrait, {FACE}, beige blazer, white top, thin gold necklace", 896, 1152),
 }
 tiles = []
 for name, (p, w, h) in SHOTS.items():
-    for seed in [101, 102, 103, 104]:
+    for seed in [201, 202, 203, 204]:
         img = pipe(prompt=p, negative_prompt=NEG, width=w, height=h, num_inference_steps=36, guidance_scale=6.5,
                    generator=torch.Generator("cuda").manual_seed(seed)).images[0]
         img.save(f"/kaggle/working/host_{name}_seed{seed}.png")
