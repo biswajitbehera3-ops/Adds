@@ -47,7 +47,7 @@ def run(pip, src, name):
     print(r.stdout[-6000:], r.stderr[-3000:], name, "done", round(time.time() - t), "s", flush=True)
 # v2: Parler only, in an isolated Python 3.11 venv (v1 clashed with Kaggle's transformers/protobuf). OmniVoice done in v1.
 VENV = ("pip install -q uv && uv venv -q /kaggle/working/pv --python 3.11 && "
-        "uv pip install -q --python /kaggle/working/pv/bin/python torch --index-url https://download.pytorch.org/whl/cpu && "
+        "uv pip install -q --python /kaggle/working/pv/bin/python torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu && "
         "uv pip install -q --python /kaggle/working/pv/bin/python git+https://github.com/huggingface/parler-tts.git soundfile 'protobuf<6'")
 r = subprocess.run(VENV, shell=True, capture_output=True, text=True); print("venv rc", r.returncode, r.stderr[-2500:], flush=True)
 open("/kaggle/working/_parler.py", "w").write(PARLER)
