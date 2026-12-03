@@ -1,0 +1,11 @@
+[
+ {"id":"L1","who":"questioner","roman":"Ruko ruko ruko... seedha bolo, ye ground stop hota kya hai?",
+  "deva":"रुको रुको रुको... सीधा बोलो, ये ग्राउंड स्टॉप होता क्या है?",
+  "mixed":"रुको रुको रुको... सीधा बोलो, ये ground stop होता क्या है?"},
+ {"id":"L2","who":"genius","roman":"Simple bhasha mein? Jab airport pe traffic bahut zyada ho jaye, toh order aata hai: abhi koi flight udaan nahi bharegi.",
+  "deva":"सिंपल भाषा में? जब एयरपोर्ट पे ट्रैफ़िक बहुत ज़्यादा हो जाए, तो ऑर्डर आता है: अभी कोई फ़्लाइट उड़ान नहीं भरेगी।",
+  "mixed":"Simple भाषा में? जब airport पे traffic बहुत ज़्यादा हो जाए, तो order आता है: अभी कोई flight उड़ान नहीं भरेगी।"},
+ {"id":"L3","who":"genius","roman":"Aur socho, ek chhota sa computer glitch, aur hazaaron flights ek saath ruk jaati hain!",
+  "deva":"और सोचो, एक छोटा सा कंप्यूटर ग्लिच, और हज़ारों फ़्लाइट्स एक साथ रुक जाती हैं!",
+  "mixed":"और सोचो, एक छोटा सा computer glitch, और हज़ारों flights एक साथ रुक जाती हैं!"}
+]
