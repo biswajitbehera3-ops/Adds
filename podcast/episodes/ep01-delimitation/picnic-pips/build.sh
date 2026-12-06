@@ -1,6 +1,6 @@
 #!/bin/sh
 # One command: Same Kids, New Lines (EP01 insert, Blob Simulation). Picture, foley mix, master, poster.
-#   sh build.sh            WORKERS=3 sh build.sh
+#   sh build.sh   (WORKERS=3 by default)
 set -e
 LIB=${LIB:-$HOME/lemo-opuscar}
 HERE=$(cd "$(dirname "$0")" && pwd)

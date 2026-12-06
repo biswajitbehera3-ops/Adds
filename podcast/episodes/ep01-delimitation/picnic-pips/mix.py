@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(LIB, 'core', 'audio'))
 import sfx
 from sfx import SR, add, t_, env_exp, noise, bp, lp, hp, norm
 
-ev = json.load(open(sys.argv[1])); DUR = 46.0
+ev = json.load(open(sys.argv[1])); ev = ev.get('ev', ev) if isinstance(ev, dict) else ev; DUR = 46.0
 buf = np.zeros((int(DUR * SR) + SR, 2), np.float32)
 rng = np.random.default_rng(3)
 
