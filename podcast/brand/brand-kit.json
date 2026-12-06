@@ -1,23 +1,25 @@
 {
  "channel": "[TBD channel name]",
- "status": "draft 2026-11-22 - colours taken from the studio plate and the Genius outfit; change freely",
+ "status": "2026-12-06: blue & yellow palette from the owner's reference image (replaces paper/amber/teal for graphics)",
  "colors": {
-  "primary": "#FFC83D",
+  "navy": "#041237",
+  "royal": "#193E8E",
+  "glow": "#3373CD",
+  "primary": "#E2BC3F",
+  "cream": "#F6F1E7",
   "news": "#FF4D4D",
-  "accent": "#2EC4B6",
-  "ink": "#111418",
-  "paper": "#F6F1E7",
-  "forest": "#1F3B2D",
   "true": "#7BC47F",
-  "slate": "#8A8F98"
+  "slate": "#8A8F98",
+  "ink": "#111418",
+  "background_gradient": "radial: #3373CD centre -> #2456AF -> #193E8E -> #041237 edges"
  },
  "hosts": {
   "genius": {
-   "color": "#FFC83D",
+   "color": "#E2BC3F",
    "label": "Ginny"
   },
   "questioner": {
-   "color": "#2EC4B6",
+   "color": "#3373CD",
    "label": "Kenny"
   }
  },
@@ -48,7 +50,7 @@
  "verdicts": {
   "TRUE": "#7BC47F",
   "FALSE": "#FF4D4D",
-  "HALF TRUE": "#FFC83D",
+  "HALF TRUE": "#E2BC3F",
   "NOT KNOWN YET": "#8A8F98",
   "ALLEGATION — NO PROOF": "#FF4D4D"
  }
