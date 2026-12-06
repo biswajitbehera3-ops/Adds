@@ -1,0 +1,6 @@
+Same Kids, New Lines — third-party assets
+- Style and engine techniques: Lemo-Opuscar "Blob Simulation" (github.com/lemomo-ai/lemo-opuscar); films made with it belong to their makers. Library docs/prompts: CC BY-NC.
+- three.js r170 (MIT).
+- Fredoka font (SIL Open Font License), from the library's core/fonts.
+- Inter font (SIL Open Font License 1.1), fonts/Inter-*.otf.
+- Sound: procedural foley generated with the library's core/audio/sfx.py (no samples).
