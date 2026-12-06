@@ -173,12 +173,31 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 **Q:** Dono ki baat note kar li. Main toh neutral hoon — jaise mera fridge, sab kuch rakh leta hai. *(laughs)*
 
 **Q:** Claim number 3 — sabse bada: "Gerrymandering hoga, naksha ek party ke liye banega!"
-**G:** Pehle samjho gerrymandering kya hai.
-[ON SCREEN: pod-manim toy map: 100 laddoos (50 orange, 50 green) in 10 boxes. Label: "HOW IT COULD WORK — illustration".]
-**G:** 100 log, 10 seats. 50 orange team, 50 green team. Seedhi boundary — 5-5 seats. Lekin agar koi boundary aise khinche ki green team ke log do-teen seats mein thoos diye jaayein…
-[ON SCREEN: boxes redraw — green packed into 2 boxes; orange wins 8.]
-**Q:** …toh green ke vote barabar hone ke baad bhi orange 8 seat jeet jaayegi! Ye toh cheating hai!
-**G:** Isko kehte hain gerrymandering. Ab — critics kehte hain ki Assam mein 2023 aur Jammu-Kashmir mein 2022 ki delimitation ke baad ek party ko fayda hua, aur aise hi darr ab hai.
+**G:** Pehle samjho gerrymandering kya hai — ek picnic se.
+[ON SCREEN: pod-manim. A classroom with 9 cartoon kids. Label: "ILLUSTRATION — sirf samjhane ke liye".]
+**G:** Ek class mein 9 bachche. Picnic kahan jaayein? **5 bachche bolte hain Zoo** 🦁, **4 bachche bolte hain Park** 🌳.
+[ON SCREEN: 5 kids with a lion badge, 4 kids with a tree badge.]
+**Q:** Simple — 5 zyada hain, Zoo jaayenge.
+**G:** Ruko. Teacher kehti hai: "Vote seedha nahi hoga. Main tumhe **3-3 ke 3 group** mein baanti hoon. Jo group jo bolega, uska ek vote. 3 mein se jis jagah ko 2 group mil gaye — wahi picnic."
+[ON SCREEN: three empty circles labelled Group 1, Group 2, Group 3.]
+**Q:** Theek hai, fair lag raha hai.
+**G:** Pehle fair tareeke se baanto —
+[ON SCREEN: Group 1 = 🦁🦁🦁 → Zoo · Group 2 = 🦁🦁🌳 → Zoo · Group 3 = 🌳🌳🌳 → Park. Scoreboard: ZOO 2 – PARK 1.]
+**G:** Zoo 2 group jeeta, Park 1. **Zoo jaayenge.** Jo zyada bachche chahte the, wahi hua.
+**Q:** Haan, sahi hai.
+**G:** Ab socho teacher ko khud Park jaana hai. Wahi 9 bachche, wahi pasand — bas **group banane ka tareeka** badal diya —
+[ON SCREEN: kids slide into new circles. Group 1 = 🦁🦁🦁 → Zoo · Group 2 = 🦁🌳🌳 → Park · Group 3 = 🦁🌳🌳 → Park. Scoreboard: ZOO 1 – PARK 2.]
+**Q:** Arre! Ab Park jeet gaya?! Par Zoo wale toh 5 the!
+**G:** Yahi jaadu hai. Teacher ne 3 Zoo walon ko **ek hi group mein thoos diya** — wahan unke extra vote bekaar gaye. Isko kehte hain **"packing"**.
+[ON SCREEN: Group 1 glows, label "PACKING — vote ek jagah thoos do".]
+**G:** Aur bache hue 2 Zoo walon ko **alag-alag groups mein bikhra diya**, jahan woh har jagah haar gaye. Isko kehte hain **"cracking"**.
+[ON SCREEN: Groups 2 and 3 glow, label "CRACKING — vote bikhra do".]
+**Q:** Matlab kisi ka vote churaya nahi, kisi ne jhooth nahi bola… bas **line kahan kheenchi**, usi se result badal gaya!
+**G:** Exactly. Ab is picnic ko desh pe lagao: bachche = voters, group = constituency, aur group banane wali teacher = **jo naksha kheenchta hai**.
+[ON SCREEN: kids → voters, circles → constituencies on a map, teacher → "Delimitation Commission ?".]
+**Q:** Toh asli sawaal ye hai ki… **teacher kaun hai, aur kya woh neutral hai?**
+**G:** Bilkul. Aur yahin dono side alag-alag baat karte hain.
+**G:** Isko kehte hain **gerrymandering**. Critics kehte hain ki Assam mein 2023 aur Jammu-Kashmir mein 2022 ki delimitation ke baad ek party ko fayda hua, aur aise hi darr ab hai.
 **G:** Government kehti hai — naksha ek independent commission banayega, Supreme Court ke judge ki adhyakshta mein. Home Minister ne kaha "zero bulldozing".
 [ON SCREEN: stamp **ABHI PATA NAHI** — "Darr asli hai, faisla naksha aane pe".]
 **Q:** Matlab result abhi aaya nahi, aur log scorecard bana rahe hain.
@@ -197,7 +216,7 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 **G:** Yahi poore video ka lesson hai.
 
 ## 9:00 — STUDIO beat
-**Q:** Ek minute, ek minute. Ye "independent commission" mein kaun-kaun hai? Kahin mera mohalla toh do hisson mein nahi kat jayega?
+**Q:** Ek minute, ek minute. Toh hamari picnic wali "teacher" — yaani ye commission — mein kaun-kaun hai? Kahin mera mohalla toh do hisson mein nahi kat jayega?
 **G:** *(laughs)* Tera mohalla toh tune hi do hisson mein baant rakha hai — cricket team ke liye.
 
 ---
