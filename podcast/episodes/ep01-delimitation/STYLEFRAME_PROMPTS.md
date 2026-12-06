@@ -85,3 +85,12 @@ Note: HSV saturation stays high on night-blue frames because deep navy itself is
 are judged by eye against the references, not by the number alone.
 Animation note: S12's kids must move between circles, so the final S12 is built as a clean background plate +
 separate kid cut-outs, not this baked still.
+
+## S01 v2 — real Parliament (owner request, 2026-12-06)
+Owner asked for India's real Parliament. Reference: "Glimpses of the new Parliament Building, in New Delhi (2).jpg",
+Wikimedia Commons, PIB / Ministry of Parliamentary Affairs, **GODL-India** (commercial use allowed with attribution:
+"Reference photo: Ministry of Parliamentary Affairs, GODL-India"). Passed to HeyGen as a URL reference (this
+container cannot reach upload.wikimedia.org). Emblem, flags and text deliberately left out (the State Emblem's use is
+legally restricted). Cost 2 credits (581 → 579).
+Result: red-and-beige sandstone, vertical window bands, Delhi lamp, neem, citizens, a Rashtrapati Bhavan-style dome on
+the skyline — reads as New Delhi. The exact triangular massing of the real building is simplified.
