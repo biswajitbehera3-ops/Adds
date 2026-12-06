@@ -45,3 +45,8 @@ Please do not add any text, logos, signatures or watermarks.
 ```
 Please keep the character exactly the same as the image you just made — same face, outfit, colours and style — and only change this: ____. Keep the high resolution and the full-body framing.
 ```
+
+## Originality tweak for the Genius (add to prompt 1)
+```
+Make the outfit his own: replace the fur-collar parka with an open olive-green corduroy overshirt-jacket (no fur collar), and replace the messenger bag with a small rust-brown canvas backpack worn on one shoulder.
+```
