@@ -94,3 +94,28 @@ container cannot reach upload.wikimedia.org). Emblem, flags and text deliberatel
 legally restricted). Cost 2 credits (581 → 579).
 Result: red-and-beige sandstone, vertical window bands, Delhi lamp, neem, citizens, a Rashtrapati Bhavan-style dome on
 the skyline — reads as New Delhi. The exact triangular massing of the real building is simplified.
+
+## Full set — run 2 (2026-12-06, owner: "generate the other graphics from first to last including the example")
+14 frames, gpt-image-2.6, 2 credits each = 28 (579 → 551). Same STYLE / PALETTE / RULES block as above; host frames
+(S02, S07 v2, S11, S15) name both hosts' designs explicitly (Kenny: plain teal half-zip, no stripes, no hood).
+S15 also uses the Parliament photo URL for the distant building. Files: `styleframes/S02…S15`.
+
+| # | Frame | Sat / Bright | Check |
+|---|---|---|---|
+| S01 | Parliament v2 (graded) | 0.56 / 0.47 | real sandstone Parliament, blank sky panel for 543 → 816 |
+| S02 | Roadmap road, 5 signposts | 0.39 / 0.42 | hosts on-model; first lantern lit; boards blank |
+| S03 | Endless classroom, 1 monitor | 0.40 / 0.60 | funny, readable; blank board |
+| S04 | Locked ledger, flying calendar pages | 0.52 / 0.38 | pages blank (years added in code) |
+| S05 | One cake, big family vs small family | 0.52 / 0.46 | reads instantly |
+| S06 | Two brass scales, night market | 0.51 / 0.45 | right pan heavier ✓; dials blank. Background has a temple spire + domes — consider a repaint for neutrality |
+| S07 | Two doors v2 | 0.51 / 0.44 | Kenny fixed (plain teal top) |
+| S08 | Chamber, one third of seats gold | 0.48 / 0.44 | peacock ceiling, blank wall screen |
+| S09 | Chamber, red / gold scoreboard | 0.51 / 0.45 | anonymous silhouettes only |
+| S10 | Clerk's desk, 5 sealed documents | 0.49 / 0.56 | papers blank for the 5 rule titles |
+| S11 | Chai stall, Kenny's phone, Ginny sceptical | 0.56 / 0.50 | no app logos; bubbles blank |
+| S12 | Picnic v2 (the example) | 0.39 / 0.59 | high angle ✓, blue cardigan ✓, no temple ✓, badges 3L / 2L+1T / 3T = 5 lion, 4 tree ✓ |
+| S13 | Map room, judge chairs the table | 0.57 / 0.43 | abstract map (no real border), faceless figures |
+| S14 | Metro platform, route board | 0.44 / 0.48 | 6 stations: 2 done, marker, 4 to go ✓ |
+| S15 | Rooftop, both hosts, Delhi skyline | 0.67 / 0.43 | empty sky for the payoff line; distant building reads more Rashtrapati Bhavan than the new Parliament |
+
+Grade pass in the edit: colour ×0.75–0.85, contrast ×1.1 on every frame (same as S01).
