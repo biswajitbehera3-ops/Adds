@@ -3,6 +3,7 @@
 usage:
   python genius_emote.py calib  <lp_repo> <img> <out_dir>
   python genius_emote.py stills <lp_repo> <img> <out_dir>
+  CUSTOM='[["name",{...}]]' python genius_emote.py custom <lp_repo> <img> <out_dir>
   python genius_emote.py video  <lp_repo> <img> <out_dir> <env.json>
 """
 import sys, os, json, math
@@ -75,6 +76,9 @@ def render(p):
     if "eye" in p:  # target eyes-open ratio (squint / wide)
         r = W.calc_combined_eye_ratio([[max(0.0, EYE0 + g("eye"))]], lmk)
         x_d = x_d + W.retarget_eye(x_s, r)
+    if "lip" in p:  # target lip-open ratio (0 = closed)
+        r = W.calc_combined_lip_ratio([[g("lip")]], lmk)
+        x_d = x_d + W.retarget_lip(x_s, r)
     x_d = W.stitching(x_s, x_d)
     out = W.parse_output(W.warp_decode(f_s, x_s, x_d)["out"])[0]
     return paste_back(out, ci["M_c2o"], img, mask)
@@ -106,6 +110,9 @@ if MODE == "calib":
         ("grin", 12), ("eye", -0.2), ("eye", 0.15), ("gx", 25), ("gy", 25), ("gy", -25), ("wink", 25), ("yaw", 25), ("pitch", 12)]]
     for n, p in tests:
         save("calib_" + n, render(p)); print(n)
+elif MODE == "custom":  # env CUSTOM = [[name, {params}], ...]
+    for n, p in json.loads(os.environ["CUSTOM"]):
+        save(n, render(p)); print(n, flush=True)
 elif MODE == "stills":
     for n, p in E.items():
         save("exp_" + n, render(p)); print(n)
