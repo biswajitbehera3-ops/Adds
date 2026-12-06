@@ -69,7 +69,7 @@ slightly forward-leaning thinker's posture (not slouched). Head slightly oversiz
 Silhouette reads as "tall, thin, thoughtful, glasses, beard, bag strap across the chest".
 
 FACE
-Indian man, early 30s, warm medium-brown skin. Long friendly face, a well-groomed full dark-brown
+Indian man, about 28 (same age as the Questioner — they are old college friends), warm medium-brown skin. Long friendly face, a well-groomed full dark-brown
 beard, expressive thick eyebrows, big warm dark eyes behind ROUND thin-framed glasses that sit
 slightly low on a long nose. Tousled dark hair with a little upward swoop at the front.
 Default expression: a gentle, knowing half-smile — "let me explain".
@@ -111,7 +111,7 @@ Contrast with the Genius: he is the round, grounded shape; the Genius is the tal
 Silhouette reads as "big guy, cap, crossed arms".
 
 FACE
-Indian man, late 20s, warm brown skin with a light flush on the cheeks. Round face, soft double
+Indian man, about 28 (same age as the Genius — old college friends), warm medium-brown skin. Round face, soft double
 chin, a short trimmed goatee and stubble, thick dark eyebrows, slightly heavy-lidded sceptical eyes,
 a confident lopsided smirk. Small round black ear-gauge earrings.
 
