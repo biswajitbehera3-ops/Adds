@@ -13,7 +13,7 @@ The fun is the double act; the value is that the viewer actually understands the
 | Role | Explains. High intelligence, connects the dots, knows the numbers and the "why". | Asks. High social reasoning — the sharp, valid question the viewer is thinking; reads the room, calls out jargon. |
 | Look | Stylized 3D caricature: curly black hair, thick black glasses, big pink nose, cream cardigan + green knit vest (locked: `podcast/assets/characters/genius/genius_hero_locked.png`) | Baseball cap with tilted bill, goatee, track jacket — **being redesigned in the same 3D look** |
 | Comic engine | Over-explains, gets excited about details, gets roasted for it; "Aage suno…" | Deflates the Genius, mimics his lecture voice, asks the "seedha bolo" question |
-| Names | **[TBD]** | **[TBD]** |
+| Names | **Ginny** | **Kenny** |
 
 The two never fully agree on everything — light teasing, never mean. Each episode the Questioner wins at least one point.
 

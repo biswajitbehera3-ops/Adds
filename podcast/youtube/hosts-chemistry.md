@@ -1,5 +1,7 @@
 # Host chemistry & voices (2D hosts)
 
+Names (2026-12-06): **Ginny** = the Genius (amber), **Kenny** = the Questioner (teal). Both 28, best friends since college.
+
 Reference studied (2026-12-06): **Make Joke Of (MJO)**, the biggest Hindi 2D animated comedy channel
 (many videos 30M-160M views, e.g. "Story of an Interview" 118M, "Amrendra Barber" 167M,
 "Dumbest IPL Discussion EVER" 26.5M — the closest to our format: two people arguing about a topic).
