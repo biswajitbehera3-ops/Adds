@@ -7,8 +7,8 @@
 .d{width:120px;height:180px;overflow:hidden;border-radius:18px;background:#FFC83D;text-align:center;font-size:150px;color:#111418;display:inline-block;margin:0 4px}
 .d div{height:180px;line-height:180px}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
-  <div id="p" style="position:absolute;right:70px;top:60px;display:flex;align-items:center;gap:28px;padding:20px 44px 20px 24px;border-radius:36px;background:#111418;border:6px solid #FFC83D;box-shadow:0 12px 0 rgba(0,0,0,.3)">
-    <div id="digits"></div><div id="w" style="font-size:96px;color:#fff"></div></div></div>
+  <div id="p" style="position:absolute;right:70px;top:60px;display:flex;align-items:center;gap:0px;padding:20px 44px 20px 24px;border-radius:36px;background:#111418;border:6px solid #FFC83D;box-shadow:0 12px 0 rgba(0,0,0,.3)">
+    <div id="digits"></div><div id="w" style="margin-left:28px;font-size:96px;color:#fff;white-space:nowrap;overflow:hidden;max-width:0"></div></div></div>
 <script>
 const TARGET = "4,000";          // e.g. "4,000" or "72%" - digits roll, other characters stay fixed
 const LABEL  = "FLIGHTS";
@@ -23,7 +23,7 @@ tl.fromTo("#p",{scale:0,rotation:-6},{scale:1,rotation:0,duration:.45,ease:"back
   } else { box.style.background="transparent"; box.style.color="#FFC83D"; box.style.width="60px"; box.innerHTML="<div>"+c+"</div>"; }
   dg.appendChild(box);
 });
-tl.fromTo("#w",{x:-60,opacity:0},{x:0,opacity:1,duration:.4,ease:"power3.out"},1.2);
+tl.fromTo("#w",{maxWidth:0,opacity:0},{maxWidth:1400,opacity:1,duration:.55,ease:"power3.out"},1.2);
 tl.to("#p",{scale:1.06,duration:.15,yoyo:true,repeat:1},1.6);
 tl.to("#p",{scale:0,opacity:0,duration:.35,ease:"back.in(2)"},2.65);
 tl.to({},{duration:3},0);window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;tl.seek(0);</script></body></html>
