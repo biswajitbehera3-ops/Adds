@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #041237; }
+      #root { position: relative; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="217" data-width="1920" data-height="1080">
+      <div id="s01" data-composition-id="s01" data-composition-src="compositions/s01.html" data-start="0" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Hook — 543 becomes 816 -->
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02.html" data-start="8" data-duration="9" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Roadmap — five lanterns, five chapters -->
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03.html" data-start="17" data-duration="14" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- School = constituency -->
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04.html" data-start="31" data-duration="14" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- The 50-year freeze -->
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05.html" data-start="45" data-duration="9" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- South vs north — one cake -->
+      <div id="s06" data-composition-id="s06" data-composition-src="compositions/s06.html" data-start="54" data-duration="10" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- One vote, unequal value -->
+      <div id="s07" data-composition-id="s07" data-composition-src="compositions/s07.html" data-start="64" data-duration="14" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- The two doors -->
+      <div id="s08" data-composition-id="s08" data-composition-src="compositions/s08.html" data-start="78" data-duration="10" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Women's 33% reservation -->
+      <div id="s09" data-composition-id="s09" data-composition-src="compositions/s09.html" data-start="88" data-duration="16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- April fail, December pass -->
+      <div id="s10" data-composition-id="s10" data-composition-src="compositions/s10.html" data-start="104" data-duration="18" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- What the bill does — 5 points -->
+      <div id="s11" data-composition-id="s11" data-composition-src="compositions/s11.html" data-start="122" data-duration="24" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Viral claim check -->
+      <div id="s12" data-composition-id="s12" data-composition-src="compositions/s12.html" data-start="146" data-duration="40" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Picnic example — gerrymandering -->
+      <div id="s13" data-composition-id="s13" data-composition-src="compositions/s13.html" data-start="186" data-duration="12" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Who draws the map -->
+      <div id="s14" data-composition-id="s14" data-composition-src="compositions/s14.html" data-start="198" data-duration="12" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- What happens next -->
+      <div id="s15" data-composition-id="s15" data-composition-src="compositions/s15.html" data-start="210" data-duration="7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>  <!-- Payoff — one map, 25 years, your vote -->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 217 }, 0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

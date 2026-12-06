@@ -1,0 +1,117 @@
+<template>
+<style>
+
+#root{position:absolute;inset:0;overflow:hidden;background:#041237;font-family:Inter,sans-serif}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.plate{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.glow{position:absolute;border-radius:50%;mix-blend-mode:screen;pointer-events:none;opacity:0}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(4,18,55,0) 55%,rgba(4,18,55,.55) 100%)}
+.tag{position:absolute;opacity:0;white-space:nowrap;font-family:Inter,sans-serif;font-weight:900;letter-spacing:.02em;
+  color:#F6F1E7;background:rgba(4,18,55,.86);border-left:8px solid #E2BC3F;border-radius:6px;padding:12px 22px 12px 18px;
+  font-size:30px;line-height:1.15;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.tag small{display:block;font-weight:700;font-size:24px;color:#cfd6e6;letter-spacing:.01em;margin-top:4px}
+.tag.blue{border-left-color:#3373CD}.tag.red{border-left-color:#FF4D4D}.tag.green{border-left-color:#7BC47F}
+.src{position:absolute;left:96px;bottom:58px;opacity:0;font:700 22px Inter,sans-serif;color:#dfe5f2;background:rgba(4,18,55,.7);padding:6px 12px;border-radius:4px;letter-spacing:.02em}
+.illus{position:absolute;left:96px;top:58px;opacity:0;font:900 22px Inter,sans-serif;color:#041237;background:#E2BC3F;padding:6px 12px;border-radius:4px;letter-spacing:.12em}
+.chalk{position:absolute;opacity:0;white-space:nowrap;font-family:Nunito,sans-serif;font-weight:900;color:#F6F1E7;filter:url(#chalkf);letter-spacing:.03em}
+.ink{position:absolute;opacity:0;font-family:Oswald,sans-serif;font-weight:700;color:#1b2233;text-align:center;line-height:1.05}
+.brass{position:absolute;opacity:0;white-space:nowrap;font-family:Oswald,sans-serif;font-weight:700;color:#3a2606;text-align:center;line-height:1.0;text-shadow:0 1px 0 rgba(255,236,170,.65)}
+.neon{position:absolute;opacity:0;white-space:nowrap;font-family:Inter,sans-serif;font-weight:900;color:#FFF4C9;text-align:center;
+  text-shadow:0 0 18px rgba(226,188,63,.95),0 0 42px rgba(226,188,63,.6)}
+.stamp{position:absolute;opacity:0;white-space:nowrap;font-family:Inter,sans-serif;font-weight:900;letter-spacing:.06em;text-align:center;
+  border:7px solid currentColor;border-radius:10px;padding:8px 22px;background:rgba(4,18,55,.55);box-shadow:0 0 0 3px rgba(0,0,0,.15) inset}
+.stamp small{display:block;font-size:.36em;letter-spacing:.04em;font-weight:800;margin-top:2px}
+.reel{display:inline-block;overflow:hidden;vertical-align:top}
+.reel>div>div{display:block;text-align:center}
+.mote{position:absolute;border-radius:50%;background:#FFE9A8;opacity:0;mix-blend-mode:screen}
+svg.over{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+
+</style>
+<div id="root" data-composition-id="s12" data-width="1920" data-height="1080" data-layout-allow-overflow data-layout-allow-overlap>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="chalkf" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<filter id="chalkline" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feGaussianBlur in="d" stdDeviation="0.6"/></filter>
+</defs></svg>
+<div class="cam" id="s12-cam">
+
+<img class="plate" src="assets/img/s12_plate.jpg" alt="">
+<svg class="over" viewBox="0 0 1920 1080">
+  <path id="s12-g1f" d="M306,608 a236,200 0 1,0 472,0 a236,200 0 1,0 -472,0" fill="rgba(226,188,63,.45)" opacity="0"/>
+  <path id="s12-g2f" d="M858,700 C960,682 1260,676 1500,700 C1560,712 1560,840 1490,848 C1260,866 960,866 880,850 C820,836 812,712 858,700 Z" fill="rgba(51,115,205,.50)" opacity="0"/>
+  <path id="s12-g3f" d="M990,560 C1000,505 1560,500 1600,540 C1640,575 1735,640 1735,720 C1738,820 1600,850 1580,812 C1560,760 1575,700 1530,680 C1400,672 1100,676 1010,672 C960,665 980,610 990,560 Z" fill="rgba(120,215,255,.45)" opacity="0"/>
+  <g filter="url(#chalkline)" fill="none" stroke="#F6F1E7" stroke-width="7" stroke-linecap="round" opacity=".92">
+    <path id="s12-f1" d="M304,608 a238,203 0 1,0 476,0 a238,203 0 1,0 -476,0"/><path id="s12-f2" d="M795,620 a235,208 0 1,0 470,0 a235,208 0 1,0 -470,0"/><path id="s12-f3" d="M1282,611 a241,211 0 1,0 482,0 a241,211 0 1,0 -482,0"/>
+  </g>
+  <g filter="url(#chalkline)" fill="none" stroke-width="8" stroke-linecap="round">
+    <path id="s12-g1" d="M306,608 a236,200 0 1,0 472,0 a236,200 0 1,0 -472,0" stroke="#FFE08A"/><path id="s12-g2" d="M858,700 C960,682 1260,676 1500,700 C1560,712 1560,840 1490,848 C1260,866 960,866 880,850 C820,836 812,712 858,700 Z" stroke="#8FB4FF"/><path id="s12-g3" d="M990,560 C1000,505 1560,500 1600,540 C1640,575 1735,640 1735,720 C1738,820 1600,850 1580,812 C1560,760 1575,700 1530,680 C1400,672 1100,676 1010,672 C960,665 980,610 990,560 Z" stroke="#9BE7FF"/>
+  </g>
+</svg>
+<img class="plate" src="assets/img/s12_kids.png" alt="" style="position:absolute">
+<div class="chalk" id="s12-rf1" style="left:542px;top:862px;font-size:32px;color:#E2BC3F;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)">GROUP 1: ZOO</div><div class="chalk" id="s12-rf2" style="left:1030px;top:878px;font-size:32px;color:#E2BC3F;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)">GROUP 2: ZOO</div><div class="chalk" id="s12-rf3" style="left:1523px;top:872px;font-size:32px;color:#8FB4FF;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)">GROUP 3: PARK</div><div class="chalk" id="s12-ru1" style="left:542px;top:862px;font-size:32px;color:#E2BC3F;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)">GROUP 1: ZOO</div><div class="chalk" id="s12-ru2" style="left:1130px;top:905px;font-size:32px;color:#8FB4FF;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)">GROUP 2: PARK</div><div class="chalk" id="s12-ru3" style="left:1745px;top:905px;font-size:32px;color:#9BE7FF;text-shadow:0 0 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)">GROUP 3: PARK</div>
+<div class="chalk" id="s12-b0" style="left:1178px;top:212px;font-size:34px;line-height:1.1;text-align:center">ZOO 5<br><span style="font-size:30px">PARK 4</span></div>
+<div class="chalk" id="s12-b1" style="left:1178px;top:212px;font-size:34px;line-height:1.1;text-align:center">ZOO 2<br><span style="font-size:30px">PARK 1</span></div>
+<div class="chalk" id="s12-b2" style="left:1178px;top:212px;font-size:34px;line-height:1.1;text-align:center;color:#ffd9a0">ZOO 1<br><span style="font-size:30px">PARK 2</span></div>
+
+</div>
+<div class="vig"></div>
+<div class="illus" id="s12-il">ILLUSTRATION — FOR EXPLAINING ONLY</div>
+<div class="tag" id="s12-t0" style="left:960px;top:150px">5 WANT THE ZOO · 4 WANT THE PARK</div>
+<div class="tag" id="s12-t1" style="left:960px;top:150px">FAIR GROUPS → ZOO WINS</div>
+<div class="tag red" id="s12-t2" style="left:960px;top:150px">SAME KIDS. NEW LINES. → PARK WINS</div>
+<div class="tag" id="s12-pk" style="left:560px;top:290px">PACKING<small>squeeze one side into one group</small></div>
+<div class="tag blue" id="s12-cr" style="left:1420px;top:1000px">CRACKING<small>spread the rest so they lose everywhere</small></div>
+<div class="tag" id="s12-m1" style="left:1160px;top:150px">KIDS = VOTERS · GROUPS = CONSTITUENCIES</div>
+<div class="tag red" id="s12-m2" style="left:600px;top:1000px">TEACHER = WHOEVER DRAWS THE MAP</div>
+</div>
+<script>
+(function(){
+
+const tl = gsap.timeline({ paused: true });
+const Q = (s) => document.querySelector(s);
+function center(sel, rot){ document.querySelectorAll(sel).forEach(el=>gsap.set(el,{xPercent:-50,yPercent:-50,rotation:rot||0})); }
+function pop(sel,t,d){ tl.fromTo(sel,{opacity:0,y:18,scale:.92},{opacity:1,y:0,scale:1,duration:d||.45,ease:"back.out(1.8)"},t); }
+function fade(sel,t,d,to){ tl.fromTo(sel,{opacity:0},{opacity:(to===undefined?1:to),duration:d||.6,ease:"power2.out"},t); }
+function out(sel,t,d){ tl.to(sel,{opacity:0,duration:d||.4,ease:"power2.in"},t); }
+function glowOn(sel,t,d,to){ tl.fromTo(sel,{opacity:0},{opacity:(to===undefined?1:to),duration:d||1,ease:"sine.inOut"},t); }
+function pulse(sel,t,n,lo,hi,d){ for(let i=0;i<n;i++){ tl.to(sel,{opacity:hi,duration:d||.5,ease:"sine.inOut"},t+i*2*(d||.5)); tl.to(sel,{opacity:lo,duration:d||.5,ease:"sine.inOut"},t+(i*2+1)*(d||.5)); } }
+function stamp(sel,t,rot,cam){ tl.fromTo(sel,{opacity:0,scale:2.6,rotation:rot||-8},{opacity:1,scale:1,rotation:rot||-8,duration:.32,ease:"power4.in"},t);
+  if(cam){ tl.fromTo(cam,{x:0},{x:7,duration:.05,yoyo:true,repeat:5,ease:"none"},t+.32); } }
+function count(sel,t,a,b,d,fmt){ const o={v:a}; const el=Q(sel); el.textContent=fmt?fmt(a):a;
+  tl.to(o,{v:b,duration:d,ease:"power2.out",onUpdate:()=>{el.textContent=fmt?fmt(Math.round(o.v)):Math.round(o.v);}},t); }
+function roll(sel,t,d){ document.querySelectorAll(sel+" .reel>div").forEach((r,i)=>{ const n=r.children.length; const h=r.children[0].offsetHeight||parseFloat(getComputedStyle(r.parentNode).height);
+  tl.fromTo(r,{y:0},{y:-(n-1)*h,duration:d+i*.15,ease:"power3.out"},t); }); }
+function draw(sel,t,d){ document.querySelectorAll(sel).forEach(p=>{ const L=p.getTotalLength(); p.style.strokeDasharray=L; p.style.strokeDashoffset=L;
+  tl.fromTo(p,{strokeDashoffset:L},{strokeDashoffset:0,duration:d||1.2,ease:"power1.inOut"},t); }); }
+function cam(sel,d,a,b){ tl.fromTo(sel,{scale:a[0],x:a[1],y:a[2],transformOrigin:(a[3]||"50% 50%")},{scale:b[0],x:b[1],y:b[2],duration:d,ease:"sine.inOut"},0); }
+
+
+cam("#s12-cam",40,[1.0,0,0],[1.06,0,10,"50% 60%"]);
+["#s12-t0","#s12-t1","#s12-t2","#s12-pk","#s12-cr","#s12-m1","#s12-m2","#s12-b0","#s12-b1","#s12-b2"].forEach(s=>center(s));
+["#s12-rf1","#s12-rf2","#s12-rf3","#s12-ru1","#s12-ru2","#s12-ru3"].forEach(s=>center(s,-4));
+fade("#s12-il",.2,.4);
+pop("#s12-t0",1.0); fade("#s12-b0",1.4,.5);
+// fair grouping
+out("#s12-t0",5.4,.3); draw("#s12-f1",5.6,1.1); draw("#s12-f2",6.2,1.1); draw("#s12-f3",6.8,1.1);
+pop("#s12-rf1",9.0,.4); pop("#s12-rf2",9.6,.4); pop("#s12-rf3",10.2,.4);
+out("#s12-b0",11.0,.3); fade("#s12-b1",11.3,.5); pop("#s12-t1",11.6);
+// teacher wipes the lines
+out("#s12-t1",15.0,.3); tl.to(["#s12-f1","#s12-f2","#s12-f3"],{opacity:0,duration:.9},15.2);
+out("#s12-rf1",15.2,.4); out("#s12-rf2",15.2,.4); out("#s12-rf3",15.2,.4); out("#s12-b1",15.4,.3);
+// unfair grouping
+draw("#s12-g1",17.0,1.0); draw("#s12-g2",17.8,1.3); draw("#s12-g3",18.8,1.5);
+fade("#s12-g1f",18.0,.5,.55); fade("#s12-g2f",19.1,.5,.55); fade("#s12-g3f",20.3,.5,.55);
+pop("#s12-ru1",21.0,.4); pop("#s12-ru2",21.6,.4); pop("#s12-ru3",22.2,.4);
+fade("#s12-b2",23.0,.5); pop("#s12-t2",23.3);
+// packing / cracking
+out("#s12-t2",26.4,.3); tl.to("#s12-g1f",{opacity:1,duration:.5},26.6); tl.to(["#s12-g2f","#s12-g3f"],{opacity:.25,duration:.5},26.6); pop("#s12-pk",26.8);
+tl.to("#s12-g1f",{opacity:.4,duration:.5},29.8); tl.to(["#s12-g2f","#s12-g3f"],{opacity:1,duration:.5},30.0); pop("#s12-cr",30.4);
+// the mapping
+out("#s12-pk",34.0,.3); out("#s12-cr",34.0,.3); pop("#s12-m1",34.4); pop("#s12-m2",36.2);
+
+tl.to({},{duration:40},0);
+window.__timelines["s12"] = tl;
+})();
+</script>
+</template>
