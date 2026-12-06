@@ -12,4 +12,10 @@
 - Samples: `voice-test/heygen/ginny_preview.mp3`, `voice-test/heygen/ginny_sample_ep01.mp3`
 
 ## Kenny — the Questioner
-- not designed yet
+- HeyGen voice_id: `4162cad0733c426bb4f0f87a7d29b3e6` (instant, designed 2026-12-06, 0 credits)
+- Design prompt: Young Indian man, 28, deep warm round chest voice, big friendly guy. Casual street-smart
+  Hinglish with a light north-Indian UP/Bihar flavour, says bhai and achha a lot. Naughty, playful, teasing
+  best friend: sarcastic but loving, mimics his friend in a mocking voice, big hearty belly laugh. Relaxed
+  slow drawl that bursts fast when excited. Very human, conversational; not robotic, not a news anchor.
+- Samples: `voice-test/heygen/kenny_preview.mp3`, `kenny_emotions_english.mp3`, `kenny_emotions_hinglish.mp3`
+- Avatar: not created yet
