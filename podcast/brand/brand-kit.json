@@ -7,7 +7,9 @@
   "accent": "#2EC4B6",
   "ink": "#111418",
   "paper": "#F6F1E7",
-  "forest": "#1F3B2D"
+  "forest": "#1F3B2D",
+  "true": "#7BC47F",
+  "slate": "#8A8F98"
  },
  "hosts": {
   "genius": {
@@ -42,5 +44,12 @@
   "title": "TOH MATLAB KYA?",
   "sub": "Next episode mein milte hain",
   "seconds": 3
+ },
+ "verdicts": {
+  "TRUE": "#7BC47F",
+  "FALSE": "#FF4D4D",
+  "HALF TRUE": "#FFC83D",
+  "NOT KNOWN YET": "#8A8F98",
+  "ALLEGATION — NO PROOF": "#FF4D4D"
  }
 }
