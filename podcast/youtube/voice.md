@@ -41,6 +41,10 @@ Scripts are written in **Roman Hinglish** for reading, and in **Devanagari** for
 - The Questioner restates the explanation in one desi line; the Genius says "exactly" or corrects it.
 - Running bits: the Questioner mimicking the Genius ("Technically speaking…"), the Genius pretending to be offended.
 
+## On-screen text rule (owner, 2026-12-06)
+- **Graphics show English only.** No Hindi or Hinglish words in any graphic, label, stamp or title (not "SACH", "GALAT", "bachche"...). Verdict stamps: TRUE / FALSE / HALF TRUE / NOT KNOWN YET / ALLEGATION — NO PROOF.
+- The spoken track stays Hinglish; captions of the speech are a separate decision.
+
 ## Words I never use
 - "Shocking", "you won't believe", "gone wrong", "100% sach", fake urgency, rage bait.
 - Communal, caste, gendered or body-shaming jokes; mocking real private people.
