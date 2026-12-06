@@ -1,5 +1,5 @@
 # EP01 — "Delimitation Pass Ho Gaya: Ab Aapke Vote Ka Kya Hoga?"
-Script v1 · 2026-12-06 · ~12 min · Hinglish (Roman) · G = Genius (amber) · Q = Questioner (teal)
+Script v1 · 2026-12-06 · ~11-12 min · Hinglish (Roman) · G = Genius (amber) · Q = Questioner (teal)
 STUDIO = HeyGen two-host shot · EXPLAINER = our motion graphics, hosts' voices continue over it.
 Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 2011). Allegations are always said as allegations.
 
@@ -219,4 +219,4 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 [ON SCREEN: end card "TOH MATLAB KYA?" · next-video slot.]
 
 ---
-Runtime: ~1,750 spoken words ≈ 11.5-12 min at 150 wpm (studio ≈ 3.5 min, explainer ≈ 8.5 min).
+Runtime: ~1,530 spoken words ≈ 10 min at 150 wpm, plus pauses/laughs and graphics holds ≈ 11-12 min (studio ≈ 3.5 min, explainer ≈ 8 min).
