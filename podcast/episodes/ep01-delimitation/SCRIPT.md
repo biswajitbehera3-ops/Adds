@@ -79,14 +79,26 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 **Q:** Aur South wale kehte hain — humne mehnat ki, humari seat mat ghatao.
 **G:** Dono ki baat sahi lagti hai na? Yahi toh puzzle hai.
 **Q:** *(laughs)* Ye toh mere ghar ki remote wali ladai jaisa hai — dono sahi, remote ek!
+**Q:** Toh is puzzle ka hal kya hai? Seedha bolo.
+**G:** Hal ke do hi raaste the.
+[ON SCREEN: two-door graphic. Door 1: "Seats sirf population se baanto" → North ka hissa bada, South ka chhota. Door 2: "Sabki seats barabar % se badhao" → har state ka hissa wahi, par 'ek vote ki value' ka gap bhi wahi.]
+**G:** **Raasta ek** — seats sirf population se baanto. Bihar-UP ke vote ki value barabar ho jayegi, par South ka hissa ghatega.
+**G:** **Raasta do** — sabki seats ek hi percent se badhao. South ka hissa safe, par Bihar-Kerala wala gap bana rahega.
+**Q:** Matlab ek raasta North ko khush karta hai, doosra South ko.
+**G:** Exactly. Aur agle chapter mein jo poori ladai dikhegi — April ka fail, December ka pass — woh asal mein isi sawaal pe thi: **kaunsa darwaza?**
+**Q:** Toh phir chuna kaunsa?
+**G:** Woh bataunga. Par pehle ek aur cheez samajh — kyunki isi ki wajah se ye faisla ab aur taala nahi ja sakta tha.
 
 ## 3:50 — Twist: women's reservation · STUDIO → EXPLAINER
-**G:** Ab story mein twist. September 2023 mein ek kanoon pass hua — Lok Sabha aur assemblies mein **33% seats mahilaon** ke liye.
+**G:** Ek — 2001 wala freeze 2026 mein khatam ho raha tha. Aur do — September 2023 mein ek kanoon pass hua tha — Lok Sabha aur assemblies mein **33% seats mahilaon** ke liye.
 [ON SCREEN: "Nari Shakti Vandan Adhiniyam, 2023" card; one-third of a hemicycle turns gold.]
 **Q:** Wah! Kab se?
 **G:** Wahi toh. Shart thi — pehle nayi census, phir delimitation, uske baad.
 **Q:** Matlab "pehle homework, phir khel"?
-**G:** *(laughs)* Haan. Isliye delimitation aur women's reservation ab ek hi package mein bandh gaye.
+**G:** *(laughs)* Haan. Yaani jab tak delimitation ka puzzle hal nahi hota, mahilaon ka reservation bhi ruka rehta. Isliye dono ek hi package mein bandh gaye.
+**Q:** Toh government ko ab darwaza chunna hi tha.
+**G:** Aur pehli koshish mein… galat darwaza khatkhataya.
+[ON SCREEN: door knock SFX → cut to calendar "APRIL 2026".]
 
 ---
 
@@ -97,15 +109,20 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 **Q:** Matlab 100 mein se 67 haan bolein?
 **G:** Wahi. Aur… bill **fail** ho gaya.
 [ON SCREEN: red "FAILED" stamp.]
-**Q:** Ooh! Phir?
-**G:** Prime Minister ne baad mein khud isse apne 12 saal ka "pehla failure" kaha.
+**Q:** Ooh! Kyun?
+**G:** Kyunki South ke states ko darr laga ki ye seats ko population ke hisaab se baantne ki taraf jaa raha hai — yaani darwaza number ek. Unka hissa ghat sakta tha.
+[ON SCREEN: Door 1 glows red over the South on the map.]
+**Q:** Aur unke MPs ke bina two-thirds banta nahi.
+**G:** Bilkul. Prime Minister ne baad mein khud isse apne 12 saal ka "pehla failure" kaha.
 
 [ON SCREEN: calendar flips to **30 Nov → 1 Dec → 3 Dec 2026**. Odometer counters roll.]
 
 **G:** Phir 30 November ko naya version aaya. **1 December — Lok Sabha: 363 haan, 166 na.** Pass.
 **G:** **3 December — Rajya Sabha: 177 haan, 65 na.** Pass.
 **Q:** April mein fail, December mein pass. Beech mein kya hua — tuition lagwa li?
-**G:** *(laughs)* Do cheezein. Ek — bill badla gaya, jisse South ki tension kam hui. Do — kuch opposition parties ne bhi support kiya, jaise DMK aur NCP Sharad Pawar group. Aur kuch MPs ne apni party line se hatkar vote kiya.
+**G:** *(laughs)* Do cheezein. Ek — government ne **darwaza number do** chuna: har state ki seats barabar 50% badhengi aur hissa freeze. Isse South ki tension kam hui.
+[ON SCREEN: Door 2 opens, green tick.]
+**G:** Do — isi wajah se kuch opposition parties ne bhi support kiya, jaise Tamil Nadu ki DMK aur NCP Sharad Pawar group. Aur kuch MPs ne apni party line se hatkar vote kiya.
 **Q:** Cross-voting!
 **G:** Haan. Aur opposition ka aarop hai ki MPs pe dabav daala gaya. Government ne isse saaf mana kiya hai.
 [ON SCREEN: split card — left "Opposition ka aarop", right "Government ka jawab". Label: ALLEGATION.]
