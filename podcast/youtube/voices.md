@@ -21,4 +21,11 @@
 - Emotion tags that work: [sarcastic] [laughs] [excited] [surprised] [angry] [sad] [whispers] [nervous]
 - Samples: `voice-test/heygen/kenny_v3_emotions_hinglish.mp3`, `kenny_v3_emotions_english.mp3`, `pair_kenny_v3_ginny.mp3`
 - Rejected options (still in HeyGen workspace): first Kenny `4162cad0…`, v2 gravelly `ad9c090d…`, v4 smoky `bc8a3992…`
-- Avatar: not created yet
+- HeyGen photo avatar: group/look id `e0d964affb8eaedf590c66e1cad99f64` ("Kenny", 1672x941 landscape, from questioner_portrait_raw), default voice set to v3 on 2026-12-06.
+
+## Credit log
+| When | Balance | Note |
+|---|---|---|
+| 2026-12-06 after Creator upgrade | 600 | |
+| after Ginny voice design + 3 samples | 600 | design and early speech: 0 |
+| after Kenny 4 voice designs + ~9 samples + Kenny avatar | 587 | **13 credits used**; per-item source not visible over MCP (avatar creation itself: 0, balance unchanged while it processed) |
