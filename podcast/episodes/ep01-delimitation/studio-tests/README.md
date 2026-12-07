@@ -33,3 +33,12 @@ Cost so far for short clips ≈ 0.3-0.4 credits per second.
 | **e892752f** chunk 3 | 831599e4 | 2 (lines 5-6, long Ginny line) | **OK**, 11.8 s; 3.4 words/s, pitch 15.3 st |
 | **235d5db1** chunk 4 | 831599e4 | 2 (lines 7-8) | **OK**, 5.9 s; 3.3 words/s, pitch 15.9 st |
 Chunks 3+4 together: 6 credits (535 → 529). Joined preview of chunks 1-4: `intro_c01-04.mp4`, 34.6 s (local only).
+| **46c72955** chunk 5 (greeting) | e8494bd9 (smaller-eyes v4) | 2 + LISTENER directions per line | **OK**, 7.4 s, 3 credits (527 → 524); 3.5 words/s, pitch 14.8 st |
+
+### Listener reactions (owner note: the listener froze in his last smile)
+Fix tested on chunk 5: the motion prompt now directs the LISTENER for each line ("stops smiling, calm attentive face,
+turns to watch, blinks, one slow nod") plus a general rule. Result (`intro_c05_listener_faces.jpg`, faces every 0.7 s):
+Kenny's smile fades to a calm listening face and he turns his head towards Ginny while Ginny speaks; Ginny stays relaxed
+and glances at Kenny while Kenny speaks. Better than chunks 1-4. Kenny's smaller eyes stay small throughout.
+Edit trick (`intro_c05_edit.mp4`): wide shot for Kenny's greeting → Ginny close-up while he speaks → Kenny listening
+close-up at the end (crop 1056×594 → 1920×1080). Use this for every studio segment.
