@@ -11,3 +11,19 @@
 - Kenny: median 247 Hz, pitch range 11.9 semitones (lively). Ginny: median 178 Hz, range 9.1 semitones (lively, not flat).
 - Levels: Kenny -21.5 dB, Ginny -18.4 dB (3 dB apart; fixed in the loudness pass).
 - Cost works out at ~0.4 credits/second → the 40 s intro ≈ 16 credits; the full 3 min studio ≈ 70 credits.
+
+## Failures explained (2026-12-07)
+| Video | Image | Lines | Result |
+|---|---|---|---|
+| 8b6661cc | cc23425d (15 s old) | 12, language "Hindi" | FAILED |
+| b1a97ffd | 831599e4 (15 s old) | 19 | FAILED |
+| 89cc08a3 | 831599e4 (ready) | 19 | FAILED |
+| ee610e64 | 831599e4 (ready) | 8, no "हा हा", no leading "…", no repeated speaker | FAILED |
+| **3bd63e29** | 831599e4 (ready) | **2** | **OK**, 10.6 s, 4 credits (541 → 537) |
+
+**Cause: length.** The Conversation tool fails (silently, no error, no charge) on longer dialogues; 2 lines work.
+Every failure was free. Make the studio in 2-line chunks (test 4 next) and join them in the edit.
+
+Clean image confirmed: no phone glow, no "?" badge in the video.
+Speed: still **4.45 words/s while speaking** (target 2.5-3) — commas instead of "…" did not slow the voices; pitch range 13.5 st (lively).
+Chunk 1 saved locally as `intro_c01.mp4` (not in git).
