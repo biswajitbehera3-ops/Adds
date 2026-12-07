@@ -13,13 +13,14 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 **KENNY:** Namaste doston! Main Kenny — aaj hum isi ke baare mein baat karenge.
 **GINNY:** Aur main Ginny. Aur ye hai [SHOW]: badi news, seedhi bhasha mein.
 **KENNY:** Seedhi bhasha? *(laughs)* Ye toh college mein canteen ka bill bhi nahi samjha paaya tha!
-**GINNY:** Woh bill tune chhupaya tha! *(laughs)* Chal — samajhne ke liye pehle chalte hain 1971 mein.
+**GINNY:** Woh bill tune chhupaya tha! *(laughs)*
 
 ## 0:15 — THE TURN · STUDIO
 **GINNY:** Aaj ke video mein ek-ek cheez, bilkul simple: delimitation kya hota hai, 50 saal se ruka kyun tha, April mein bill fail kyun hua, December mein pass kaise hua — aur sabse important…
 **KENNY:** …ki mera vote ab chhota hua ya bada?
 **GINNY:** Exactly. Aur haan — dono side ki baat. Government ki bhi, opposition ki bhi.
 **KENNY:** Aur mere WhatsApp uncle ki bhi! *(laughs)*
+**GINNY:** *(laughs)* Chal — toh pehle ye samajhte hain ki aakhir delimitation hota kya hai.
 
 [ON SCREEN: 5-chapter roadmap ticks on: 1. Matlab kya? · 2. 50 saal ka freeze · 3. April vs December · 4. Viral claims ka sach · 5. Aage kya?]
 
