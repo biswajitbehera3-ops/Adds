@@ -27,3 +27,6 @@ Every failure was free. Make the studio in 2-line chunks (test 4 next) and join 
 Clean image confirmed: no phone glow, no "?" badge in the video.
 Speed: still **4.45 words/s while speaking** (target 2.5-3) — commas instead of "…" did not slow the voices; pitch range 13.5 st (lively).
 Chunk 1 saved locally as `intro_c01.mp4` (not in git).
+| aa63543f | 831599e4 (ready) | 12, plain text, NO motion prompt | FAILED → length confirmed as the cause |
+| **94bb0f1b** chunk 2 | 831599e4 | 2 (lines 3-4) | **OK**, 6.4 s, 2 credits (537 → 535); 3.6 words/s speaking, pitch range 17.5 st |
+Cost so far for short clips ≈ 0.3-0.4 credits per second.
