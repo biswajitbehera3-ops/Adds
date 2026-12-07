@@ -27,3 +27,4 @@ Note: Kenny's "?" chest emblem did not come through (hidden by the angle); every
 `studio_hosts_v3.png` — edit of v2 (2 credits, 547 → 545): table dressed with notebook + pen, folded newspaper (no readable text), bowl of namkeen, small succulent, brass bell; everything low, faces clear. **Current master for the studio video.**
   Phone screen glow on Kenny turned down locally (OpenCV, free): halo lightness pulled to the jacket's level within ~110 px of the phone, skin untouched.
   2026-12-07 (owner): remaining phone glow removed completely (lightness and colour pulled to the jacket teal), the "?" chest badge removed (inpainted). This file is what HeyGen animates (asset 831599e4…).
+`studio_hosts_v4_kenny_eyes.png` — edit of v3 (2 credits, 529 → 527): Kenny's eyes ~1/3 smaller, almond shape, same expression; everything else unchanged. Candidate for the next studio clips (owner to approve). Before/after: `kenny_eyes_before_after.jpg`.
