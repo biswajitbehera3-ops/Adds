@@ -25,3 +25,4 @@ This is the image the HeyGen Conversation video animates.
 Note: Kenny's "?" chest emblem did not come through (hidden by the angle); everything else is on-model.
 `studio_hosts_v2.png` — edit of v1 (2 credits, 549 → 547): mics and chai removed, Kenny holds a phone, his "?" emblem added.
 `studio_hosts_v3.png` — edit of v2 (2 credits, 547 → 545): table dressed with notebook + pen, folded newspaper (no readable text), bowl of namkeen, small succulent, brass bell; everything low, faces clear. **Current master for the studio video.**
+  Phone screen glow on Kenny turned down locally (OpenCV, free): halo lightness pulled to the jacket's level within ~110 px of the phone, skin untouched.
