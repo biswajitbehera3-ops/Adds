@@ -30,3 +30,6 @@ Chunk 1 saved locally as `intro_c01.mp4` (not in git).
 | aa63543f | 831599e4 (ready) | 12, plain text, NO motion prompt | FAILED → length confirmed as the cause |
 | **94bb0f1b** chunk 2 | 831599e4 | 2 (lines 3-4) | **OK**, 6.4 s, 2 credits (537 → 535); 3.6 words/s speaking, pitch range 17.5 st |
 Cost so far for short clips ≈ 0.3-0.4 credits per second.
+| **e892752f** chunk 3 | 831599e4 | 2 (lines 5-6, long Ginny line) | **OK**, 11.8 s; 3.4 words/s, pitch 15.3 st |
+| **235d5db1** chunk 4 | 831599e4 | 2 (lines 7-8) | **OK**, 5.9 s; 3.3 words/s, pitch 15.9 st |
+Chunks 3+4 together: 6 credits (535 → 529). Joined preview of chunks 1-4: `intro_c01-04.mp4`, 34.6 s (local only).
