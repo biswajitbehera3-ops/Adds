@@ -11,6 +11,8 @@ Seating plan: the Genius sits in the blue armchair (left of the table); the Ques
 Known limits of v1: one camera angle only; 1344×768 (needs upscaling for 1080p/4K); the items on the table are not clearly podcast microphones.
 
 ## v1 brightened (owner request, 2026-12-07)
-`studio_bright_D.jpg` — same room, lifted for a lighter studio: shadow gamma 0.55 on the L channel, CLAHE (clip 2.6,
-6×6 tiles) so it doesn't go milky, saturation ×1.18, light unsharp mask; upscaled Lanczos to 1920×1080.
-Mean brightness 0.23 → 0.39. Free, local (OpenCV). Seating unchanged: Genius = blue armchair (left), Questioner = navy sofa (right).
+`studio_bright_F.jpg` — same room, lighter and without haze: dark-channel-prior dehaze (omega 0.85), then a shadow
+gamma of 0.45 on the L channel with the black point kept (no milky lift), a little high-pass detail, saturation ×1.15,
+light unsharp mask; upscaled Lanczos to 1920×1080. Brightness 0.23 → 0.30, contrast 0.25. Free, local (OpenCV).
+(An earlier gamma+CLAHE version was brighter, 0.39, but looked foggy; owner rejected it.)
+Seating unchanged: Genius = blue armchair (left), Questioner = navy sofa (right).
