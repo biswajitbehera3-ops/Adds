@@ -16,3 +16,10 @@ gamma of 0.45 on the L channel with the black point kept (no milky lift), a litt
 light unsharp mask; upscaled Lanczos to 1920×1080. Brightness 0.23 → 0.30, contrast 0.25. Free, local (OpenCV).
 (An earlier gamma+CLAHE version was brighter, 0.39, but looked foggy; owner rejected it.)
 Seating unchanged: Genius = blue armchair (left), Questioner = navy sofa (right).
+
+## Studio with both hosts — v1 (2026-12-07)
+`studio_hosts_v1.png` (1920×1088) — HeyGen create_image, gpt-image-2.6, 2 credits (551 → 549). Prompt: `STUDIO_HOSTS_PROMPT.md`.
+References: studio_bright_F (asset 3b41eea1…), Ginny portrait (25e34a08…), Kenny portrait (5b82f120…).
+Ginny in the blue armchair (left), Kenny on the navy sofa (right), two mics below their chins, chai, notebook.
+This is the image the HeyGen Conversation video animates.
+Note: Kenny's "?" chest emblem did not come through (hidden by the angle); everything else is on-model.

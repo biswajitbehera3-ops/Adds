@@ -11,7 +11,7 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 **KENNY:** Doston, hamare desh mein 1971 mein lagbhag 55 crore log the — aur Lok Sabha mein 543 seats.
 **GINNY:** Aaj hum lagbhag 140 crore hain… aur seats? Ab bhi wahi 543.
 **KENNY:** Namaste doston! Main Kenny — aaj hum isi ke baare mein baat karenge.
-**GINNY:** Aur main Ginny. Aur ye hai [SHOW]: badi news, seedhi bhasha mein.
+**GINNY:** Aur main Ginny. Aur ye hai Kenny and Ginny: badi news, seedhi bhasha mein.
 **KENNY:** Seedhi bhasha? *(laughs)* Ye toh college mein canteen ka bill bhi nahi samjha paaya tha!
 **GINNY:** Woh bill tune chhupaya tha! *(laughs)*
 

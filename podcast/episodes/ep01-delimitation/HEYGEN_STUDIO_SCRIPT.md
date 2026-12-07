@@ -24,7 +24,7 @@ camera and smile for the greeting; Kenny points at Ginny laughing; Ginny pretend
 | 1 | KENNY | दोस्तों, हमारे देश में nineteen seventy-one में लगभग पचपन करोड़ लोग थे — और Lok Sabha में पाँच सौ तैंतालीस seats। | Doston, hamare desh mein 1971 mein lagbhag 55 crore log the — aur Lok Sabha mein 543 seats. |
 | 2 | GINNY | आज हम लगभग एक सौ चालीस करोड़ हैं… और seats? अब भी वही पाँच सौ तैंतालीस। | Aaj hum lagbhag 140 crore hain… aur seats? Ab bhi wahi 543. |
 | 3 | KENNY | [excited] नमस्ते दोस्तों! मैं Kenny — आज हम इसी के बारे में बात करेंगे। | Namaste doston! Main Kenny — aaj hum isi ke baare mein baat karenge. |
-| 4 | GINNY | और मैं Ginny। और ये है [SHOW]: बड़ी news, सीधी भाषा में। | Aur main Ginny. Aur ye hai [SHOW]: badi news, seedhi bhasha mein. |
+| 4 | GINNY | और मैं Ginny। और ये है Kenny and Ginny: बड़ी news, सीधी भाषा में। | Aur main Ginny. Aur ye hai Kenny and Ginny: badi news, seedhi bhasha mein. |
 | 5 | KENNY | सीधी भाषा? [laughs] ये तो college में canteen का bill भी नहीं समझ पाया था! | Seedhi bhasha? (laughs) Ye toh college mein canteen ka bill bhi nahi samjha paaya tha! |
 | 6 | GINNY | वो bill तूने छुपाया था! [laughs] | Woh bill tune chhupaya tha! (laughs) |
 
