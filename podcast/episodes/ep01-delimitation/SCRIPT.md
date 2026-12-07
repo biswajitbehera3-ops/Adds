@@ -5,19 +5,25 @@ Facts: see RESEARCH_AND_PLAN.md (BBC 3 Dec, The Hindu 1 Dec, PRS, DW, Census 201
 
 ---
 
-## 0:00 — COLD OPEN + INTRO · STUDIO (owner's version, 2026-12-07)
-[ON SCREEN: both hosts in their seats. 0:00 the sky panel shows 1971 · 55 CRORE PEOPLE · 543 SEATS; 0:04 it rolls to TODAY · 140 CRORE · 543.]
+## 0:00 — COLD OPEN + INTRO · STUDIO (owner's version v2, 2026-12-07)
+[ON SCREEN: studio two-shot, Kenny scrolling his phone. At "543 → 816" the number graphic rolls; at "1971 · 55 crore / today · 140 crore" a small then-vs-now card.]
 
-**KENNY:** Doston, hamare desh mein 1971 mein lagbhag 55 crore log the — aur Lok Sabha mein 543 seats.
-**GINNY:** Aaj hum lagbhag 140 crore hain… aur seats? Ab bhi wahi 543.
-**KENNY:** Namaste doston! Main Kenny — aaj hum isi ke baare mein baat karenge.
-**GINNY:** Aur main Ginny. Aur ye hai Kenny and Ginny: badi news, seedhi bhasha mein.
+**KENNY:** Ginny… aaj main mobile dekh raha tha — ek delimitation bill pass hua hai. Tujhe pata hai kya?
+**GINNY:** Haan bhai! Woh bill hamare desh mein jo Lok Sabha ki seats hain… unko badhane ke liye hai.
+**KENNY:** Badhane ke liye? Kitni?
+**GINNY:** Abhi hain 543… aur ab hongi lagbhag 816.
+**KENNY:** *(surprised)* Itni saari?! Par kyun?
+**GINNY:** Kyunki 1971 mein hamare desh mein lagbhag 55 crore log the. Aaj lagbhag 140 crore hain… aur seats? Ab bhi wahi 543.
+**KENNY:** Achha… toh mere vote ka kya hoga? Chhota hoga ya bada?
+**GINNY:** Yahi toh aaj samjhenge.
+**KENNY:** *(to camera)* Namaste doston! Main Kenny —
+**GINNY:** — aur main Ginny. Aur ye hai Kenny and Ginny: badi news, seedhi bhasha mein.
 **KENNY:** Seedhi bhasha? *(laughs)* Ye toh college mein canteen ka bill bhi nahi samjha paaya tha!
 **GINNY:** Woh bill tune chhupaya tha! *(laughs)*
 
 ## 0:15 — THE TURN · STUDIO
 **GINNY:** Aaj ke video mein ek-ek cheez, bilkul simple: delimitation kya hota hai, 50 saal se ruka kyun tha, April mein bill fail kyun hua, December mein pass kaise hua — aur sabse important…
-**KENNY:** …ki mera vote ab chhota hua ya bada?
+**KENNY:** …aur har side wala sach bol raha hai ya nahi?
 **GINNY:** Exactly. Aur haan — dono side ki baat. Government ki bhi, opposition ki bhi.
 **KENNY:** Aur mere WhatsApp uncle ki bhi! *(laughs)*
 **GINNY:** *(laughs)* Chal — toh pehle ye samajhte hain ki aakhir delimitation hota kya hai.
