@@ -13,7 +13,7 @@ export type PodCaptionsProps = {file: string; lines?: Line[]; fmt?: 'long' | 'sh
 
 const FPS = 30;
 const INK = '#111418';
-const COLOR = {genius: '#FFC83D', questioner: '#2EC4B6'};
+const COLOR = {genius: '#E2BC3F', questioner: '#3373CD'}; // brand-kit.json hosts (blue/yellow, 2026-12-06)
 const FONT = '"Inter Display Black", Inter, "Arial Black", sans-serif';
 
 export const calculatePodCaptionsMetadata: CalculateMetadataFunction<PodCaptionsProps> = async ({props}) => {
