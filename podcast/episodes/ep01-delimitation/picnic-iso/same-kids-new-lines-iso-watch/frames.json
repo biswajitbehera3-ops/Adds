@@ -1,0 +1,12 @@
+{
+ "video": "same-kids-new-lines-iso.mp4",
+ "every": 1,
+ "duration": 47.0,
+ "sheets": [
+  "sheet_001.jpg",
+  "sheet_002.jpg",
+  "sheet_003.jpg",
+  "sheet_004.jpg"
+ ],
+ "sceneChanges": []
+}

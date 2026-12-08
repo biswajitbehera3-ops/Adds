@@ -1,0 +1,4 @@
+Same Kids, New Lines (isometric) — third-party assets
+- Style and engine (engine.js, kit.js, tools/motion_check.mjs): Lemo-Opuscar "Isometric People Scene" (github.com/lemomo-ai/lemo-opuscar); films made with it belong to their makers; library docs CC BY-NC.
+- Font: Liberation Serif (SIL Open Font License 1.1), fonts/ — stands in for Newsreader (not downloadable from this machine).
+- Sound: procedural, made with the library's core/audio/sfx.py (no samples).
