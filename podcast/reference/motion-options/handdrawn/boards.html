@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:K;src:url(fonts/kalam-latin-700-normal.woff2)}
+@font-face{font-family:KL;src:url(fonts/kalam-latin-400-normal.woff2)}
+@font-face{font-family:P;src:url(fonts/patrick-hand-latin-400-normal.woff2)}
+html,body{margin:0;background:#888}
+.b{position:relative;width:1920px;height:1080px;overflow:hidden;background:#F7F1E3;margin-bottom:20px}
+.b::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#d9cfbb 1.4px,transparent 1.5px);background-size:28px 28px;opacity:.9}
+.b::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(120,80,30,.13));pointer-events:none}
+svg{position:absolute;inset:0}
+.t{position:absolute;font-family:K;color:#1E1E22;white-space:nowrap}
+.n{position:absolute;font-family:P;color:#5B5852;white-space:nowrap}
+.st{position:absolute;filter:drop-shadow(8px 10px 0 rgba(60,50,40,.22))}
+.tape{position:absolute;width:130px;height:38px;background:rgba(51,115,205,.45);mix-blend-mode:multiply}
+.bub{position:absolute;font-family:K;font-size:44px;color:#1E1E22}
+.stamp{position:absolute;font-family:K;font-weight:700;border:9px solid;border-radius:14px;padding:0 26px;letter-spacing:4px;mix-blend-mode:multiply;opacity:.88}
+</style></head><body>
+
+<!-- 1 HOOK -->
+<div class="b" id="b1"><svg id="s1" width="1920" height="1080"></svg>
+ <div class="t" style="left:110px;top:70px;font-size:64px">Lok Sabha seats</div>
+ <div class="t" style="left:330px;top:330px;font-size:230px;color:#55545a">543</div>
+ <div class="n" style="left:360px;top:600px;font-size:40px">today · since 1971 count</div>
+ <div class="t" style="left:1060px;top:300px;font-size:270px">816</div>
+ <div class="n" style="left:1060px;top:620px;font-size:40px">about · after the bill (max 850)</div>
+ <img class="st" src="ginny.png" style="left:1560px;top:640px;width:250px;transform:rotate(4deg)">
+ <div class="tape" style="left:1620px;top:628px;transform:rotate(-8deg)"></div>
+ <div class="bub" style="left:1180px;top:760px">"lagbhag 816!"</div>
+</div>
+
+<!-- 2 THEN VS NOW -->
+<div class="b" id="b2"><svg id="s2" width="1920" height="1080"></svg>
+ <div class="t" style="left:240px;top:90px;font-size:80px">1971</div>
+ <div class="t" style="left:1180px;top:90px;font-size:80px">today</div>
+ <div class="t" style="left:200px;top:640px;font-size:66px">55 crore people</div>
+ <div class="t" style="left:1120px;top:640px;font-size:66px">140 crore people</div>
+ <div class="n" style="left:250px;top:740px;font-size:46px">543 seats</div>
+ <div class="t" style="left:1150px;top:735px;font-size:56px">still 543 seats</div>
+ <img class="st" src="kenny.png" style="left:110px;top:800px;width:200px;transform:rotate(-5deg)">
+ <div class="tape" style="left:150px;top:790px;transform:rotate(6deg)"></div>
+ <div class="bub" style="left:350px;top:900px">"Itni saari?! Par kyun?"</div>
+</div>
+
+<!-- 3 +50% -->
+<div class="b" id="b3"><svg id="s3" width="1920" height="1080"></svg>
+ <div class="t" style="left:110px;top:60px;font-size:70px">Every state gets +50%</div>
+ <div class="n" style="left:115px;top:150px;font-size:36px">grey = seats now · yellow = new seats · source: BBC / PRS</div>
+ <div id="lab3"></div>
+ <img class="st" src="ginny.png" style="left:1600px;top:700px;width:220px;transform:rotate(-3deg)">
+ <div class="tape" style="left:1640px;top:690px;transform:rotate(5deg)"></div>
+</div>
+
+<!-- 4 CLAIM CHECK -->
+<div class="b" id="b4"><svg id="s4" width="1920" height="1080"></svg>
+ <div class="t" style="left:110px;top:60px;font-size:70px">Viral claim check</div>
+ <div class="n" style="left:470px;top:250px;font-size:30px">Forwarded many times</div>
+ <div class="t" style="left:470px;top:300px;font-size:46px;line-height:1.25;white-space:normal;width:420px">"South India will LOSE Lok Sabha seats!"</div>
+ <div class="stamp" style="left:520px;top:520px;font-size:110px;color:#D23B32;border-color:#D23B32;transform:rotate(-12deg)">FALSE</div>
+ <div class="t" style="left:1100px;top:300px;font-size:52px">What the bill says:</div>
+ <div class="n" style="left:1110px;top:400px;font-size:46px">• every state's seats go up 50%</div>
+ <div class="n" style="left:1110px;top:470px;font-size:46px">• Tamil Nadu 39 → 59</div>
+ <div class="n" style="left:1110px;top:540px;font-size:46px">• each state's share stays the same</div>
+ <div class="t" style="left:600px;top:850px;font-size:40px;background:rgba(51,115,205,.25);padding:6px 18px;border-radius:12px">sach hai kya bhai?</div><img class="st" src="kenny.png" style="left:1500px;top:700px;width:220px;transform:rotate(4deg)">
+ <div class="tape" style="left:1550px;top:690px;transform:rotate(-6deg)"></div>
+</div>
+
+<script src="rough.js"></script>
+<script>
+const INK='#1E1E22', Y='rgba(226,188,63,.85)', G1='rgba(100,100,110,.18)', G2='rgba(80,80,92,.32)', BL='rgba(51,115,205,.55)';
+function R(id){return rough.svg(document.getElementById(id))}
+function add(id,n){document.getElementById(id).appendChild(n)}
+const ink={stroke:INK,strokeWidth:3.2,roughness:1.6,bowing:1.2};
+// 1 hook: hemicycle of dots, grey 543 → yellow ring 816
+(()=>{const rc=R('s1');
+ // grey small hemicycle
+ for(let r=0;r<5;r++){const rad=120+r*28;const n=14+r*4;for(let i=0;i<=n;i++){const a=Math.PI*(i/n);add('s1',rc.circle(470+Math.cos(a)*-rad,560-Math.sin(a)*rad,13,{fill:G2,fillStyle:'solid',stroke:'none',roughness:1}))}}
+ // big yellow hemicycle
+ for(let r=0;r<7;r++){const rad=190+r*34;const n=20+r*5;for(let i=0;i<=n;i++){const a=Math.PI*(i/n);add('s1',rc.circle(1240+Math.cos(a)*-rad,575-Math.sin(a)*rad,15,{fill:Y,fillStyle:'solid',stroke:'none',roughness:1}))}}
+ add('s1',rc.path('M 760 470 C 860 420, 930 420, 1010 470',{stroke:INK,strokeWidth:9,roughness:1.4}));
+ add('s1',rc.path('M 985 440 L 1018 474 L 978 500',{stroke:INK,strokeWidth:9,roughness:1.2}));
+ add('s1',rc.ellipse(1240,430,560,260,{stroke:'#C7961A',strokeWidth:6,roughness:2.2}));
+ add('s1',rc.line(105,150,560,140,{stroke:Y,strokeWidth:22,roughness:2}));
+ add('s1',rc.path('M 1480 790 C 1510 790, 1530 785, 1555 775',{stroke:INK,strokeWidth:3,roughness:1.5}));
+})();
+// 2 then vs now: people grids
+(()=>{const rc=R('s2');
+ function people(x0,y0,cols,rows,fill){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=x0+c*46,y=y0+r*70;add('s2',rc.circle(x,y,22,{...ink,strokeWidth:2.4,fill,fillStyle:'hachure',hachureGap:5}));add('s2',rc.path(`M ${x-17} ${y+42} Q ${x} ${y+8} ${x+17} ${y+42} Z`,{...ink,strokeWidth:2.4,fill,fillStyle:'hachure',hachureGap:5}))}}
+ people(200,260,12,4,G2); // ~55
+ people(1050,240,17,5,'rgba(226,188,63,.9)'); // ~140
+ add('s2',rc.line(960,120,960,860,{stroke:INK,strokeWidth:3,roughness:2.5}));
+ add('s2',rc.line(1140,800,1590,795,{stroke:Y,strokeWidth:26,roughness:2}));
+ add('s2',rc.ellipse(1300,772,150,88,{stroke:'#D23B32',strokeWidth:5,roughness:2.4}));
+})();
+// 3 bars
+(()=>{const rc=R('s3');const d=[['Uttar Pradesh',80,120],['Maharashtra',48,72],['West Bengal',42,63],['Bihar',40,60],['Tamil Nadu',39,59],['Karnataka',28,42]];
+ const x0=560,k=8.6;let html='';
+ d.forEach(([n,a,b],i)=>{const y=260+i*125;
+  add('s3',rc.rectangle(x0,y,a*k,72,{...ink,fill:G2,fillStyle:'hachure',hachureAngle:-41,hachureGap:7}));
+  add('s3',rc.rectangle(x0+a*k,y,(b-a)*k,72,{...ink,fill:'rgba(226,188,63,1)',fillStyle:'solid',roughness:1.8}));
+  html+=`<div class="t" style="left:${120}px;top:${y+6}px;font-size:46px">${n}</div><div class="n" style="left:${x0+b*k+24}px;top:${y+10}px;font-size:46px">${a} → <b style="font-family:K;color:#1E1E22">${b}</b></div>`;});
+ document.getElementById('lab3').innerHTML=html;
+ add('s3',rc.line(x0,240,x0,1010,{stroke:INK,strokeWidth:4,roughness:1.5}));
+ add('s3',rc.line(105,145,980,135,{stroke:Y,strokeWidth:20,roughness:2}));
+})();
+// 4 phone
+(()=>{const rc=R('s4');
+ add('s4',rc.rectangle(420,190,520,840,{...ink,strokeWidth:5}));
+ add('s4',rc.rectangle(445,235,470,40,{stroke:'none',fill:'rgba(37,170,100,.45)',fillStyle:'solid'}));
+ add('s4',rc.rectangle(455,240,440,250,{...ink,fill:'rgba(37,170,100,.18)',fillStyle:'solid'}));
+ add('s4',rc.line(105,150,700,140,{stroke:Y,strokeWidth:20,roughness:2}));
+ add('s4',rc.path('M 950 370 C 1000 360, 1040 350, 1090 330',{stroke:INK,strokeWidth:4}));
+ add('s4',rc.line(1110,610,1810,600,{stroke:Y,strokeWidth:22,roughness:2}));
+})();
+</script></body></html>
