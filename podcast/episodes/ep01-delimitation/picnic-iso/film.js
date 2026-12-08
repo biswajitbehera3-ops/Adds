@@ -85,7 +85,7 @@ const PH = {
   t2: { x: 5.4, y: 4.4, t0: T.tally2, t1: 38.0, step: .12, scale: .95, lines: [[['ZOO ', 'n'], ['1', 'n']], [['PARK ', 'n'], ['2', 'na']]] },
   pack: { x: 5.0, y: 5.6, t0: T.pack, t1: 41.4, step: .1, scale: .75, lines: [[['PACKING', 'na']], [['all the zoo fans squeezed into one group', 'en']]] },
   crack: { x: 8.6, y: 5.6, t0: T.crack, t1: 41.4, step: .1, scale: .75, lines: [[['CRACKING', 'na']], [['the other zoo fans split up, so they lose', 'en']]] },
-  end: { x: 9.0, y: 11.0, t0: T.ftEnd, t1: 99, step: .1, scale: 1.3, lines: [[['KIDS = VOTERS', 'n']], [['GROUPS = CONSTITUENCIES', 'n']]] },
+  end: { x: 10.2, y: 14.5, t0: T.ftEnd, t1: 99, step: .1, scale: 1.3, lines: [[['KIDS = VOTERS', 'n']], [['GROUPS = CONSTITUENCIES', 'n']]] },
 };
 const LAY = Object.fromEntries(Object.entries(PH).map(([k, P]) => [k, phraseLayout(P)]));
 
@@ -103,31 +103,58 @@ function camAt(t) {
   return KEY(CAM.pack, CAM.wide, eio(seg(t, T.jump0, T.jump1)));
 }
 
-// ---------- the place ----------
+// ---------- the place: a school playground ----------
+// Ground = packed-earth playground; a painted play court holds the 3×3 spots; markings (court lines, a hopscotch, a
+// running lane) are flat paint. Props stand only on the FAR sides (−x, −y) so nothing tall hides the kids or the floor type.
+const PG = { earth: '#E3D2B2', earthJoint: '#D6C3A1', court: '#D9C7A4', paint: '#FFFFFF', lane: '#C9876A', laneLine: '#F3E7D6',
+  wall: '#E8DCC6', grass: '#9DB98A', sand: '#EAD7A8' };
 function ground(g) {
-  g.fillStyle = PAL.ground; g.fillRect(0, 0, W, H);
-  g.save(); g.strokeStyle = PAL.joint; g.lineWidth = 1; g.globalAlpha = .75; g.beginPath();
-  for (let x = -40; x <= 40; x += 3) { g.moveTo(...iso.P(x, -40, 0)); g.lineTo(...iso.P(x, 40, 0)); }
-  for (let y = -40; y <= 40; y += 3) { g.moveTo(...iso.P(-40, y, 0)); g.lineTo(...iso.P(40, y, 0)); }
+  g.fillStyle = PG.earth; g.fillRect(0, 0, W, H);
+  g.save(); g.strokeStyle = PG.earthJoint; g.lineWidth = 1; g.globalAlpha = .45; g.beginPath();      // faint rake marks in the earth
+  for (let x = -40; x <= 40; x += 4) { g.moveTo(...iso.P(x, -40, 0)); g.lineTo(...iso.P(x, 40, 0)); }
+  for (let y = -40; y <= 40; y += 4) { g.moveTo(...iso.P(-40, y, 0)); g.lineTo(...iso.P(40, y, 0)); }
   g.stroke(); g.restore();
+  // grass strip along the far wall and round the school
+  fillPoly(g, quad(rect(-12, 11.5, -12.5, -10.2), .0003), PG.grass);
+  // running lane: a long red-earth track along the far (up-right) side, two lanes
+  fillPoly(g, quad(rect(-6.2, 11, -9.9, -7.6), .0004), PG.lane);
+  for (const y of [-9.85, -8.75, -7.65]) fillPoly(g, quad(rect(-6.2, 11, y, y + .07), .0005), PG.laneLine);
+  // hopscotch painted on the left side (camera side but flat)
+  const hop = [[0, 0], [1, 0], [2, -.5], [2, .5], [3, 0], [4, -.5], [4, .5], [5, 0]];
+  for (const [i, j] of hop) { const x0 = -5.6 + i * .75, y0 = 6.2 + j * .75; g.save(); g.strokeStyle = PG.paint; g.globalAlpha = .9; g.lineWidth = .06 * iso.cam.k; g.beginPath(); quad(rect(x0, x0 + .75, y0, y0 + .75), .0006).forEach((p, k) => k ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke(); g.restore(); }
+  // sandpit at the far-left corner
+  fillPoly(g, quad(rect(-5.2, -2.2, -6.6, -3.8), .0004), PG.sand);
 }
-function yardPad(g, ox, oy, a = 1) { fillPoly(g, quad(rect(ox - 3.6, ox + 3.6, oy - 3.6, oy + 3.6), .0005), PAL.pad, a); }
+function yardPad(g, ox, oy, a = 1) { // the painted play court the class stands on
+  fillPoly(g, quad(rect(ox - 3.6, ox + 3.6, oy - 3.6, oy + 3.6), .0005), PG.court, a);
+  g.save(); g.globalAlpha = .85 * a; g.strokeStyle = PG.paint; g.lineWidth = .07 * iso.cam.k; g.beginPath();
+  quad(rect(ox - 3.45, ox + 3.45, oy - 3.45, oy + 3.45), .0006).forEach((p, k) => k ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke(); g.restore();
+}
 function spots(g, ox = 0, oy = 0, a = 1) { // nine painted spots (where the kids stand)
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const s = spot(c, r, ox, oy); g.save(); g.globalAlpha = .55 * a; g.fillStyle = '#D2C6B0'; g.beginPath(); const [cx, cy] = iso.P(s.x, s.y, .001); g.ellipse(cx, cy, .36 * iso.cam.k * .87, .36 * iso.cam.k * .5, 0, 0, TAU); g.fill(); g.restore(); }
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const s = spot(c, r, ox, oy); g.save(); g.globalAlpha = .55 * a; g.fillStyle = '#C8B48F'; g.beginPath(); const [cx, cy] = iso.P(s.x, s.y, .001); g.ellipse(cx, cy, .36 * iso.cam.k * .87, .36 * iso.cam.k * .5, 0, 0, TAU); g.fill(); g.restore(); }
 }
-function school() { // a low school block behind the yard (far side), blue, windows on the faces seen by the camera
+function tree(x, y, s = 1) { iso.box(x, y, 0, .35 * s, .35 * s, 1.6 * s, tri('#7A5B3E', .2, .2)); iso.box(x - 1 * s, y - 1 * s, 1.6 * s, 2.35 * s, 2.35 * s, 1.3 * s, tri('#5F8A5A', .25, .2), { bias: -.65 * s }); }
+function school() { // the school block behind the yard (far side), blue, with a door and windows on the faces seen by the camera
   const t3 = tri(PAL.subject, .3, .2);
   iso.box(-8.6, -7.2, 0, 2.2, 14.4, 3.0, t3, { bias: -1.5, decal: (I, b) => {
-    for (let k = 0; k < 7; k++) onPlane(I.g, b.x + b.w, b.y + 1.0 + k * 2.0, 2.4, 'yz', g2 => { g2.fillStyle = '#DCE4F2'; g2.fillRect(-1.1, 0, 1.0, .9); });
+    for (let k = 0; k < 7; k++) if (k !== 3) onPlane(I.g, b.x + b.w, b.y + 1.0 + k * 2.0, 2.4, 'yz', g2 => { g2.fillStyle = '#DCE4F2'; g2.fillRect(-1.1, 0, 1.0, .9); });
+    onPlane(I.g, b.x + b.w, b.y + 7.0, 2.3, 'yz', g2 => { g2.fillStyle = '#F3E7C4'; g2.fillRect(-1.3, 0, 1.4, 2.3); });   // the door, in a warm light tone
   } });
   iso.box(-8.8, -7.4, 3.0, 2.6, 14.8, .25, tri('#E9E1D0', .2, .2), { bias: -1.5 });
+  // low boundary wall along the far (up-right) side, beyond the running lane
+  iso.box(-6.4, -10.6, 0, 17.6, .35, .9, tri(PG.wall, .2, .2), { bias: -.45 });
   for (const [x, y] of [[-6.0, -6.4], [-6.0, 6.0]]) {      // two benches in the subject hue
     iso.box(x, y, .35, .5, 1.6, .1, tri(PAL.subjectLt, .2, .2), { bias: -.4 });
     iso.box(x + .05, y + .1, 0, .4, .12, .35, tri(PAL.subject, .2, .2)); iso.box(x + .05, y + 1.38, 0, .4, .12, .35, tri(PAL.subject, .2, .2));
   }
-  // a neem tree at the far corner: trunk + faceted flat crown
-  iso.box(-6.6, -8.6, 0, .35, .35, 1.6, tri('#7A5B3E', .2, .2));
-  iso.box(-7.6, -9.6, 1.6, 2.4, 2.4, 1.3, tri('#5F8A5A', .25, .2), { bias: -.65 });
+  // swings on the far side: two posts, a top bar, two seats
+  { const x = 3.0, y = -6.6; const P = tri('#8A6A4A', .2, .2);
+    iso.box(x, y, 0, .15, .15, 2.2, P); iso.box(x + 2.6, y, 0, .15, .15, 2.2, P); iso.box(x, y, 2.2, 2.75, .15, .12, P);
+    for (const dx of [.7, 1.8]) { iso.box(x + dx, y + .02, .55, .02, .02, 1.65, tri('#6B6B6B', .2, .2)); iso.box(x + dx - .2, y - .15, .45, .45, .4, .08, tri(PAL.subjectLt, .2, .2)); } }
+  // a small slide near the swings
+  { const x = 7.4, y = -7.0; iso.box(x, y, 0, .6, .6, 1.4, tri(PAL.subject, .2, .2)); iso.box(x + .6, y + .05, .2, 1.6, .5, .1, tri('#E2BC3F', .2, .2)); }
+  // trees along the far wall and by the sandpit
+  tree(-6.6, -8.6); tree(10.0, -9.0, .9); tree(-6.6, 9.0, .9);
 }
 
 // ---------- people ----------
