@@ -1,0 +1,51 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;font-family:'Archivo Black',sans-serif}
+  .ground{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#3373CD 0%,#2456AF 38%,#193E8E 70%,#0B1F55 100%)}
+  .cam{position:absolute;inset:0;transform-origin:50% 50%}
+  .paper{position:absolute;background:#F2EBDD url(assets/tex/paper.jpg);background-size:600px;box-shadow:14px 18px 0 rgba(4,18,55,.35),0 2px 0 rgba(0,0,0,.08)}
+  .strip{position:absolute;display:flex;flex-wrap:wrap;gap:10px;max-width:1100px}
+  .strip span{display:inline-block;background:#111418;color:#F6F1E7;font-style:italic;font-size:54px;line-height:1;padding:10px 18px 14px;transform:skewX(-6deg)}
+  .strip span.y{background:#E2BC3F;color:#111418}
+  .strip span.r{background:#D23B32;color:#F6F1E7}
+  .stamp{position:absolute;font-family:'Archivo Black';font-size:150px;letter-spacing:6px;border:14px solid;border-radius:18px;padding:0 40px;mix-blend-mode:multiply;opacity:0}
+  .halftone{background-image:radial-gradient(rgba(17,20,24,.55) 1.1px,transparent 1.4px);background-size:7px 7px}
+
+.np .mast{z-index:1;position:absolute;left:0;right:0;top:34px;text-align:center;font-family:'Playfair Display';font-weight:900;font-style:italic;font-size:64px;color:#111418}
+.np .rule{position:absolute;left:40px;right:40px;top:122px;height:8px;border-top:3px solid #111418;border-bottom:3px solid #111418}
+.np .head{position:absolute;left:40px;right:40px;top:150px;font-family:'League Gothic';font-size:150px;line-height:.92;color:#111418;text-transform:uppercase}
+.np .sub{position:absolute;left:40px;right:40px;top:450px;font-family:'Oswald';font-size:32px;color:#3a3a3a}
+.np .pic{position:absolute;left:40px;top:520px;width:380px;height:300px;background-color:#bdb4a4}
+.np .cols{position:absolute;left:450px;right:40px;top:520px;display:flex;flex-direction:column;gap:16px}
+.np .cols i{display:block;height:10px;background:rgba(17,20,24,.22)}
+</style>
+<div id="root" data-composition-id="s4" data-width="1920" data-height="1080" data-duration="6.2" data-layout-allow-overflow data-layout-allow-overlap>
+<div class="ground"></div>
+<div class="cam" id="s4-cam">
+<div class="paper np" id="s4-np1" style="left:150px;top:150px;width:860px;height:980px;transform:rotate(-7deg)">
+  <div class="mast">The Daily Bulletin</div><div class="rule"></div>
+  <div class="head">Bill in special<br>session</div><div class="sub">Needs two-thirds · APRIL 2026</div>
+  <div class="pic halftone"></div><div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="paper np" id="s4-np2" style="left:560px;top:60px;width:860px;height:980px;transform:rotate(3deg)">
+  <div class="mast">The Daily Bulletin</div><div class="rule"></div>
+  <div class="head">Delimitation<br>bill fails</div><div class="sub">Short of two-thirds in the special session</div>
+  <div class="pic halftone"></div><div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="stamp" id="s4-stamp" style="left:840px;top:560px;color:#D23B32;border-color:#D23B32">FAILED</div>
+<div class="strip" id="s4-strip" style="left:120px;top:900px;transform:rotate(-2deg)"><span class="r">APRIL 2026</span><span class="">no two-thirds</span></div>
+</div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+const W = (sel, at, stag=0.09) => tl.fromTo(sel,{opacity:0,filter:'blur(6px)',y:10},{opacity:1,filter:'blur(0px)',y:0,duration:.16,stagger:stag,ease:'power3.out'},at);
+
+tl.fromTo('#s4-cam',{x:-1920,filter:'blur(18px)'},{x:0,filter:'blur(0px)',duration:.35,ease:'expo.out'},0);
+tl.fromTo('#s4-cam',{scale:1},{scale:1.05,duration:5.85,ease:'none',immediateRender:false},0);
+tl.fromTo('#s4-np1',{x:-900,rotation:-20},{x:0,rotation:-7,duration:.55,ease:'expo.out'},0.2);
+tl.fromTo('#s4-np2',{x:1400,y:-200,rotation:18},{x:0,y:0,rotation:3,duration:.6,ease:'expo.out'},1.0);
+tl.fromTo('#s4-stamp',{opacity:0,scale:2.4,rotation:-4},{opacity:.92,scale:1,rotation:-12,duration:.18,ease:'power4.in'},2.6);
+tl.fromTo('#s4-cam',{x:0,y:0},{x:14,y:-10,duration:.05,yoyo:true,repeat:3,ease:'none',immediateRender:false},2.78);
+W('#s4-strip span',3.2,.12);
+tl.to('#s4-cam',{rotationX:0,y:-1100,filter:'blur(16px)',duration:.32,ease:'power3.in'},5.85);
+
+window.__timelines["s4"] = tl;
+</script>
+</template>

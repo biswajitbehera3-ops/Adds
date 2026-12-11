@@ -1,0 +1,50 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;font-family:'Archivo Black',sans-serif}
+  .ground{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#3373CD 0%,#2456AF 38%,#193E8E 70%,#0B1F55 100%)}
+  .cam{position:absolute;inset:0;transform-origin:50% 50%}
+  .paper{position:absolute;background:#F2EBDD url(assets/tex/paper.jpg);background-size:600px;box-shadow:14px 18px 0 rgba(4,18,55,.35),0 2px 0 rgba(0,0,0,.08)}
+  .strip{position:absolute;display:flex;flex-wrap:wrap;gap:10px;max-width:1100px}
+  .strip span{display:inline-block;background:#111418;color:#F6F1E7;font-style:italic;font-size:54px;line-height:1;padding:10px 18px 14px;transform:skewX(-6deg)}
+  .strip span.y{background:#E2BC3F;color:#111418}
+  .strip span.r{background:#D23B32;color:#F6F1E7}
+  .stamp{position:absolute;font-family:'Archivo Black';font-size:150px;letter-spacing:6px;border:14px solid;border-radius:18px;padding:0 40px;mix-blend-mode:multiply;opacity:0}
+  .halftone{background-image:radial-gradient(rgba(17,20,24,.55) 1.1px,transparent 1.4px);background-size:7px 7px}
+
+#s1-cal .mon{position:absolute;left:0;right:0;top:70px;text-align:center;font-family:'Playfair Display';font-weight:900;font-size:120px;color:#111418;letter-spacing:6px}
+#s1-cal .wk{position:absolute;left:70px;right:70px;top:270px;font-family:'Oswald';font-size:36px;color:#5B5852;text-align:center;letter-spacing:12px}
+#s1-cal .grid{position:absolute;left:80px;right:80px;top:330px;display:grid;grid-template-columns:repeat(7,1fr);row-gap:22px;font-family:'Oswald';font-size:40px;color:#111418;text-align:center}
+#s1-year{position:absolute;top:300px;left:0;font-family:'League Gothic';font-size:620px;line-height:1;color:#111418;white-space:nowrap;mix-blend-mode:multiply}
+</style>
+<div id="root" data-composition-id="s1" data-width="1920" data-height="1080" data-duration="6.2" data-layout-allow-overflow data-layout-allow-overlap>
+<div class="ground"></div>
+<div class="cam" id="s1-cam">
+
+<div class="paper" id="s1-cal" style="left:560px;top:150px;width:800px;height:760px;transform:rotate(-3deg)">
+  <div class="mon" id="s1-mon">APRIL</div>
+  <svg id="s1-ring" width="800" height="760" style="position:absolute;inset:0;overflow:visible"><path d="M 205 132 C 260 60, 560 52, 610 118 C 650 175, 520 214, 380 212 C 240 210, 150 180, 190 120 C 215 85, 300 70, 330 72" fill="none" stroke="#E2BC3F" stroke-width="12" stroke-linecap="round"/></svg>
+  <div class="wk">S&nbsp;&nbsp;M&nbsp;&nbsp;T&nbsp;&nbsp;W&nbsp;&nbsp;T&nbsp;&nbsp;F&nbsp;&nbsp;S</div>
+  <div class="grid"><div class="d"></div><div class="d"></div><div class="d"></div><div class="d">1</div><div class="d">2</div><div class="d">3</div><div class="d">4</div><div class="d">5</div><div class="d">6</div><div class="d">7</div><div class="d">8</div><div class="d">9</div><div class="d">10</div><div class="d">11</div><div class="d">12</div><div class="d">13</div><div class="d">14</div><div class="d">15</div><div class="d">16</div><div class="d">17</div><div class="d">18</div><div class="d">19</div><div class="d">20</div><div class="d">21</div><div class="d">22</div><div class="d">23</div><div class="d">24</div><div class="d">25</div><div class="d">26</div><div class="d">27</div><div class="d">28</div><div class="d">29</div><div class="d">30</div></div>
+</div>
+<div id="s1-year">2026</div>
+<div class="strip" id="s1-strip" style="left:120px;top:820px;transform:rotate(-2deg)"><span class="">A special</span><span class="y">session</span><span class="">of Parliament</span></div>
+
+</div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+const W = (sel, at, stag=0.09) => tl.fromTo(sel,{opacity:0,filter:'blur(6px)',y:10},{opacity:1,filter:'blur(0px)',y:0,duration:.16,stagger:stag,ease:'power3.out'},at);
+
+tl.fromTo('#s1-cam',{scale:1.0},{scale:1.05,duration:5.9,ease:'none'},0);
+tl.fromTo('#s1-cal',{y:900,rotation:-8},{y:0,rotation:-3,duration:.7,ease:'expo.out'},0.1);
+tl.fromTo('#s1-mon',{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)',duration:.2},0.6);
+tl.fromTo('#s1-cal .grid .d',{opacity:0},{opacity:1,duration:.05,stagger:.012},0.7);
+const ring=document.querySelector('#s1-ring path'); const L=ring.getTotalLength(); ring.style.strokeDasharray=L;
+tl.fromTo(ring,{strokeDashoffset:L},{strokeDashoffset:0,duration:.6,ease:'power2.inOut'},1.5);
+tl.fromTo('#s1-year',{x:-1500,filter:'blur(14px)'},{x:1950,filter:'blur(10px)',duration:2.6,ease:'power2.inOut'},2.1);
+W('#s1-strip span',3.4);
+tl.to('#s1-cam',{x:-1920,filter:'blur(18px)',duration:.3,ease:'power3.in'},5.9);
+
+window.__timelines["s1"] = tl;
+</script>
+</template>

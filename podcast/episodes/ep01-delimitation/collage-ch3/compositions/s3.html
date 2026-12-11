@@ -1,0 +1,45 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;font-family:'Archivo Black',sans-serif}
+  .ground{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#3373CD 0%,#2456AF 38%,#193E8E 70%,#0B1F55 100%)}
+  .cam{position:absolute;inset:0;transform-origin:50% 50%}
+  .paper{position:absolute;background:#F2EBDD url(assets/tex/paper.jpg);background-size:600px;box-shadow:14px 18px 0 rgba(4,18,55,.35),0 2px 0 rgba(0,0,0,.08)}
+  .strip{position:absolute;display:flex;flex-wrap:wrap;gap:10px;max-width:1100px}
+  .strip span{display:inline-block;background:#111418;color:#F6F1E7;font-style:italic;font-size:54px;line-height:1;padding:10px 18px 14px;transform:skewX(-6deg)}
+  .strip span.y{background:#E2BC3F;color:#111418}
+  .strip span.r{background:#D23B32;color:#F6F1E7}
+  .stamp{position:absolute;font-family:'Archivo Black';font-size:150px;letter-spacing:6px;border:14px solid;border-radius:18px;padding:0 40px;mix-blend-mode:multiply;opacity:0}
+  .halftone{background-image:radial-gradient(rgba(17,20,24,.55) 1.1px,transparent 1.4px);background-size:7px 7px}
+
+#s3-card .dots{position:absolute;left:60px;top:60px;right:60px;bottom:60px;display:grid;grid-template-columns:repeat(10,1fr);gap:14px}
+#s3-card .dots i{display:block;aspect-ratio:1;border-radius:50%;background:#D8CFBE;box-shadow:inset 0 0 0 3px rgba(17,20,24,.18)}
+#s3-count{position:absolute;left:1100px;top:190px;font-family:'League Gothic';font-size:400px;line-height:1;color:#F6F1E7;text-shadow:12px 14px 0 rgba(4,18,55,.45)}
+#s3-count small{font-size:120px;color:#E2BC3F;margin-left:16px}
+</style>
+<div id="root" data-composition-id="s3" data-width="1920" data-height="1080" data-duration="5.0" data-layout-allow-overflow data-layout-allow-overlap>
+<div class="ground"></div>
+<div class="cam" id="s3-cam">
+
+<div class="paper" id="s3-card" style="left:250px;top:130px;width:760px;height:820px;transform:rotate(2deg)">
+  <div class="dots"><i id="s3-d0"></i><i id="s3-d1"></i><i id="s3-d2"></i><i id="s3-d3"></i><i id="s3-d4"></i><i id="s3-d5"></i><i id="s3-d6"></i><i id="s3-d7"></i><i id="s3-d8"></i><i id="s3-d9"></i><i id="s3-d10"></i><i id="s3-d11"></i><i id="s3-d12"></i><i id="s3-d13"></i><i id="s3-d14"></i><i id="s3-d15"></i><i id="s3-d16"></i><i id="s3-d17"></i><i id="s3-d18"></i><i id="s3-d19"></i><i id="s3-d20"></i><i id="s3-d21"></i><i id="s3-d22"></i><i id="s3-d23"></i><i id="s3-d24"></i><i id="s3-d25"></i><i id="s3-d26"></i><i id="s3-d27"></i><i id="s3-d28"></i><i id="s3-d29"></i><i id="s3-d30"></i><i id="s3-d31"></i><i id="s3-d32"></i><i id="s3-d33"></i><i id="s3-d34"></i><i id="s3-d35"></i><i id="s3-d36"></i><i id="s3-d37"></i><i id="s3-d38"></i><i id="s3-d39"></i><i id="s3-d40"></i><i id="s3-d41"></i><i id="s3-d42"></i><i id="s3-d43"></i><i id="s3-d44"></i><i id="s3-d45"></i><i id="s3-d46"></i><i id="s3-d47"></i><i id="s3-d48"></i><i id="s3-d49"></i><i id="s3-d50"></i><i id="s3-d51"></i><i id="s3-d52"></i><i id="s3-d53"></i><i id="s3-d54"></i><i id="s3-d55"></i><i id="s3-d56"></i><i id="s3-d57"></i><i id="s3-d58"></i><i id="s3-d59"></i><i id="s3-d60"></i><i id="s3-d61"></i><i id="s3-d62"></i><i id="s3-d63"></i><i id="s3-d64"></i><i id="s3-d65"></i><i id="s3-d66"></i><i id="s3-d67"></i><i id="s3-d68"></i><i id="s3-d69"></i><i id="s3-d70"></i><i id="s3-d71"></i><i id="s3-d72"></i><i id="s3-d73"></i><i id="s3-d74"></i><i id="s3-d75"></i><i id="s3-d76"></i><i id="s3-d77"></i><i id="s3-d78"></i><i id="s3-d79"></i><i id="s3-d80"></i><i id="s3-d81"></i><i id="s3-d82"></i><i id="s3-d83"></i><i id="s3-d84"></i><i id="s3-d85"></i><i id="s3-d86"></i><i id="s3-d87"></i><i id="s3-d88"></i><i id="s3-d89"></i><i id="s3-d90"></i><i id="s3-d91"></i><i id="s3-d92"></i><i id="s3-d93"></i><i id="s3-d94"></i><i id="s3-d95"></i><i id="s3-d96"></i><i id="s3-d97"></i><i id="s3-d98"></i><i id="s3-d99"></i></div>
+</div>
+<div id="s3-count"><span id="s3-n">0</span><small>/100</small></div>
+<div class="strip" id="s3-strip" style="left:1090px;top:700px;transform:rotate(-2deg)"><span class="y">67 of every 100</span><span class="">must vote</span><span class="">YES</span></div>
+
+</div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+const W = (sel, at, stag=0.09) => tl.fromTo(sel,{opacity:0,filter:'blur(6px)',y:10},{opacity:1,filter:'blur(0px)',y:0,duration:.16,stagger:stag,ease:'power3.out'},at);
+
+tl.fromTo('#s3-cam',{scale:.7,opacity:0,filter:'blur(12px)'},{scale:1,opacity:1,filter:'blur(0px)',duration:.4,ease:'expo.out'},0);
+tl.fromTo('#s3-card .dots i',{scale:0},{scale:1,duration:.12,stagger:{each:.006,from:'start'},ease:'back.out(2)'},0.25);
+const n={v:0}; const el=document.querySelector('#s3-n');
+tl.fromTo(n,{v:0},{v:67,duration:1.6,ease:'power2.inOut',onUpdate:()=>{el.textContent=Math.round(n.v)}},1.2);
+for(let i=0;i<67;i++){tl.fromTo('#s3-d'+i,{backgroundColor:'#D8CFBE'},{backgroundColor:'#E2BC3F',duration:.05},1.2+1.6*(i/67))}
+W('#s3-strip span',2.9,.12);
+tl.to('#s3-cam',{x:1920,filter:'blur(18px)',duration:.3,ease:'power3.in'},4.7);
+
+window.__timelines["s3"] = tl;
+</script>
+</template>

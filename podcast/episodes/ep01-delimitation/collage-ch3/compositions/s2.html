@@ -1,0 +1,52 @@
+<template>
+<style>
+  #root{position:absolute;inset:0;overflow:hidden;font-family:'Archivo Black',sans-serif}
+  .ground{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#3373CD 0%,#2456AF 38%,#193E8E 70%,#0B1F55 100%)}
+  .cam{position:absolute;inset:0;transform-origin:50% 50%}
+  .paper{position:absolute;background:#F2EBDD url(assets/tex/paper.jpg);background-size:600px;box-shadow:14px 18px 0 rgba(4,18,55,.35),0 2px 0 rgba(0,0,0,.08)}
+  .strip{position:absolute;display:flex;flex-wrap:wrap;gap:10px;max-width:1100px}
+  .strip span{display:inline-block;background:#111418;color:#F6F1E7;font-style:italic;font-size:54px;line-height:1;padding:10px 18px 14px;transform:skewX(-6deg)}
+  .strip span.y{background:#E2BC3F;color:#111418}
+  .strip span.r{background:#D23B32;color:#F6F1E7}
+  .stamp{position:absolute;font-family:'Archivo Black';font-size:150px;letter-spacing:6px;border:14px solid;border-radius:18px;padding:0 40px;mix-blend-mode:multiply;opacity:0}
+  .halftone{background-image:radial-gradient(rgba(17,20,24,.55) 1.1px,transparent 1.4px);background-size:7px 7px}
+
+#s2-doc .kick{position:absolute;left:60px;top:60px;font-family:'Oswald';font-size:34px;letter-spacing:10px;color:#5B5852}
+#s2-doc .ttl{position:absolute;left:60px;top:110px;font-family:'Playfair Display';font-weight:900;font-size:78px;line-height:1.05;color:#111418}
+#s2-doc .lines{position:absolute;left:60px;right:60px;top:340px;display:flex;flex-direction:column;gap:26px}
+#s2-doc .lines i{display:block;height:12px;background:rgba(17,20,24,.22)}
+#s2-frac{position:absolute;left:1080px;top:120px;width:620px;text-align:center;font-family:'League Gothic';color:#E2BC3F;font-size:300px;line-height:.9;text-shadow:12px 14px 0 rgba(4,18,55,.45)}
+#s2-frac span{display:block}
+#s2-frac .bar{height:26px;background:#E2BC3F;margin:10px 60px;box-shadow:12px 14px 0 rgba(4,18,55,.45);transform-origin:0 50%}
+</style>
+<div id="root" data-composition-id="s2" data-width="1920" data-height="1080" data-duration="6.2" data-layout-allow-overflow data-layout-allow-overlap>
+<div class="ground"></div>
+<div class="cam" id="s2-cam">
+
+<div class="paper" id="s2-doc" style="left:180px;top:150px;width:640px;height:820px;transform:rotate(-4deg)">
+  <div class="kick">BILL</div>
+  <div class="ttl">Constitution<br>(Amendment)</div>
+  <div class="lines"><i style="width:92%"></i><i style="width:88%"></i><i style="width:95%"></i><i style="width:70%"></i><i style="width:90%"></i><i style="width:84%"></i><i style="width:93%"></i><i style="width:60%"></i><i style="width:88%"></i><i style="width:91%"></i><i style="width:76%"></i></div>
+</div>
+<div id="s2-frac"><span id="s2-num">2</span><span class="bar"></span><span id="s2-den">3</span></div>
+<div class="strip" id="s2-strip" style="left:980px;top:800px;transform:rotate(2deg)"><span class="">Needs a</span><span class="y">two-thirds</span><span class="">majority</span></div>
+
+</div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+const W = (sel, at, stag=0.09) => tl.fromTo(sel,{opacity:0,filter:'blur(6px)',y:10},{opacity:1,filter:'blur(0px)',y:0,duration:.16,stagger:stag,ease:'power3.out'},at);
+
+tl.fromTo('#s2-cam',{x:1920,filter:'blur(18px)'},{x:0,filter:'blur(0px)',duration:.35,ease:'expo.out'},0);
+tl.fromTo('#s2-cam',{scale:1},{scale:1.04,duration:5.9,ease:'none',immediateRender:false},0);
+tl.fromTo('#s2-doc',{y:-40,rotation:-12,opacity:0},{y:0,rotation:-4,opacity:1,duration:.5,ease:'expo.out'},0.25);
+tl.fromTo('#s2-doc .lines i',{scaleX:0,transformOrigin:'0 50%'},{scaleX:1,duration:.18,stagger:.04,ease:'power2.out'},0.6);
+tl.fromTo('#s2-num',{y:-300,opacity:0},{y:0,opacity:1,duration:.45,ease:'back.out(1.6)'},1.6);
+tl.fromTo('#s2-frac .bar',{scaleX:0},{scaleX:1,duration:.3,ease:'power3.out'},1.9);
+tl.fromTo('#s2-den',{y:300,opacity:0},{y:0,opacity:1,duration:.45,ease:'back.out(1.6)'},2.05);
+W('#s2-strip span',3.0);
+tl.to('#s2-cam',{scale:1.6,opacity:0,filter:'blur(12px)',duration:.3,ease:'power3.in'},5.9);
+
+window.__timelines["s2"] = tl;
+</script>
+</template>
