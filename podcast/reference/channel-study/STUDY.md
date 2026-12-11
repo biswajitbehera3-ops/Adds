@@ -64,6 +64,152 @@ Videos the owner shared. Read so far through the official YouTube details and ca
 4. **Kenny:** add one "simple words for a young viewer" ask and one reaction line per chapter.
 5. **Music changes per beat:** plan a cue at every chapter turn. Any track needs the owner's yes first (Epidemic Sound).
 
-## Still to do (needs the video files)
+## What the videos show (frame by frame)
 
-YouTube blocks downloads from this cloud computer (a sign-in check). To study frames, 3D assets, newspaper highlights, sound effects, camera angles and reactions, the owner uploads the video files, or 1–3 minute screen recordings of the parts they like.
+I downloaded the videos on the owner's Mac (`~/Desktop/podcast/refs`) and made frame sheets there (`~/Desktop/podcast/sheets`). Cuts were measured with ffmpeg scene detection.
+
+| Video | Average shot | What fills the screen |
+|---|---|---|
+| Dhruv Rathee | **2.0 s** | Presenter about 30%; archive film, newspapers and graphics the rest |
+| Think School · SpiceJet | 4.5 s | Real passenger and TV clips, newspaper pages, presenter, graphics |
+| Nitish Rajput | 5.8 s | Presenter about 35%; 3D maps, AI-made images, document collages |
+| Think School · Delimitation | 6.5 s | Sansad TV footage, presenter, a flat cream infographic system |
+| marksoy short | 4 s | Before/after split showing the edit |
+| Raj Shamani | 84 s between hard scene changes | Angle switches inside the same set: two-shot, singles, close-ups |
+
+### Think School — "the system"
+
+**Presenter set.**
+- One presenter at a wooden desk with a boom mic and a warm, dark bookshelf behind.
+- He talks with his hands and leans in.
+- The cut goes back to him after every proof clip.
+
+**Real footage as proof.**
+- Sansad TV and CNBC Awaaz Lok Sabha clips run with their own lower thirds and broadcast bug kept, plus burned-in English subtitles. Examples: Amit Shah, Rahul Gandhi, Shashi Tharoor, Kiren Rijiju.
+- There are also street and protest clips (Stalin burning the bill), and a TEDx clip.
+
+**Infographics.**
+- One flat style for the whole film:
+  - cream paper ground;
+  - black Grotesk type;
+  - two colours only: coral red for the South and over-represented states, sky blue for UP/Bihar and under-represented states;
+  - cut-out photo figures of people in kurtas;
+  - simple state outlines.
+- Every chart has a title in sentence case and a source line in small type at the bottom.
+- The building blocks:
+  - **Timeline:** a dot on a line, "1971", then the seat counter rolls up 438 → 543, then a dot-grid bar of people grows 434M → 550M. Then "2026", a **3X** jump, and seats rolling 543 → 608 → 747 → 850.
+  - **Dot grids:** each dot is a person or a seat. "Frozen seat allocation" shows Kerala 20 versus UP 97. The gerrymandering village has a fair map and two rigged maps, built up step by step.
+  - **Hemicycle:** "NDA's race to the majority" uses dots for 528/540 voting MPs, a coloured fill (298 → 324 → 354) and a marked threshold line at 360.
+  - **Bar comparison:** "The gap grows from 60 to 90 seats" (UP 80 → 120, Kerala 20 → 30).
+  - **Numbered steps** ① ② ③ shown as dots at the top left of the frame.
+  - **Commission diagram:** circle icons for the Supreme Court judge, the CEC and the state EC, built up one at a time.
+- **Newspaper and document highlights:** a real article (BBC, The Indian Express) on a cream page, with the key sentence highlighted in yellow marker and the source named at the bottom.
+- **A few 3D moments:** the parliament seats as a 3D hemicycle (teal and orange), and an aerial shot of the new Parliament.
+- **SpiceJet adds:**
+  - shaky phone footage of stranded passengers (real, subtitled);
+  - TV anchors, with "NEWSMAKERS" framing;
+  - newspaper headlines (Times of India, Business Standard) with a red underline that draws in under the headline;
+  - a counter of plane icons on a map (32 → 96 → 100 planes).
+
+### Dhruv Rathee — 2-second rhythm
+
+**Presenter set.**
+- Presenter over a themed virtual background that matches the topic (Nazi banners, grey sky).
+- Big date chips at the top left (JAN 1933).
+- Rarely more than 3–4 s on his face.
+
+**Real archive footage.**
+- Archive film inside rounded frames on black, with "COURTESY …" credits.
+- Colourised film, film-dramatisation stills.
+
+**Newspapers.**
+- Aged paper on a wooden desk.
+- The headline is highlighted in yellow ("Hitler's time is up!", "Hitler on a Sinking Ship").
+- A second paper slides over the first.
+
+**Book and article pages.** Paragraphs with yellow highlights. The BBC and The Guardian also appear with red highlights.
+
+**Graphics.**
+- A big red **map** of Germany.
+- Name tags on photos (JOSEPH GOEBBELS).
+- A vote-share **ring** (2.6% → 56.1%).
+- **Hemicycles** (Reichstag 221 vs 196; Enabling Act 444).
+- Election cards marked LOST / RE-ELECTED.
+- A red-circle cut-out portrait.
+- Icons for judiciary, executive and legislature.
+- A timeline scrubber under the footage (27 Jan → 30 Jan 1933 → Apr 1933 → Aug 1934).
+
+**Transitions.**
+- Bright **yellow and red light-leak flashes** at almost every scene change: his signature.
+- A paper-tear effect.
+
+### Nitish Rajput — cinematic 3D + AI imagery
+
+**Presenter set.**
+- A warm living-room set with a big lamp: one camera, medium shot.
+- A "COMING UP NEXT" tag sits on screen through the teaser.
+
+**3D maps.**
+- A tilted, textured terrain map of Gaza with glowing outlines.
+- Labels set in perspective (GAZA STRIP, ISRAEL, NORTH GAZA, NETZARIM CORRIDOR).
+- Animated arrows, convoys and pins.
+- The camera flies over the map.
+- This is his strongest tool, and the "3D assets" the owner meant.
+
+**AI-generated imagery** for scenes that have no footage:
+- dramatic illustrations in a desaturated red grade;
+- playing cards with leaders' faces;
+- a giant clock;
+- a hospital before and after.
+
+**Documents.**
+- UN, UNICEF, NYT and Knesset pages, stamped "CLASSIFIED".
+- Each has a "Source: www…" label and yellow highlights.
+- Stacked papers on a desk.
+
+**The teaser.** For 70 s, the presenter alternates with one shock image per line.
+
+### Raj Shamani — camera and behaviour
+
+**Set.** Black void, two chairs angled at a table, shotgun mics, a laptop, the sponsor's display, and the logo bug at the top right.
+
+**Cameras (at least 4).** Each change lands on who speaks or who reacts:
+- a wide two-shot;
+- a single of the host;
+- a single of the guest;
+- tight close-ups of each;
+- a high wide of the whole table, used for graphics.
+
+**Reactions.**
+- While the guest talks, the host is shown listening: nods, chin on hand, a small smile, eyebrows raised at the bold line.
+- The guest uses big hand gestures and leans forward on the key line.
+
+**Graphics.**
+- Minimal: a yellow progress bar, "65% OF INDIANS ARE OF WORKING AGE", then "WINDOW CLOSES".
+- They sit over the **wide table shot**, so the people are small and the graphic leads.
+- A subscribe pop-up comes in mid-clip.
+
+### marksoy short — the podcast edit itself
+
+- Before and after are shown side by side as two phone frames.
+- In the "after":
+  - one or two words of the caption at a time, large and centred;
+  - the shot switches between the speaker and a full-colour graphic card every 1–2 s (green mountain, blue, black, cream cards with the word);
+  - the key word turns red;
+  - cut-outs of the speaker break out of the frame;
+  - a 3D camera tilt on the cards.
+
+## What we take into our own system
+
+| Technique | Who does it | How we build it |
+|---|---|---|
+| Real Parliament footage with its own lower third, plus English subtitles | Think School | Sansad TV clips with credit, short and only as proof. The owner decides which clips (rights: fair dealing for news reporting) |
+| Newspaper/article page with a yellow highlight that draws across the key line, and the source named | Think School, Dhruv, Nitish | HyperFrames: real headline screenshot on a paper card, highlight wipe, source label (already in collage v2) |
+| One flat infographic system: cream ground, two colours, dot grids, hemicycle, timeline + counter | Think School | HyperFrames or Manim, in our blue/yellow: dot-grid people, a hemicycle with a threshold line (352/360), a 1971 → 2026 timeline with a seat counter |
+| 3D terrain maps with glowing outlines and labels in perspective | Nitish | Lemo-Opuscar `satellite-briefing` / `dataviz` maps, or a 3D map in HyperFrames (three.js) of India with states lit up |
+| AI images for scenes with no footage, in one graded colour | Nitish | Higgsfield / HeyGen images, paid, so quoted first; or Lemo styles that are free |
+| A light-leak flash on scene changes | Dhruv | A 6-frame HyperFrames transition, in our yellow |
+| A date chip and a timeline scrubber under footage | Dhruv | A small HyperFrames component |
+| Four camera angles cut on who speaks or reacts, and the listener reacting | Raj Shamani | Our HeyGen studio: wide, two singles and two close-ups as crops (already in the cold open); per-line reactions in HeyGen prompts |
+| Graphics over the wide table shot | Raj Shamani | Remotion: graphic on top of the wide studio shot instead of a full-screen board, for small facts |
+| One or two big caption words, key word coloured, quick cuts to cards | marksoy | Our Shorts captions (`pod-style-caption`) |
