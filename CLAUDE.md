@@ -73,6 +73,7 @@ A second project in this repo: a Hinglish explainer/news video-podcast with two 
 | Ideas, scripts, hooks | `yt-viral`, `yt-script`, `yt-plan` |
 | Character faces, expressions, emotion test clips | `podcast/tools/emote/genius_emote.py` (LivePortrait, local CPU) |
 | See any video | `pod-watch` |
+| Motion graphics — **always start here**: house style, 13 principles, picking rules, do/don't | `pod-motion-director` (then `pod-motion-library` → `pod-effects` / `pod-manim` / HyperFrames to build) |
 | Motion graphics (Claude picks the style itself) | `pod-motion-library` → `pod-effects` (HyperFrames, `podcast/effects/`) or `pod-manim` (charts/diagrams) |
 | Captions | `pod-captions` (+ `pod-style-caption` for Shorts) — Remotion `PodCaptions` |
 | Sound | `pod-sound` |
