@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- EP01 Chapter 3 · "Race to two-thirds" — the newsroom-paper style.
+     Facts: 17 Apr 2026, 298 yes / 230 no, 352 needed (The Indian Express, 27 Nov 2026).
+            1 Dec 2026, 363 yes / 166 no, 353 needed = two-thirds of 529 voting (The Hindu, 2 Dec 2026).
+     Grammar from the Think School study (dot hemicycle, threshold line, counters, highlighted clipping, source line)
+     + the 13 principles (anticipation, squash & stretch, follow-through, staging, slow in/out). -->
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=1920, height=1080">
+<script src="assets/gsap.min.js"></script>
+<style>
+:root{--paper:#F6F1E7;--ink:#111418;--muted:#8A8F98;--yes:#E2BC3F;--no:#3373CD;--empty:#DCD5C6;--red:#D23B32;--green:#1F6B3A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+#root{position:absolute;inset:0;background:var(--paper) url(assets/paper.jpg);background-size:600px;font-family:'Inter',sans-serif;color:var(--ink)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(17,20,24,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(17,20,24,.045) 1px,transparent 1px);background-size:48px 48px}
+#cam{position:absolute;inset:0;transform-origin:50% 70%}
+#title{position:absolute;left:0;right:0;top:56px;text-align:center;font:700 46px 'Inter';letter-spacing:.5px}
+#chip{position:absolute;left:96px;top:150px;display:flex;gap:10px;align-items:center;font:700 30px 'Inter'}
+#chip b{background:var(--ink);color:var(--paper);padding:6px 14px}
+#chip span{border:2px solid var(--ink);padding:4px 12px;font-weight:600}
+#dots{position:absolute;inset:0}
+#dots i{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:var(--empty)}
+svg{position:absolute;inset:0;overflow:visible}
+.count{position:absolute;top:868px;font:700 112px/1 'Inter';letter-spacing:-2px}
+.count small{display:inline-block;font:600 28px 'Inter';letter-spacing:2px;color:var(--muted);margin:0 14px}
+#cYes{left:330px;color:#B8901C}#cNo{right:330px;text-align:right;color:var(--no)}
+.need{position:absolute;font:700 28px 'Inter';background:var(--ink);color:var(--paper);padding:6px 12px;white-space:nowrap}
+.gap{position:absolute;font:800 40px 'Inter';color:#fff;padding:6px 16px;white-space:nowrap}
+.stamp{position:absolute;left:50%;top:600px;font:900 130px 'Inter';letter-spacing:8px;border:14px solid;border-radius:18px;padding:0 44px;background:rgba(246,241,231,.9);opacity:0;transform-origin:50% 100%;translate:-50% 0}
+#failed{color:var(--red);border-color:var(--red)}#passed{color:var(--green);border-color:var(--green)}
+#clip{position:absolute;right:40px;top:250px;width:480px;background:#fff;padding:10px;box-shadow:16px 20px 0 rgba(17,20,24,.18);opacity:0}
+#clip img{width:100%;display:block}
+#hl{position:absolute;left:10px;top:150px;width:0;height:60px;background:rgba(226,188,63,.55);mix-blend-mode:multiply}
+#src{position:absolute;left:96px;bottom:30px;font:500 28px 'Inter';color:#5B5852}
+#dim{position:absolute;inset:0;background:var(--paper);opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="19" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+ <div id="grid"></div>
+ <div id="cam">
+  <div id="title">The race to two-thirds in the Lok Sabha</div>
+  <div id="dots"></div>
+  <svg id="lines"><line id="thr" stroke="#111418" stroke-width="5" stroke-dasharray="12 9"/><line id="thr2" stroke="#111418" stroke-width="5" stroke-dasharray="12 9" opacity="0"/><path id="brk" fill="none" stroke="#D23B32" stroke-width="6" stroke-linecap="round"/><path id="brk2" fill="none" stroke="#1F6B3A" stroke-width="6" stroke-linecap="round" opacity="0"/></svg>
+  <div id="need" class="need">352 needed</div><div id="need2" class="need" style="opacity:0">353 needed</div>
+  <div id="gap" class="gap" style="background:#D23B32">54 short</div><div id="gap2" class="gap" style="background:#1F6B3A;opacity:0">+10 over</div>
+  <div class="count" id="cYes"><span id="nYes">0</span><small>YES</small></div>
+  <div class="count" id="cNo"><small>NO</small><span id="nNo">0</span></div>
+  <div id="dim"></div>
+  <div class="stamp" id="failed">FAILED</div>
+  <div class="stamp" id="passed">PASSED</div>
+ </div>
+ <div id="clip"><img src="assets/clip_ie.jpg" alt="" id="clipImg"><div id="hl"></div></div>
+ <div id="chip"><b id="chipN">1</b><span id="chipT">17 APRIL 2026</span></div>
+ <div id="src">Source: The Indian Express, 27 Nov 2026</div>
+ <audio id="a1" src="assets/whoosh.wav" data-start="0.1" data-duration="0.42" data-track-index="3" data-volume="0.4"></audio>
+ <audio id="a2" src="assets/tick.wav" data-start="2.1" data-duration="0.04" data-track-index="4" data-volume="0.5"></audio>
+ <audio id="a3" src="assets/tick.wav" data-start="2.9" data-duration="0.04" data-track-index="5" data-volume="0.5"></audio>
+ <audio id="a4" src="assets/tick.wav" data-start="3.7" data-duration="0.04" data-track-index="4" data-volume="0.5"></audio>
+ <audio id="a5" src="assets/paper.wav" data-start="4.9" data-duration="0.35" data-track-index="5" data-volume="0.5"></audio>
+ <audio id="a6" src="assets/stamp.wav" data-start="6.62" data-duration="0.5" data-track-index="3" data-volume="0.95"></audio>
+ <audio id="a7" src="assets/whoosh.wav" data-start="8.6" data-duration="0.42" data-track-index="4" data-volume="0.45"></audio>
+ <audio id="a8" src="assets/tick.wav" data-start="10.0" data-duration="0.04" data-track-index="5" data-volume="0.5"></audio>
+ <audio id="a9" src="assets/tick.wav" data-start="10.8" data-duration="0.04" data-track-index="4" data-volume="0.5"></audio>
+ <audio id="a10" src="assets/stamp.wav" data-start="13.62" data-duration="0.5" data-track-index="5" data-volume="0.95"></audio>
+ <audio id="a11" src="assets/paper.wav" data-start="15.0" data-duration="0.35" data-track-index="3" data-volume="0.5"></audio>
+</div>
+<script>
+// ---- seats: 540 dots on 11 rows of a hemicycle, ordered left → right by angle (deterministic)
+const CX=960, CY=840, R0=250, R1=560, ROWS=11, N=540;
+const radii=[...Array(ROWS)].map((_,k)=>R0+(R1-R0)*k/(ROWS-1));
+const tot=radii.reduce((a,b)=>a+b,0); let counts=radii.map(r=>Math.round(N*r/tot)); counts[ROWS-1]+=N-counts.reduce((a,b)=>a+b,0);
+const seats=[]; radii.forEach((r,k)=>{const n=counts[k]; for(let i=0;i<n;i++){const a=Math.PI-(Math.PI*(i+.5)/n); seats.push({a,r});}});
+seats.sort((p,q)=>q.a-p.a || q.r-p.r);
+const box=document.getElementById('dots');
+seats.forEach((s,i)=>{const d=document.createElement('i'); d.id='s'+i; d.style.left=(CX+Math.cos(s.a)*s.r)+'px'; d.style.top=(CY-Math.sin(s.a)*s.r)+'px'; box.appendChild(d); s.el=d;});
+const ang=k=>(seats[k-1].a+seats[k].a)/2;   // angle between seat k-1 and k
+function placeLine(k,lid,nid){const a=ang(k),x1=CX+Math.cos(a)*(R0-40),y1=CY-Math.sin(a)*(R0-40),x2=CX+Math.cos(a)*(R1+46),y2=CY-Math.sin(a)*(R1+46);
+  const l=document.getElementById(lid); l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  const n=document.getElementById(nid); n.style.left=(x2-60)+'px'; n.style.top=(y2-62)+'px';}
+function placeGap(from,to,bid,gid){const a0=ang(from),a1=ang(to),r=R1+22; const p=(a)=>`${CX+Math.cos(a)*r} ${CY-Math.sin(a)*r}`;
+  document.getElementById(bid).setAttribute('d',`M ${p(a0)} A ${r} ${r} 0 0 1 ${p(a1)}`);
+  const am=(a0+a1)/2,g=document.getElementById(gid); g.style.left=(CX+Math.cos(am)*(R1+70))+'px'; g.style.top=(CY-Math.sin(am)*(R1+70)-30)+'px';}
+
+const tl=gsap.timeline({paused:true});
+const Y='#E2BC3F',B='#3373CD',E='#DCD5C6';
+const fill=(from,to,color,at,dur)=>{for(let i=from;i<to;i++) tl.fromTo(seats[i].el,{backgroundColor:E,scale:1},{backgroundColor:color,scale:1,duration:.08,ease:'none',immediateRender:false},at+dur*(i-from)/Math.max(1,to-from));};
+const count=(id,to,at,dur)=>{const o={v:0},e=document.getElementById(id);tl.fromTo(o,{v:0},{v:to,duration:dur,ease:'power2.inOut',onUpdate:()=>{e.textContent=Math.round(o.v)}},at);};
+const stamp=(id,at,rot)=>{ // anticipation → stretch on the fall → squash on impact → elastic settle (+ camera hit)
+  tl.set('#'+id,{opacity:1,scale:1.3,y:-280,rotation:rot+4,scaleY:1.25,scaleX:.88},at);
+  tl.to('#'+id,{y:-320,duration:.12,ease:'power2.out'},at);
+  tl.to('#'+id,{y:0,scale:1,scaleY:1.18,scaleX:.9,rotation:rot,duration:.14,ease:'power4.in'},at+.12);
+  tl.to('#'+id,{scaleY:.82,scaleX:1.14,duration:.05,ease:'none'},at+.26);
+  tl.to('#'+id,{scaleY:1,scaleX:1,duration:.32,ease:'elastic.out(1,.45)'},at+.31);
+  tl.fromTo('#cam',{x:0,y:0},{x:14,y:-10,duration:.04,yoyo:true,repeat:5,ease:'none',immediateRender:false},at+.26);};
+
+// ---------- APRIL
+tl.fromTo('#title',{opacity:0,y:-20},{opacity:1,y:0,duration:.5,ease:'power3.out'},0.1);
+tl.fromTo('#dots i',{scale:0},{scale:1,duration:.25,stagger:{each:.0022,from:'center'},ease:'back.out(2)'},0.3);
+tl.fromTo('#chip',{opacity:0,x:-30},{opacity:1,x:0,duration:.35,ease:'power3.out'},1.3);
+tl.fromTo('#src',{opacity:0},{opacity:1,duration:.4},1.4);
+placeLine(352,'thr','need'); placeGap(298,352,'brk','gap'); placeLine(353,'thr2','need2'); placeGap(353,363,'brk2','gap2');
+fill(0,298,Y,2.0,2.0);  count('nYes',298,2.0,2.0);
+fill(540-230,540,B,4.1,0.8); count('nNo',230,4.1,0.8);
+tl.fromTo('#cYes,#cNo',{opacity:0,y:20},{opacity:1,y:0,duration:.3,stagger:.1},1.9);
+const thr=document.getElementById('thr');
+tl.fromTo(thr,{strokeDashoffset:420,opacity:0},{strokeDashoffset:0,opacity:1,duration:.6,ease:'power2.out'},5.0);
+tl.fromTo('#need',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},5.25);
+tl.fromTo('#brk',{opacity:0},{opacity:1,duration:.25},5.8);
+tl.fromTo('#gap',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.3,ease:'back.out(2.4)'},5.9);
+tl.to('#dim',{opacity:.35,duration:.25},6.3);                 // staging: the stamp is the only thing to look at
+stamp('failed',6.36,-10);
+// ---------- reset to DECEMBER
+tl.to('#failed,#gap,#brk',{opacity:0,duration:.25,ease:'power2.in'},8.4);
+tl.to('#dim',{opacity:0,duration:.25},8.4);
+tl.to('#chip',{rotationX:90,duration:.15,ease:'power2.in'},8.6);
+tl.set('#chipN',{textContent:'2'},8.75); tl.set('#chipT',{textContent:'1 DECEMBER 2026'},8.75); tl.set('#chipN',{textContent:'1'},0); tl.set('#chipT',{textContent:'17 APRIL 2026'},0);
+tl.to('#chip',{rotationX:0,duration:.2,ease:'back.out(2)'},8.75);
+for(let i=0;i<540;i++) tl.to(seats[i].el,{backgroundColor:E,duration:.25,ease:'power1.inOut'},8.6+0.0006*i);
+tl.set('#nYes',{textContent:'0'},8.9); tl.set('#nNo',{textContent:'0'},8.9);
+tl.to('#need',{opacity:0,duration:.15},8.6); tl.to(thr,{opacity:0,duration:.15},8.6);
+fill(0,363,Y,9.4,2.0); count('nYes',363,9.4,2.0);
+fill(540-166,540,B,11.5,0.7); count('nNo',166,11.5,0.7);
+tl.fromTo('#thr2',{opacity:0},{opacity:1,duration:.3},12.3); tl.fromTo('#need2',{opacity:0},{opacity:1,duration:.3},12.3);
+tl.fromTo('#brk2',{opacity:0},{opacity:1,duration:.25},12.6); tl.fromTo('#gap2',{opacity:0,scale:.6,x:40,y:60},{opacity:1,scale:1,x:40,y:60,duration:.3,ease:'back.out(2.4)'},12.7);
+tl.to('#cam',{x:-170,duration:.7,ease:'power2.inOut'},14.7);
+tl.to('#dim',{opacity:.35,duration:.25},13.3);
+stamp('passed',13.36,-8);
+tl.to('#dim',{opacity:0,duration:.3},14.6);
+// proof: the real headline slides in, highlighter wipes the key line (follow-through on the paper)
+tl.set('#clipImg',{attr:{src:'assets/clip_hindu.jpg'}},0);
+tl.fromTo('#clip',{opacity:0,x:600,rotation:12},{opacity:1,x:0,rotation:-3,duration:.55,ease:'power3.out'},15.0);
+tl.to('#clip',{rotation:-1.5,duration:.3,ease:'back.out(2.2)'},15.55);
+tl.fromTo('#hl',{width:0},{width:450,duration:.6,ease:'power2.inOut'},15.9);
+tl.set('#src',{textContent:'Source: The Indian Express, 27 Nov 2026'},0); tl.set('#src',{textContent:'Sources: The Indian Express, 27 Nov 2026 · The Hindu, 2 Dec 2026'},14.9);
+// camera: slow push, eases both ways
+tl.fromTo('#cam',{scale:1},{scale:1.04,duration:19,ease:'none',immediateRender:false},0);
+window.__timelines=window.__timelines||{}; window.__timelines["main"]=tl;
+</script>
+</body>
+</html>
