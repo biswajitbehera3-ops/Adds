@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- pod-motion-director · HyperFrames scene skeleton (newsroom paper).
+     Copy into <episode>/<scene>/index.html. Needs: assets/gsap.min.js, assets/house-style.css (+ fonts/, tex/paper.jpg),
+     assets/gsap-recipes.js, assets/sfx/*.wav.
+     FACTS + SOURCES (fill in): -->
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=1920, height=1080">
+<script src="assets/gsap.min.js"></script>
+<link rel="stylesheet" href="assets/house-style.css">
+</head>
+<body>
+<div id="root" class="board" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+  <div class="grid"></div>
+  <div id="cam" class="cam">
+    <h1 id="title" class="title"><span>Seats</span> <span>in</span> <span>the</span> <span>Lok</span> <span>Sabha</span></h1>
+    <div id="num" class="bignum" style="position:absolute;left:220px;top:330px">543</div>
+    <div id="clip" class="clip" style="left:1180px;top:300px;width:600px;opacity:0">
+      <div class="hl" id="hl" style="left:30px;top:120px"></div>
+      <img src="assets/img/clip_example.jpg" alt="">
+    </div>
+  </div>
+  <div id="dim" class="veil"></div>
+  <div id="stampA" class="stamp passed" style="left:1480px;top:560px;z-index:10" data-layout-allow-occlusion data-layout-allow-overlap>PASSED</div>
+  <div id="src" class="source">Source: (outlet, date)</div>
+  <div id="leak" class="leak"></div>
+
+  <!-- one <audio> per sound: unique id + data-start + data-duration (no id = silent render) -->
+  <audio id="sfx1" src="assets/sfx/whoosh.wav" data-start="2.9" data-duration="0.42" data-track-index="3" data-volume="0.4"></audio>
+  <audio id="sfx2" src="assets/sfx/stamp.wav" data-start="6.98" data-duration="0.5" data-track-index="4" data-volume="0.9"></audio>
+</div>
+<script src="assets/gsap-recipes.js"></script>
+<script>
+// Voice-synced beat times (seconds). Re-time a take by editing only this object.
+const BEATS = { title: 0.3, count: 1.2, clip: 3.0, highlight: 3.8, stamp: 7.0, out: 9.4 };
+const tl = gsap.timeline({ paused: true });
+
+typeWords(tl, '#title span', BEATS.title);
+counter(tl, '#num', BEATS.count, 543, 816, { dur: 1.4 });
+arcIn(tl, '#clip', BEATS.clip);
+highlight(tl, '#hl', BEATS.highlight, 420);
+stageOn(tl, '#dim', BEATS.stamp - 0.3);
+stamp(tl, '#stampA', BEATS.stamp, { paper: '#clip' });
+stageOff(tl, '#dim', BEATS.stamp + 1.2);
+cameraDrift(tl, '#cam', 0, 10);
+exitOut(tl, '#clip', BEATS.out);
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

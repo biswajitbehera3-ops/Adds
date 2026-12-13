@@ -1,0 +1,52 @@
+/* pod-motion-director · newsroom-paper house tokens.
+   Fonts: local() uses installed fonts. If a font is not installed on the render machine, put the file in
+   assets/fonts/ and add `, url('fonts/<file>.woff2')` after local(...) — a url() to a missing file fails `check`. */
+@font-face { font-family: 'Inter'; src: local('Inter'); font-weight: 100 900; }
+@font-face { font-family: 'League Gothic'; src: local('League Gothic'); }
+@font-face { font-family: 'Playfair Display'; src: local('Playfair Display Black'); font-weight: 900; }
+
+:root {
+  --paper: #F6F1E7; --ink: #111418; --ink-2: #5B6470; --empty: #DCD5C6; --white: #FFFFFF;
+  --yes: #E2BC3F; --yes-text: #B8901C;  /* yellow text needs the darker tone for contrast on cream */
+  --no: #3373CD; --fail: #D23B32; --pass: #1F6B3A;
+  --shadow: 16px 20px 30px rgba(17, 20, 24, .28);
+  --shadow-lift: 28px 36px 50px rgba(17, 20, 24, .22);
+  --margin: 96px; --grid: 48px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+.board { position: absolute; inset: 0; background: var(--paper) url('tex/paper.jpg'); background-size: 600px;
+  font-family: 'Inter', sans-serif; color: var(--ink); }
+.grid { position: absolute; inset: 0; background-size: var(--grid) var(--grid);
+  background-image: linear-gradient(rgba(17,20,24,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(17,20,24,.045) 1px, transparent 1px); }
+.cam { position: absolute; inset: 0; transform-origin: 50% 55%; }
+
+.title { position: absolute; left: var(--margin); top: 84px; font: 800 72px/1.05 'Inter'; letter-spacing: -1px; max-width: 1400px; }
+.bignum { font: 400 300px/0.9 'League Gothic'; letter-spacing: 2px; }
+.label { font: 700 36px/1.1 'Inter'; }
+.source { position: absolute; left: var(--margin); bottom: 52px; font: 500 28px 'Inter'; color: var(--ink-2); }
+
+.chip { position: absolute; left: var(--margin); top: 200px; display: flex; gap: 14px; align-items: center; font: 700 34px 'Inter'; }
+.chip b { width: 72px; height: 72px; display: grid; place-items: center; background: var(--ink); color: var(--yes); font: 400 56px 'League Gothic'; }
+
+.dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--empty); }
+
+.clip { position: absolute; background: var(--white); padding: 18px; box-shadow: var(--shadow); transform: rotate(-3deg); }
+.clip img { display: block; width: 100%; }
+.clip .hl { position: absolute; height: 34px; width: 0; background: var(--yes); mix-blend-mode: multiply; opacity: .55; }
+.tape { position: absolute; width: 140px; height: 38px; background: rgba(246, 230, 170, .75); box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+
+.stamp { position: absolute; left: 50%; top: 52%; font: 900 120px 'Inter'; letter-spacing: 8px; border: 12px solid;
+  border-radius: 18px; padding: 0 40px; opacity: 0; }
+.stamp.failed, .stamp.false { color: var(--fail); border-color: var(--fail); }
+.stamp.passed, .stamp.true { color: var(--pass); border-color: var(--pass); }
+.stamp.half { color: #B8901C; border-color: #B8901C; }
+.stamp.unknown, .stamp.allegation { color: var(--ink-2); border-color: var(--ink-2); font-size: 72px; }
+
+.nametag { position: absolute; background: var(--yes); color: var(--ink); font: 800 38px 'Inter'; padding: 6px 16px; text-transform: uppercase; }
+.nametag small { display: block; font: 700 22px 'Inter'; background: var(--fail); color: #fff; padding: 2px 10px; margin-top: 6px; }
+
+.veil { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
+.leak { position: absolute; inset: -20%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle at 40% 50%, rgba(255,214,90,.95), rgba(226,120,40,.75) 35%, rgba(210,59,50,.4) 60%, transparent 75%); }
