@@ -4,7 +4,7 @@ One system for the whole episode. It came from the owner's scorecard (our first 
 on visual system; Think School scores 8 with one flat cream system) and was approved with the race-to-two-thirds
 build (`podcast/episodes/ep01-delimitation/race-hemicycle/`).
 
-Reference frames that show the target feel: `ts03`, `ts09`, `ts10`, `ts11`, `ts12`, `ts13`, `ts17`, `sj03`, `sj07`.
+Reference frames that show the target feel: `ts03`, `ts09`, `ts10`, `ts11`, `ts12`, `ts13`, `ts14`, `sj03`, `sj07`.
 
 ## Canvas
 
@@ -46,17 +46,17 @@ Fonts load locally from `assets/fonts/` in each project (no CDN). English only o
    Fill order follows the story (left to right for "yes", right to left for "no"). Stagger 0.004–0.01 s per dot.
 2. **Hemicycle** – 540 seats on 11 rows (see race-hemicycle `index.html` for the exact geometry); dashed "needed"
    line through the arc; chip with the gap ("54 short" red, "+10 over" green).
-3. **Two-box compare** – equal boxes, same scale, 160 px gutter, labels above, numbers below (`ts17`, `ts18`).
+3. **Two-box compare** – equal boxes, same scale, 160 px gutter, labels above, numbers below (`ts14`, `ts20`).
 4. **Bars** – horizontal for names, vertical for years; the delta marked with a bracket and a label (`ts13`).
 5. **Timeline** – a 4 px ink line, dots at events, years above in League Gothic, captions below; brackets for spans
-   ("25 years") (`ts09`). Year dial for long jumps (`ts15`).
+   ("25 years") (`ts09`). Year dial for long jumps (`ts18`).
 6. **Numbered chip** – dark square `--ink` 72 px with the number in `--yes`, topic text beside it (`ts06`).
 7. **Clipping** – the real screenshot on a white card, 3° tilt, drop shadow 16/20 px blur 30, tape strips, highlighter
-   wipe (yellow at 55% multiply, `power2.inOut` 0.6 s) or red underline drawn with stroke-dashoffset (`sj07`, `ts14`).
+   wipe (yellow at 55% multiply, `power2.inOut` 0.6 s) or red underline drawn with stroke-dashoffset (`sj07`, `ts17`).
 8. **Stamp** – rounded rectangle border 10 px, Inter 900 caps, rotated −8°, colour by verdict, ink texture mask.
 9. **Name tag** – yellow label with name in ink caps, a small second line for party/role (`dr08`, `dr03`).
 10. **Cut-out person** – licensed photo, white 8 px outline, shadow; arrives on an arc with follow-through (`ts06`).
-11. **Icon figure** – flat circle-head figures in ink/yes/no for people in diagrams (`ts12`, `ts16`).
+11. **Icon figure** – flat circle-head figures in ink/yes/no for people in diagrams (`ts12`, `ts15`).
 12. **Source line** – every data or proof frame, always.
 
 ## Layout grid

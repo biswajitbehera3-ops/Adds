@@ -27,15 +27,15 @@ system, and that keeps the screen changing every 2–4 s. Pick by what the line 
 
 | Tag | First choice | Runner-up (when to switch) | Tool | Reference frames | EarnEdits category to study |
 |---|---|---|---|---|---|
-| NUM | Rolling counter on a dot field or timeline, number in League Gothic | Big number slam full-frame (only for the hook or the one chapter hit) | HyperFrames | `ts03`, `ts18`, `sj08` | Mo-graph Edits |
+| NUM | Rolling counter on a dot field or timeline, number in League Gothic | Big number slam full-frame (only for the hook or the one chapter hit) | HyperFrames | `ts03`, `ts20`, `sj08` | Mo-graph Edits |
 | VOTE | Dot hemicycle + dashed needed-line + gap chip + verdict stamp | Dot row (100 dots, 67 yellow) when seats aren't the point | HyperFrames | `ts11`, `dr12`, `dr13` | VOX Edits |
-| CMP | Two equal boxes, dots or bars on one scale, delta bracket | Split screen of two clippings (when comparing statements) | HyperFrames / Manim | `ts13`, `ts17`, `ts18`, `sj06` | VOX Edits |
-| TIME | Dot-and-line timeline with brackets ("25 years") | Year dial over a map (long jumps, `ts15`); calendar flip (single date) | HyperFrames | `ts09`, `ts15`, `nr06` | Storytelling Edits |
-| GEO | Flat state map with dot fills and labels | 3D tilted terrain map with glow outlines and pins (drama, conflict, movement) | HyperFrames (+ three.js); Lemo `satellite-briefing` | `ts07`, `ts04`, `dr05`, `nr02`, `nr05`, `nr07`, `nr10` | Mo-graph Edits |
-| SYS | Icon figures building one by one with influence lines | Flow diagram with arrows (process steps) | HyperFrames / Manim | `ts12`, `ts16` | VOX Edits |
+| CMP | Two equal boxes, dots or bars on one scale, delta bracket | Split screen of two clippings (when comparing statements) | HyperFrames / Manim | `ts13`, `ts14`, `ts20`, `sj06` | VOX Edits |
+| TIME | Dot-and-line timeline with brackets ("25 years") | Year dial over a map (long jumps, `ts18`); calendar flip (single date) | HyperFrames | `ts09`, `ts18`, `nr06` | Storytelling Edits |
+| GEO | Flat state map with dot fills and labels | 3D tilted terrain map with glow outlines and pins (drama, conflict, movement) | HyperFrames (+ three.js); Lemo `satellite-briefing` | `ts07`, `ts04`, `dr05`, `nr02`, `nr05`, `nr07` | Mo-graph Edits |
+| SYS | Icon figures building one by one with influence lines | Flow diagram with arrows (process steps) | HyperFrames / Manim | `ts12`, `ts15` | VOX Edits |
 | IDEA | One analogy built in 20–30 steps on the words, one continuous scene, no cuts | Stick/whiteboard explainer insert (Lemo `whiteboard`, `stick-explainer`) | HyperFrames / Lemo | `ts10` | Storytelling Edits |
-| NEWS | Date chip + real headline clipping + highlighter + stamp | Newspaper stack (two papers slide over each other) | HyperFrames | `dr02`, `dr07`, `sj07`, `ts14`, `nr03` | Viral Edits |
-| QUOTE | Article screenshot, quote highlighted, credited photo or cut-out | Quote card over a photo (`dr06`) | HyperFrames | `dr06`, `nr12`, `ts05` | Viral Edits |
+| NEWS | Date chip + real headline clipping + highlighter + stamp | Newspaper stack (two papers slide over each other) | HyperFrames | `dr02`, `dr07`, `sj07`, `ts17`, `nr03` | Viral Edits |
+| QUOTE | Article screenshot, quote highlighted, credited photo or cut-out | Quote card over a photo (`dr06`) | HyperFrames | `dr06`, `ts05`, `ts05` | Viral Edits |
 | WHO | Licensed cut-out + yellow name tag + party/role line | Red circle + tag on an archive group photo (`dr09`) | HyperFrames | `dr08`, `dr03`, `dr09`, `sj04` | Storytelling Edits |
 | SHARE | Ring that fills to the number | Dot row / icon row (`rs03`, `rs05`) | HyperFrames | `dr10`, `rs03`, `rs05` | Mo-graph Edits |
 | CLAIM | Same WhatsApp-style card every time → verdict stamp → "what the record says" | Social-post card (claim came from X) | HyperFrames | our claim card (see `collage-ch3-v2`) | Viral Edits |

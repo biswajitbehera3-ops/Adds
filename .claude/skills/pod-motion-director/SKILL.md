@@ -103,18 +103,18 @@ Frame codes refer to `assets/reference-frames/` (`ts` Think School, `sj` Think S
 |---|---|---|---|
 | A number that grows | Rolling counter on dots / timeline | HyperFrames | `ts03`, `ts11`, `dr13` |
 | A vote or majority | Dot hemicycle + "needed" line + short/over chip + stamp | HyperFrames | `ts11`, `dr12`, `dr13` |
-| A vs B, then vs now | Two boxes / bars on one scale | HyperFrames, Manim | `ts13`, `ts17`, `ts18` |
-| A timeline / freeze | Dot-and-line timeline, year brackets, year dial | HyperFrames | `ts09`, `ts15` |
+| A vs B, then vs now | Two boxes / bars on one scale | HyperFrames, Manim | `ts13`, `ts14`, `ts20` |
+| A timeline / freeze | Dot-and-line timeline, year brackets, year dial | HyperFrames | `ts09`, `ts18` |
 | Where (geography) | Flat map with dot fills; 3D tilted map for drama | HyperFrames + three.js, Lemo `satellite-briefing` | `ts07`, `dr05`, `nr02`, `nr07` |
 | Who controls whom | Icon figures + influence lines built step by step | HyperFrames | `ts12` |
 | A hard concept | One analogy, built in 20–30 steps on the words, no cuts | HyperFrames | `ts10` |
-| A news event | Date chip + real headline + highlighter + stamp | HyperFrames | `dr02`, `dr07`, `sj07`, `ts14` |
-| A quote | Article screenshot with the quote highlighted + credited photo | HyperFrames | `dr06`, `nr12` |
+| A news event | Date chip + real headline + highlighter + stamp | HyperFrames | `dr02`, `dr07`, `sj07`, `ts17` |
+| A quote | Article screenshot with the quote highlighted + credited photo | HyperFrames | `dr06`, `ts05` |
 | A person enters the story | Cut-out with name tag (+ party), or circle on archive | HyperFrames | `dr08`, `dr09`, `dr03` |
 | A share or percentage | Ring or dot-row stat | HyperFrames | `dr10`, `rs05`, `rs03` |
 | A viral claim | The same WhatsApp-style card every time + verdict stamp | HyperFrames | our claim card |
 | A chapter change | Numbered chip, or light-leak ≤ 6 frames | HyperFrames | `ts06`, `dr04` |
-| No footage exists | Illustration in one grade (paid image gen → quote first) | Higgsfield / Lemo ✦ | `nr04`, `nr13` |
+| No footage exists | Illustration in one grade (paid image gen → quote first) | Higgsfield / Lemo ✦ | `nr04`, `nr12` |
 | Hosts talking | Crops cut on who speaks **or reacts** | Remotion | `rs01`–`rs06` |
 | Small fact while hosts talk | Graphic over the wide shot, not full screen | Remotion overlay | `rs03`, `rs05` |
 | Shorts | 1–2 words at a time, key word coloured, card cuts every 1–2 s | `pod-style-caption` | `mk01`–`mk05` |

@@ -7,7 +7,7 @@ Run each in a fresh session. Pass = every "must" happens without the owner namin
 > "Ginny's line: '1971 mein 55 crore log the, aaj 140 crore, phir bhi 543 seats.' Make the graphic."
 
 Must: a beat-sheet row first (tag CMP/NUM); pick a two-box or timeline-with-counter board in newsroom paper; cite
-reference frames (`ts03`, `ts17`); a show-why line incl. the runner-up; a source line planned (Census); no build
+reference frames (`ts03`, `ts14`); a show-why line incl. the runner-up; a source line planned (Census); no build
 before showing the plan (or build after a stated plan if the owner asked to go straight ahead).
 
 ## 2. Build quality

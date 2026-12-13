@@ -1,6 +1,6 @@
 # Reference frames — index
 
-60 stills (960 px) from six studied videos, picked frame by frame on 2026-12-13 from the owner's downloaded copies.
+60 stills (960 px) plus `_contact_sheet.jpg` (most of them on one page) from six studied videos, picked frame by frame on 2026-12-13 from the owner's downloaded copies.
 Study material only: never place these in a published video. Open the ones that match your job; the codes are used
 throughout the skill (`ts11`, `dr04`…). Technique notes per channel: `references/04-reference-library.md`.
 
@@ -24,11 +24,13 @@ Clips with Sandeep Das (youtu.be/-gVPGTbmbyk) · `mk` marksoy short-form edit (y
 | `ts11_race_to_majority_hemicycle.jpg` | 16:50 | "NDA's race to the majority" hemicycle, 360 line, 324 votes | VOTE |
 | `ts12_commission_influence_diagram.jpg` | 18:55 | "Composition of the Delimitation Commission" icons + influence | SYS |
 | `ts13_gap_grows_bars.jpg` | 19:45 | "The gap grows from 60 to 90 seats" bars + gap brackets | CMP |
-| `ts14_article_underlined.jpg` | 9:58 | Indian Express text, 84th Amendment sentence underlined | NEWS proof |
-| `ts15_year_dial.jpg` | 10:28 | Year dial ▶ 2011 around a map | TIME jump |
-| `ts16_gains_loses_figures.jpg` | 11:04 | Figure rows + state maps: "Loses up to 8 seats" | CMP many |
-| `ts17_two_state_boxes_chips.jpg` | 10:46 | UP vs Southern states boxes, "11.7 Crore people" chips | CMP |
-| `ts18_plus50_state_cards.jpg` | 19:38 | UP 120 / Kerala 30 cards, "+50%", hemicycle icon | NUM change |
+| `ts14_state_circle_crore_chip.jpg` | 10:03 | Southern states in a circle, "11.7 Crore people" chip | CMP |
+| `ts15_loses_seats_30pct_chip.jpg` | 10:33 | Figure row + Kerala map, "Loses upto 6 seats", "30% Reduction" chip | CMP many |
+| `ts16_minister_clip_subtitled.jpg` | 11:08 | Minister in the Lok Sabha, English subtitle | proof |
+| `ts17_article_underlined.jpg` | 9:24 | Indian Express text, 84th Amendment sentence underlined, source line | NEWS proof |
+| `ts18_year_dial_over_map.jpg` | 9:56 | India outline with a year dial | TIME jump |
+| `ts19_figures_and_population_dots.jpg` | 8:52 | "MP Seats" figures, population dot box, year ruler | SYS / TIME |
+| `ts20_plus50_state_cards.jpg` | 19:36 | UP 80 vs Kerala 20 cards, "+50%", hemicycle icon | NUM change |
 | `sj01_phone_footage_subtitled.jpg` | 0:01 | Stranded passenger's phone video, subtitled | real-people proof |
 | `sj02_b_roll_plane.jpg` | 1:15 | Plane take-off b-roll | breathing room |
 | `sj03_icon_cards_with_source.jpg` | 5:25 | "Impact of rupee depreciation": 3 icon cards + source | causes list |
@@ -53,13 +55,11 @@ Clips with Sandeep Das (youtu.be/-gVPGTbmbyk) · `mk` marksoy short-form edit (y
 | `nr01_teaser_ai_image.jpg` | 0:40 | "COMING UP NEXT" teaser frame | HOOK teaser |
 | `nr02_3d_terrain_map_labels.jpg` | 1:20 | Tilted map, labels in perspective | GEO 3D |
 | `nr03_document_source_card.jpg` | 3:20 | Report document with "SOURCE: www…" | proof |
-| `nr04_ai_image_scene.jpg` | 4:00 | AI illustration, one grade | no-footage scene |
+| `nr04_ai_image_scene.jpg` | 4:00 | Photo/illustration in one desaturated grade | no-footage scene |
 | `nr05_3d_map_with_source_card.jpg` | 5:20 | 3D map + inset source card | GEO + proof |
 | `nr06_document_on_timeline.jpg` | 9:20 | Document card on a timeline with clock | TIME + proof |
 | `nr07_3d_corridor_map.jpg` | 12:00 | 3D strip map with zones | GEO movement |
-| `nr10_map_glow_outline.jpg` | 27:20 | Map with glowing outline | GEO |
-| `nr12_article_highlight_presenter_inset.jpg` | 30:00 | Article highlight + presenter inset | proof + host |
-| `nr13_ai_image_speech_bubble.jpg` | 30:40 | AI image with speech bubble | dramatised quote |
+| `nr12_ai_image_speech_bubble.jpg` | 30:00 | AI image of a crowd with a speech bubble | dramatised quote |
 | `rs01_single_host_laptop.jpg` | 0:30 | Host single | studio single |
 | `rs02_single_guest.jpg` | 1:30 | Guest single | studio single |
 | `rs03_high_wide_icon_stat.jpg` | 3:30 | High wide + "29%" icon stat | fact over wide |

@@ -17,7 +17,7 @@ Open the frames, don't just read about them.
 | Raj Shamani clip (15:25) | 84 s between hard cuts | angle switches inside one set |
 | marksoy short (17 s) | 1–2 s | caption cards vs speaker |
 
-## Think School — the system (`ts01`–`ts18`, `sj01`–`sj08`)
+## Think School — the system (`ts01`–`ts20`, `sj01`–`sj08`)
 
 **Take:** one flat cream system for the whole film; dots for counts; a source line on every chart; numbered problems;
 real clips as proof every 10–20 s in the cold open; one analogy scene held for two minutes.
@@ -37,11 +37,13 @@ real clips as proof every 10–20 s in the cold open; one analogy scene held for
 | `ts11` | "NDA's race to the majority" hemicycle with 360 line | VOTE |
 | `ts12` | Commission diagram: icons + influence | SYS |
 | `ts13` | "The gap grows from 60 to 90 seats" bars + brackets | CMP |
-| `ts14` | Indian Express page with the key line underlined | NEWS proof |
-| `ts15` | Year dial around a map (▶ 2011) | Long TIME jumps |
-| `ts16` | Figures row with state maps: "Gains 17 seats / Loses up to 9" | CMP across many states |
-| `ts17` | Two state boxes with "11.7 Crore people" chips | CMP |
-| `ts18` | 80 → 120 / 20 → 30 cards with "+50%" | NUM change per state |
+| `ts14` | Southern states in a circle with a "11.7 Crore people" chip | CMP / population |
+| `ts15` | Figure row + Kerala map: "Loses upto 6 seats", red "30% Reduction" chip | CMP across states |
+| `ts16` | Minister speaking in the Lok Sabha, subtitled ("Now, after a 50% increase…") | proof soundbite |
+| `ts17` | Indian Express text, the 84th Amendment sentence underlined in red, source line | NEWS proof |
+| `ts18` | India outline with a year dial around it | Long TIME jumps |
+| `ts19` | "MP Seats" figures, population dot box, year ruler 1980–2020 | SYS / TIME |
+| `ts20` | UP 80 vs Kerala 20 cards with "+50%" under a hemicycle icon | NUM change per state |
 | `sj01` | Shaky phone footage, subtitled | Real-people proof |
 | `sj02` | B-roll of the subject (plane) | Breathing room between graphics |
 | `sj03` | Icon cards on paper with a source line | Listing causes |
@@ -71,7 +73,7 @@ ring; hemicycles; yellow/red light-leak at scene changes (his signature — we u
 | `dr12` | Hemicycle of seats, dark ground | VOTE |
 | `dr13` | Hemicycle with the two-thirds line (432) | VOTE threshold |
 
-## Nitish Rajput — cinematic 3D maps, documents, AI imagery (`nr01`–`nr13`)
+## Nitish Rajput — cinematic 3D maps, documents, AI imagery (`nr01`–`nr12`)
 
 **Take:** a 70 s "coming up next" teaser of shock lines; geography first on a tilted 3D map; documents with source
 cards; AI illustrations in one desaturated grade where no footage exists.
@@ -85,9 +87,7 @@ cards; AI illustrations in one desaturated grade where no footage exists.
 | `nr05` | 3D map + inset source card | GEO + proof |
 | `nr06` | Document pinned on a timeline with a clock | TIME + proof |
 | `nr07` | 3D corridor map with zones | GEO with movement |
-| `nr10` | Flat map with glowing outline | GEO simple |
-| `nr12` | Article highlight with a presenter inset | Proof while keeping the host |
-| `nr13` | AI image with a speech bubble | Dramatised quote |
+| `nr12` | AI image of a crowd with a speech bubble | Dramatised quote |
 
 ## Raj Shamani — camera and behaviour (`rs01`–`rs06`)
 
