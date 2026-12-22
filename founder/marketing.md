@@ -137,3 +137,26 @@ Day 0 = live sync is built and tested on two phones. Visits run before Day 0 to 
 - Owners' numbers from Google Maps are personal data (DPDP Act): one-to-one contact only, never bulk messages; delete anyone who says no.
 - Distributor fees are disclosed to the owner. Real results are used only with the owner's written consent.
 - Not legal advice.
+
+## 8. The first 5 salons to win (22 Dec 2026)
+Picked from the 1 Nov Google Maps list (`leads/`, not in git) using the panel's strongest buyer signals: a second branch (the owner is often away), an active Instagram (a young, tech-friendly owner), 5–8 chairs, bookings by phone or WhatsApp rather than salon software, and a place in Google's top 5. Social accounts were found on 22 Dec from the salons' own public posts. Ratings are from 1 Nov; check them again before visiting.
+
+| # | Salon | Area | Google (1 Nov) | Social | Why it fits |
+|---|---|---|---|---|---|
+| 1 | **Mirror Unisex Salon** | Krishna Plaza, Nayapalli (Cluster A) | 4.9★ (965); in the top 5 in all 5 "best salon" searches | Instagram **@mirrorunisexsalonbbsr** | Single owner; runs offers on Instagram; books by phone/WhatsApp, so reminders and referrals slot straight in |
+| 2 | **Gaze Studio / Visage Unisex Salon** | Near SBI, Jaydev Vihar (Cluster A) | 4.8★ (967); **#1** in all 5 searches | Instagram **@gazestudio.bbsr** | Its posts name a second branch ("Visage Sum"): an owner who is often away. Frequent festival offers |
+| 3 | **Pixie Salon & Academy** | Patia + Jharpada (Cluster B) | 4.8★ (737) and 4.9★ (468) | Instagram **@pixiesalon_academy** | Two branches and a training academy; the academy's students are future salon owners |
+| 4 | **4 Season Unisex Salon** | Mayfair Road, Jaydev Vihar (Cluster A) | 4.7★ (426); top 5 in 4 of 5 searches | Facebook **facebook.com/salon4season** (no Instagram found) | The 5–8 chair segment; little social media, so "we bring customers back" matters more |
+| 5 | **Indulge The Salon** | 5 branches, incl. SUM Hospital Sq. (Kalinga Nagar) and Patia | 4.6–4.7★ | Instagram **@indulge_sum** (one branch) | A franchise brand: the biggest prize, but the decision may sit with the brand owner. Approach last, with proof from salons 1–4 |
+
+**Order:** Mirror, Gaze/Visage and 4 Season are a few minutes apart in Cluster A: one Tuesday afternoon. Pixie on Wednesday. Indulge after the first setups.
+**Most likely to say yes: Mirror Unisex Salon** (single decision-maker, every buying signal, already markets on Instagram and books by phone). **Biggest single win: Gaze/Visage** (two branches).
+
+**Openers (true on the date you say them):**
+- Mirror: "You came up in Google's top 5 for 'best salon in Bhubaneswar' in every search I tried. Your offers on Instagram bring people in once. Can I show you how to bring them back every month?"
+- Gaze/Visage: "You're #1 on Google for 'best salon in Bhubaneswar'. With two branches, can you see both from your phone? Let me show you in 10 minutes."
+- Pixie: "Two branches and an academy. Here's how you'd see both salons, and which customers are due back, from one phone."
+- 4 Season: "Your reviews are great: 4.7 stars. How many of those customers came back last month? This tells you, and reminds them."
+- Indulge (after 2–3 setups): "[Salon] and [salon] in Bhubaneswar use it. Here's what it showed them in the first month." Real numbers only, with their consent.
+
+**Instagram first touch** (for Mirror, Gaze, Pixie): follow, comment genuinely on 2 recent posts over the week, then one DM: "Your [offer/post] is great. I've built a salon app that brings customers back on WhatsApp. Can I show you in 10 minutes?" Then a visit. The film goes only after they reply or meet you.
