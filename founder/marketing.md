@@ -147,11 +147,13 @@ Picked from the 1 Nov Google Maps list (`leads/`, not in git) using the panel's 
 | 2 | **Gaze Studio / Visage Unisex Salon** | Near SBI, Jaydev Vihar (Cluster A) | 4.8★ (967); **#1** in all 5 searches | Instagram **@gazestudio.bbsr** | Its posts name a second branch ("Visage Sum"): an owner who is often away. Frequent festival offers |
 | 3 | **Pixie Salon & Academy** | Patia + Jharpada (Cluster B) | 4.8★ (737) and 4.9★ (468) | Instagram **@pixiesalon_academy** | Two branches and a training academy; the academy's students are future salon owners |
 | 4 | **4 Season Unisex Salon** | Mayfair Road, Jaydev Vihar (Cluster A) | 4.7★ (426); top 5 in 4 of 5 searches | Facebook **facebook.com/salon4season** (no Instagram found) | The 5–8 chair segment; little social media, so "we bring customers back" matters more |
-| 5 | **Indulge The Salon** | 15+ salons in Odisha and Delhi (its website), incl. Pal Heights (Jaydev Vihar), SUM Hospital Sq. and Patia | 4.6–4.7★ | Instagram **@indulge_sum** (one branch); website indulge.salon; LinkedIn company page | A franchise chain that **already takes bookings through Abitzu** (salon software, linked from its website). Hardest of the five: approach last, with proof, as a switch from Abitzu. If a fifth easier salon is wanted, use Dhanne's (Google top 5, Nayapalli) or LyCaa instead |
+| 5 | **Dhanne's Professional Unisex Salon & Spa** | Top floor, Plot 730, near Chilika Residency, Behera Sahi, Nayapalli (Cluster A) | 4.9★ (1,367, the most reviews of the five); top 5 in 3 of 5 searches | Instagram **@dhannes_unisex** (active; bookings by DM) | A busy, top-rated single salon with no booking software found; so many customers that reminders and referrals pay off fast |
 
 **Channels found (22 Dec):** all five publish booking numbers on their own posts; Pixie and the Visage SUM branch say "Call/WhatsApp"; Mirror has a simple website (mirror-unisex-salon.grexa.site, phone only, no booking system); 4 Season is also on Instagram as @4_seasonsalon (named in its Facebook posts); Gaze/Visage also has a Facebook page (gazevisagejayadevvihar). Only Indulge publishes an email. Numbers and emails are kept out of this public file.
 
-**Order:** Mirror, Gaze/Visage and 4 Season are a few minutes apart in Cluster A: one Tuesday afternoon. Pixie on Wednesday. Indulge after the first setups.
+**Order:** Mirror, Dhanne's, Gaze/Visage and 4 Season are all in Nayapalli and Jaydev Vihar (Cluster A), a few minutes apart: one Tuesday afternoon. Pixie (Patia) on Wednesday. Indulge after the first setups.
+**Later, with proof (swapped out 22 Dec, user):** Indulge The Salon: 15+ salons in Odisha and Delhi, already books through Abitzu (salon software); approach after 2–3 setups as a switch from Abitzu. Instagram @indulge_sum, website indulge.salon.
+
 **Most likely to say yes: Mirror Unisex Salon** (single decision-maker, every buying signal, already markets on Instagram and books by phone). **Biggest single win: Gaze/Visage** (two branches).
 
 **Openers (true on the date you say them):**
@@ -159,6 +161,7 @@ Picked from the 1 Nov Google Maps list (`leads/`, not in git) using the panel's 
 - Gaze/Visage: "You're #1 on Google for 'best salon in Bhubaneswar'. With two branches, can you see both from your phone? Let me show you in 10 minutes."
 - Pixie: "Two branches and an academy. Here's how you'd see both salons, and which customers are due back, from one phone."
 - 4 Season: "Your reviews are great: 4.7 stars. How many of those customers came back last month? This tells you, and reminds them."
-- Indulge (after 2–3 setups): "[Salon] and [salon] in Bhubaneswar use it. Here's what it showed them in the first month." Real numbers only, with their consent.
+- Dhanne's: "1,367 reviews at 4.9 stars: that's a lot of customers. How many of them came back last month? This tells you, and reminds the rest on WhatsApp."
+- Indulge (later, after 2–3 setups): "[Salon] and [salon] in Bhubaneswar use it. Here's what it showed them in the first month." Real numbers only, with their consent.
 
-**Instagram first touch** (for Mirror, Gaze, Pixie): follow, comment genuinely on 2 recent posts over the week, then one DM: "Your [offer/post] is great. I've built a salon app that brings customers back on WhatsApp. Can I show you in 10 minutes?" Then a visit. The film goes only after they reply or meet you.
+**Instagram first touch** (for Mirror, Gaze, Pixie, Dhanne's): follow, comment genuinely on 2 recent posts over the week, then one DM: "Your [offer/post] is great. I've built a salon app that brings customers back on WhatsApp. Can I show you in 10 minutes?" Then a visit. The film goes only after they reply or meet you.
