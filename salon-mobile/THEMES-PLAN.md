@@ -73,4 +73,4 @@ Steps 1–4 are code only. Step 5(b) costs Higgsfield credits and is quoted befo
 4. **Who changes a theme later:** only us, as a rebuild (recommended), or a colour setting for the owner?
 5. **Build together with live sync, or on its own?**
 
-**First skin designed (24 Dec):** Mirror Unisex Salon, on the light & clean base. See `design-studies/mirror/PLAN.md`.
+**First skin designed (24 Dec):** Mirror Unisex Salon, on the light & clean base. See `design-studies/mirror/PLAN.md`. **Colour rule for every skin (24 Dec):** nine colours with one job each; only the brand colour changes per salon (`design-studies/mirror/COLOUR-PLAN.md`).

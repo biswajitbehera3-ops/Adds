@@ -11,29 +11,18 @@ Sources: their website (mirror-unisex-salon.grexa.site), Instagram @mirrorunisex
 - Open 9:30 am to 9 pm every day (the demo app closes on Tuesdays).
 
 ## Colours and their jobs
-| Token | Hex | Job | From |
-|---|---|---|---|
-| marble | #F4F4F3 + vein image | every background | floor |
-| card | #FFFFFF | cards | walls |
-| ink | #12100E | words, money, menu bar, selected state | logo, chairs |
-| sun | #EE9C00 | the one main action per screen, light | logo sun |
-| walnut | #4A3226 | login wall | slat wall |
-| leaf | #2A683D on #E3F0E6 | good news only | leaf wall |
-| red | #BD1426 on #FBE7E8 | problems only | logo tagline |
-| grey text / links | #5B5650 / #855000 | secondary text / links | |
-
-Rule: marigold never carries white text and is never used as a text colour on white (about 2.2:1). Ink on marigold is 8.5:1. `source/contrast.py` checks every pair (all pass).
+Nine colours, one job each: see **`COLOUR-PLAN.md`** (second version, after the user's feedback).
 
 **Type:** Libre Franklin (free, OFL; `@expo-google-fonts/libre-franklin`), the closest free match to the wordmark, with the ₹ sign. 900 for titles and money, 400 to 700 for the rest.
 
-## Three ideas that make it theirs
-1. **The bulb mirror:** login, check-in selfie, and the staff earnings ring. One bulb lights per paid customer (12 bulbs; after 12 all stay lit).
-2. **The lit arches:** each chair is an arched mirror, lit when busy, dark when free. Staff photos sit in the same arch. Drawn in code, so it fits any number of chairs and costs no credits.
-3. **The turned R:** in the opening, the bulbs come on, then the second R turns around. The PAID stamp is the logo's sun.
+## What makes it theirs
+1. **Login and opening:** a white round mirror with marigold bulbs on a black wall. The bulbs come on, then the second R in the logo turns around.
+2. **Mirror shapes, no colour:** the earnings ring is their round mirror with 12 dots (one turns black per paid customer); chairs and staff photos are their arched mirrors (black = busy, outlined = free). Drawn in code, any number of chairs, no credits.
+3. **Marigold** is the main button everywhere, and heavy letters close to their logo.
 
 ## Build steps (after approval)
 1. Theme maker + move the ~270 hard-coded colours into it (BUILD-SPEC 11.2), with `mirror` as the first skin; the brown look stays as the default.
-2. Font, marble image, bulb mirror, arches, sun stamp and opening as components that read the theme.
+2. Font, round mirror, arches, PAID stamp and opening as components that read the theme.
 3. Customer history and walk-in card (BUILD-SPEC 4.20), including saving the price paid on every bill.
 4. Mirror's `salon-details.json`: prices, hours (open 7 days), chairs.
 5. Tests, release check with contrast per skin, screenshots of every screen, `security-audit`, code map refresh.
