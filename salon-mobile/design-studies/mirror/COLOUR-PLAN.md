@@ -1,6 +1,6 @@
 # Colour plan (24 Dec 2026)
 
-**Status: fifth version, shown to the user; waiting for them to pick a colour set. No app code has changed.** Recommended: Ember.
+**Status: Ember chosen by the user (24 Dec), then sent back because it did not match the original closely enough. The look to build is now in `BUILD-PLAN.md`; this file keeps the research and the history.** No app code has changed.
 
 **How it got here:** version 1 was rejected because colours were "scattered over all the places" (more than 40 colour values, marigold doing five jobs). Version 2 gave nine flat colours one job each, on white; the user did not like the white. Version 3 had three dark backgrounds. Version 4 (one flat marigold panel) was dropped before it was sent: the user does not want "cheap quality colour levels" and asked for richer colour combinations, like Panze's work. Version 5 follows that.
 

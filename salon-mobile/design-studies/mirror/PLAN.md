@@ -1,6 +1,6 @@
 # Mirror Unisex Salon: app look (design plan, 24 Dec 2026)
 
-**Status: shown to the user, waiting for approval. No app code has changed.** The skeleton (screens, steps, words, rules) stays as built; only the look changes. This is the first real skin for the per-salon themes (`THEMES-PLAN.md`, BUILD-SPEC 11.2).
+**Status: Ember chosen; the exact look and build order are in `BUILD-PLAN.md`, waiting for the user's yes. No app code has changed.** The skeleton (screens, steps, words, rules) stays as built; only the look changes. This is the first real skin for the per-salon themes (`THEMES-PLAN.md`, BUILD-SPEC 11.2).
 
 ## What the study found
 Sources: their website (mirror-unisex-salon.grexa.site), Instagram @mirrorunisexsalonbbsr (12 latest posts) and the photos on both.
