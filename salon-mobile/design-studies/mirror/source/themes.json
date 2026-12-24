@@ -1,0 +1,3 @@
+{"black":{"name":"Black","from":"their logo, chairs and login wall","dark":1,"c":{"bg":"#151311","card":"#221F1C","soft":"#38332E","mid":"#857D73","grey":"#B8B0A5","ink":"#F2E3CB","sun":"#EE9C00","good":"#6CCB8A","bad":"#FF7D6E"}},
+"walnut":{"name":"Walnut brown","from":"the wood wall behind their mirror","dark":1,"c":{"bg":"#26180F","card":"#362419","soft":"#4E3828","mid":"#998471","grey":"#CDBBA8","ink":"#F8E6CB","sun":"#EE9C00","good":"#7DD69A","bad":"#FF9182"}},
+"sand":{"name":"Warm sand","from":"the warm light on their walls","dark":0,"c":{"bg":"#E5D8C4","card":"#F3E9DA","soft":"#D8C7AE","mid":"#857257","grey":"#594B38","ink":"#211A12","sun":"#EE9C00","good":"#1C6236","bad":"#A81020"}}}

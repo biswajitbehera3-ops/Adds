@@ -1,6 +1,6 @@
 # Colour plan (24 Dec 2026)
 
-**Status: shown to the user, waiting for approval. No app code has changed.** Replaces the first Mirror palette, which the user rejected: colours "scattered over all the places" and confusing. They were right: the first preview used more than 40 colour values, and marigold did five jobs (button, wallet, chair light, menu tab, stamp).
+**Status: third version, shown to the user; waiting for them to pick a background. No app code has changed.** The user did not like the white background (second version), so there are now three backgrounds without white. **Recommended: Black.** Replaces the first Mirror palette, which the user rejected: colours "scattered over all the places" and confusing. They were right: the first preview used more than 40 colour values, and marigold did five jobs (button, wallet, chair light, menu tab, stamp).
 
 ## What good apps do
 **Rules**
@@ -16,35 +16,37 @@
 | Bumble (a yellow brand, like Mirror) | white and grey screens, black main button, yellow for the chosen answer | 13% on the filter list |
 | Our first Mirror preview | marigold, black, brown and beige blocks | 1.5 to 12%, login 31% |
 
-## The nine colours
-| Name | Hex | Only job |
-|---|---|---|
-| White | #FFFFFF | cards |
-| Paper | #F6F6F4 | background of every screen |
-| Light grey | #EAE9E6 | second buttons, lines, photo circles |
-| Mid grey | #8F8B85 | off, free, earlier days |
-| Dark grey | #66625D | small helping words |
-| Black | #1D1B19 | words, money, and whatever is chosen or busy |
-| **Marigold** | #EE9C00 | the one thing to tap next |
-| Green | #23733F | good news: paid, on time, growth |
-| Red | #BD1426 | a problem to look at |
+## The nine colours, on three backgrounds
+| Only job | Black (recommended) | Walnut brown | Warm sand |
+|---|---|---|---|
+| background of every screen | #151311 | #26180F | #E5D8C4 |
+| cards | #221F1C | #362419 | #F3E9DA |
+| second buttons, lines, photo circles | #38332E | #4E3828 | #D8C7AE |
+| off, free, earlier days | #857D73 | #998471 | #857257 |
+| small helping words | #B8B0A5 | #CDBBA8 | #594B38 |
+| words, money, and whatever is chosen or busy | #F2E3CB | #F8E6CB | #211A12 |
+| **marigold: the one thing to tap next** | #EE9C00 | #EE9C00 | #EE9C00 |
+| good news: paid, on time, growth | #6CCB8A | #7DD69A | #1C6236 |
+| a problem to look at | #FF7D6E | #FF9182 | #A81020 |
 
-The black is softened and the background is off-white, which is easier on the eye over a long day than pure black on pure white.
+- **Black** comes from their logo, chairs and login wall. The marigold button stands out most here (8.3:1 against the background), and the login flows into the app without a change of colour.
+- **Walnut brown** comes from the slat wall behind their round mirror (button 7.7:1). Closest to the app's present brown look.
+- **Warm sand** comes from the warm light on their walls. Easiest to read near a sunny window, but marigold stands out least (1.6:1), so the main button is weaker.
+- Words on the dark backgrounds are cream, not white. There is no pure white anywhere.
+- To check on a real phone: a dark screen in bright daylight at the front desk.
 
 ## Rules
 1. **One marigold button per screen, or none.** On the staff tabs it is always the + in the menu bar; on the steps of a visit it is the main button.
-2. **Chosen = black.** Tabs, chips, payment type, today's date, a busy chair.
+2. **Chosen = filled with the word colour** (cream on dark, black on sand). Tabs, chips, payment type, today's date, a busy chair.
 3. **Green and red are only words, dots and the PAID stamp,** never blocks, and always with a word beside them for colour-blind people.
 4. **People are never colour-coded.** Every initial circle is the same grey.
-5. **The logo keeps its own colours.** The login screen is the one brand moment: black wall, white mirror, marigold bulbs.
-6. **No textures, glows, gradients or brown** on working screens (marble, walnut and lit arches are gone).
-
-Result, average of ten working screens: 91% white and light grey, 7% black and dark grey, 2% colour (before: 81 / 12.5 / 7).
+5. **The logo keeps its own colours.** The full logo always sits on a light round plate. On dark screens the small MiRROR wordmark has cream letters: ask the owner to approve that version. The login screen is the one brand moment: round mirror with marigold bulbs.
+6. **No textures, glows, or gradients** on working screens.
 
 ## Checks (so colours cannot scatter again)
-- `source/rules.mjs`: opens all 14 screens; fails on any tenth colour or a second marigold button.
-- `source/contrast.py`: 13 pairs, all pass (black on marigold 7.7:1; smallest text pair 5.0:1).
+- `source/rules.mjs`: opens all 14 screens on each background; fails on any tenth colour or a second marigold button.
+- `source/contrast.py`: 14 pairs on each background, all pass (smallest text pair 5.1:1).
 - In the app build both go into `npm run release-check`.
 
 ## For every other salon
-The same nine jobs. Only marigold changes to that salon's brand colour. Greys, green and red stay. If a brand colour is itself green or red, or too close to them, use black for the main button and keep the brand colour for the logo and login.
+The same nine jobs. Only marigold changes to that salon's brand colour. The background is picked from the three; green and red stay. If a brand colour is itself green or red, or too close to them, use black for the main button and keep the brand colour for the logo and login.

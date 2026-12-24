@@ -11,13 +11,13 @@ Sources: their website (mirror-unisex-salon.grexa.site), Instagram @mirrorunisex
 - Open 9:30 am to 9 pm every day (the demo app closes on Tuesdays).
 
 ## Colours and their jobs
-Nine colours, one job each: see **`COLOUR-PLAN.md`** (second version, after the user's feedback).
+Nine colours, one job each: see **`COLOUR-PLAN.md`** (third version: no white background; the user picks black, walnut or sand).
 
 **Type:** Libre Franklin (free, OFL; `@expo-google-fonts/libre-franklin`), the closest free match to the wordmark, with the ₹ sign. 900 for titles and money, 400 to 700 for the rest.
 
 ## What makes it theirs
-1. **Login and opening:** a white round mirror with marigold bulbs on a black wall. The bulbs come on, then the second R in the logo turns around.
-2. **Mirror shapes, no colour:** the earnings ring is their round mirror with 12 dots (one turns black per paid customer); chairs and staff photos are their arched mirrors (black = busy, outlined = free). Drawn in code, any number of chairs, no credits.
+1. **Login and opening:** a round mirror with marigold bulbs. The bulbs come on, then the second R in the logo turns around.
+2. **Mirror shapes, no colour:** the earnings ring is their round mirror with 12 dots (one lights up per paid customer); chairs and staff photos are their arched mirrors (filled = busy, outlined = free). Drawn in code, any number of chairs, no credits.
 3. **Marigold** is the main button everywhere, and heavy letters close to their logo.
 
 ## Build steps (after approval)
