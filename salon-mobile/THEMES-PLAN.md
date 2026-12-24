@@ -72,3 +72,5 @@ Steps 1–4 are code only. Step 5(b) costs Higgsfield credits and is quoted befo
 3. **Live salon picture:** (a) recolour in code, free, or (b) new renders per style on Higgsfield, quoted first?
 4. **Who changes a theme later:** only us, as a rebuild (recommended), or a colour setting for the owner?
 5. **Build together with live sync, or on its own?**
+
+**First skin designed (24 Dec):** Mirror Unisex Salon, on the light & clean base. See `design-studies/mirror/PLAN.md`.

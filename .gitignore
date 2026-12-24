@@ -4,3 +4,7 @@ founder/leads/
 
 # graphify cache (rebuilt by `graphify update .`)
 salon-mobile/graphify-out/cache/
+
+# Design previews that carry a salon's own logo: not ours to publish (this repo is public).
+salon-mobile/design-studies/*/private/
+salon-mobile/design-studies/mirror/source/logo.json

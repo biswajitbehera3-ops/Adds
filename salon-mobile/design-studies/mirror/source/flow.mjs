@@ -1,0 +1,12 @@
+import { createRequire } from "module"; const { chromium } = createRequire("/")("playwright");
+const f="file://"+process.argv[2]; const b=await chromium.launch(); const E=[];
+const pg=async(w,h,t)=>{const p=await b.newPage({viewport:{width:w,height:h},hasTouch:!!t});p.on("pageerror",e=>E.push(e.message));p.on("request",r=>{if(/^https?:/.test(r.url()))E.push("NET "+r.url())});await p.goto(f);return p};
+await Promise.all([(async()=>{const p=await pg(1280,900);const c=(s)=>p.click(s);const tx=s=>p.innerText(s);
+ await p.waitForTimeout(700);await p.locator("#phone").screenshot({path:"i1.png"});await p.waitForTimeout(750);await p.locator("#phone").screenshot({path:"i2.png"});await p.waitForTimeout(1400);await p.locator("#phone").screenshot({path:"i3.png"});
+ await c("#view >> text=Log in");await c("#view >> text=Take selfie");const lit=()=>p.locator("#view .bulb.on").count();console.log("bulbs",await lit(),await p.textContent("#tot"));
+ await c("#view >> text=Pay ₹");await c("#view >> text=Cash");await p.waitForTimeout(500);await p.locator("#phone").screenshot({path:"i4.png"});await c(".foot >> text=Collect");console.log("receipt:",(await tx("#view")).replace(/\n+/g," | "));await c("#view >> text=Next customer");console.log("bulbs",await lit(),await p.textContent("#tot"));
+ await c('.dock .plus');console.log("foot:",await tx(".foot"));await c("text=Same as last time");console.log("foot:",await tx(".foot"));await c("text=Add a head massage");console.log("foot:",await tx(".foot"));await c(".foot button");await c("#view >> text=UPI");await c(".foot >> text=Collect");console.log("receipt:",(await tx("#view")).replace(/\n+/g," | "));await c("#view >> text=Next customer");console.log("bulbs",await lit(),await p.textContent("#tot"));
+ for(const k of ["Live floor","Earnings","Staff","Services and prices","Customers"]) await c(`#jump >> text="${k}"`);await p.fill("#q","anj");console.log("search rows",await p.locator("#cl [data-n]:visible").count());
+ await c('#jump >> text="Login"');await c("text=Owner?");await c("#view >> text=Log in");console.log("owner:",(await tx("#view .h")));await p.screenshot({path:"pg-desk.png",fullPage:true});})(),
+ (async()=>{for(const [w,h] of [[390,844],[820,1180],[1024,1366]]){const p=await pg(w,h,1);await p.waitForTimeout(2600);const o=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);console.log(w,"overflow",o);await p.screenshot({path:`pg-${w}.png`,fullPage:true});}})()]);
+console.log("errors",E);await b.close();
