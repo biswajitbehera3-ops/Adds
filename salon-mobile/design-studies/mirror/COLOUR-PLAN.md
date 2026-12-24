@@ -1,6 +1,8 @@
 # Colour plan (24 Dec 2026)
 
-**Status: third version, shown to the user; waiting for them to pick a background. No app code has changed.** The user did not like the white background (second version), so there are now three backgrounds without white. **Recommended: Black.** Replaces the first Mirror palette, which the user rejected: colours "scattered over all the places" and confusing. They were right: the first preview used more than 40 colour values, and marigold did five jobs (button, wallet, chair light, menu tab, stamp).
+**Status: fifth version, shown to the user; waiting for them to pick a colour set. No app code has changed.** Recommended: Ember.
+
+**How it got here:** version 1 was rejected because colours were "scattered over all the places" (more than 40 colour values, marigold doing five jobs). Version 2 gave nine flat colours one job each, on white; the user did not like the white. Version 3 had three dark backgrounds. Version 4 (one flat marigold panel) was dropped before it was sent: the user does not want "cheap quality colour levels" and asked for richer colour combinations, like Panze's work. Version 5 follows that.
 
 ## What good apps do
 **Rules**
@@ -16,37 +18,45 @@
 | Bumble (a yellow brand, like Mirror) | white and grey screens, black main button, yellow for the chosen answer | 13% on the filter list |
 | Our first Mirror preview | marigold, black, brown and beige blocks | 1.5 to 12%, login 31% |
 
-## The nine colours, on three backgrounds
-| Only job | Black (recommended) | Walnut brown | Warm sand |
+## What Panze's work showed (24 Dec)
+Panze is a mobile app design studio on Dribbble. The closest match is the **Kelly** app by Mahmudul Hasan Manik: [one](https://dribbble.com/shots/27892584-Kelly-Oil-Gas-Heavy-Industry-Mobile-App), [two](https://dribbble.com/shots/27930911-Kelly-Oil-Gas-Heavy-Industry-Mobile-App-UI-UX-Design). Ideas only: no picture, icon or drawing of theirs is in our files.
+- one glowing colour mood behind every screen, never a flat colour
+- big thin numbers with small words
+- one rich card for the main thing, one gold card next to it
+- charts made of small dots, today bright and earlier days dim
+- frosted glass for the rest
+
+Earlier references: Zarela, Royal Cut, Kites Design, Nixtio and Taqwah on Dribbble. **Pinterest:** its robots.txt asks unlisted automated visitors to stay out, so no further automated visits. If the user likes a pin, they send a screenshot.
+
+## The rule: three materials, three jobs
+| Material | Only job | Per screen |
+|---|---|---|
+| **Rich colour card** | the main thing on this screen | at most one |
+| **Gold** | the one thing to tap next | at most one |
+| **Glass** | everything else, quiet | any number |
+
+- **Cream** (#FFF4E6): words, money, and whatever is chosen (filled cream with dark words). There is no pure white.
+- **Green #93EBB1 and red #FFB1A2:** only a small dot or arrow, always with a word beside it.
+- The background glows but never carries meaning.
+- People are never colour-coded.
+
+## Three colour sets
+| | Ember (recommended) | Emerald | Burgundy |
 |---|---|---|---|
-| background of every screen | #151311 | #26180F | #E5D8C4 |
-| cards | #221F1C | #362419 | #F3E9DA |
-| second buttons, lines, photo circles | #38332E | #4E3828 | #D8C7AE |
-| off, free, earlier days | #857D73 | #998471 | #857257 |
-| small helping words | #B8B0A5 | #CDBBA8 | #594B38 |
-| words, money, and whatever is chosen or busy | #F2E3CB | #F8E6CB | #211A12 |
-| **marigold: the one thing to tap next** | #EE9C00 | #EE9C00 | #EE9C00 |
-| good news: paid, on time, growth | #6CCB8A | #7DD69A | #1C6236 |
-| a problem to look at | #FF7D6E | #FF9182 | #A81020 |
+| **From Mirror** | red, marigold and black in their logo | the leaf wall in their salon | the hair colour in their photos |
+| Rich card | #CC2B10 → #A81A0D → #560C08 → #1D0605 | #0C764E → #095A3C → #07392A → #03130E | #BE2257 → #8F1645 → #4C0C2C → #1A0511 |
+| Gold | #FFD07A → #F6A31C → #E08300 | #FFE08A → #F3B52B → #D48F06 | #FFDDBB → #F8B584 → #E08F5E |
+| Background | #150A05 → #6A2D13 → #1E0D07 | #05110C → #17442F → #071812 | #150610 → #62213F → #1D0916 |
 
-- **Black** comes from their logo, chairs and login wall. The marigold button stands out most here (8.3:1 against the background), and the login flows into the app without a change of colour.
-- **Walnut brown** comes from the slat wall behind their round mirror (button 7.7:1). Closest to the app's present brown look.
-- **Warm sand** comes from the warm light on their walls. Easiest to read near a sunny window, but marigold stands out least (1.6:1), so the main button is weaker.
-- Words on the dark backgrounds are cream, not white. There is no pure white anywhere.
+- **Watch out in Ember:** the main card is red, so a problem must never be shown by red alone. That is why problems are a small dot with words.
+- A fine grain sits over the background so the glow has no visible stripes.
 - To check on a real phone: a dark screen in bright daylight at the front desk.
+- The small MiRROR wordmark has cream letters: ask the owner to approve that version. The full logo keeps its own colours on the lit round mirror.
 
-## Rules
-1. **One marigold button per screen, or none.** On the staff tabs it is always the + in the menu bar; on the steps of a visit it is the main button.
-2. **Chosen = filled with the word colour** (cream on dark, black on sand). Tabs, chips, payment type, today's date, a busy chair.
-3. **Green and red are only words, dots and the PAID stamp,** never blocks, and always with a word beside them for colour-blind people.
-4. **People are never colour-coded.** Every initial circle is the same grey.
-5. **The logo keeps its own colours.** The full logo always sits on a light round plate. On dark screens the small MiRROR wordmark has cream letters: ask the owner to approve that version. The login screen is the one brand moment: round mirror with marigold bulbs.
-6. **No textures, glows, or gradients** on working screens.
-
-## Checks (so colours cannot scatter again)
-- `source/rules.mjs`: opens all 14 screens on each background; fails on any tenth colour or a second marigold button.
-- `source/contrast.py`: 14 pairs on each background, all pass (smallest text pair 5.1:1).
-- In the app build both go into `npm run release-check`.
+## Checks
+- `source/contrast.mjs` + `contrast.py`: open 20 views of the 13 screens in each colour set and measure every text against the real pixels behind it, glow and glass included. 1,638 texts, none below the limit (lowest small text 4.8:1, limit 4.5:1). They also fail on a second rich card, a second gold item, or sideways scroll.
+- `source/flow.mjs`: taps through two full visits and the owner screens. Totals are right (1,750 → 2,150 → 3,800), no errors, no sideways scroll at 390, 820 and 1024 wide.
+- In the app build these go into `npm run release-check`.
 
 ## For every other salon
-The same nine jobs. Only marigold changes to that salon's brand colour. The background is picked from the three; green and red stay. If a brand colour is itself green or red, or too close to them, use black for the main button and keep the brand colour for the logo and login.
+The same three materials. Only the colour set changes: a rich card made from the salon's main colour, gold (or a warm partner colour) for the next tap, and a dark glow of the same family behind.

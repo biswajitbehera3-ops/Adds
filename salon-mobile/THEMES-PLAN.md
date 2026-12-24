@@ -25,7 +25,7 @@ One small file per salon, `src/config/salon-theme.json`, next to `salon-details.
 3. **Warm earth:** terracotta and sand tones.
 4. **Mono modern:** near-black and grey, with the brand colour as the only colour.
 
-**Fonts (Latin script only; no Hindi fonts, per the user's rule):** Urbanist (today), Poppins, DM Sans, and Playfair Display for headings only (paired with DM Sans for text).
+**Fonts (Latin script only; no Hindi fonts, per the user's rule):** Urbanist (today), Figtree (Mirror), Poppins, DM Sans, and Playfair Display for headings only (paired with DM Sans for text).
 
 ## How it works in the code
 1. **One theme maker.** `src/theme/tokens.ts` stops being a fixed list and becomes `glass = makeTheme(salonTheme)`. It works out every colour the screens need from the base style and the brand colour. The name `glass` stays, so the 31 files that already use it don't change.
@@ -58,7 +58,7 @@ One small file per salon, `src/config/salon-theme.json`, next to `salon-details.
 ## Order of work
 1. Named colours: move the ~270 hard-coded colours into the theme (no visible change; screenshot-compare with today's app).
 2. `makeTheme` + the 4 bases + readability adjustment + tests.
-3. Font build step + the 4 font families.
+3. Font build step + the 5 font families.
 4. Logo, icon and intro per salon.
 5. Live salon picture (option a or b).
 6. Logo-colour script + theme preview page.
@@ -73,4 +73,4 @@ Steps 1–4 are code only. Step 5(b) costs Higgsfield credits and is quoted befo
 4. **Who changes a theme later:** only us, as a rebuild (recommended), or a colour setting for the owner?
 5. **Build together with live sync, or on its own?**
 
-**First skin designed (24 Dec):** Mirror Unisex Salon, on the light & clean base. See `design-studies/mirror/PLAN.md`. **Colour rule for every skin (24 Dec):** nine colours with one job each; only the brand colour changes per salon (`design-studies/mirror/COLOUR-PLAN.md`).
+**First skin designed (24 Dec):** Mirror Unisex Salon. See `design-studies/mirror/PLAN.md`. **Colour rule for every skin (24 Dec):** three materials with one job each: a rich colour card for the main thing, gold for the next tap, glass for the rest, over a dark glow of the same family. Only the colour set changes per salon (`design-studies/mirror/COLOUR-PLAN.md`).

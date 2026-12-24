@@ -11,18 +11,19 @@ Sources: their website (mirror-unisex-salon.grexa.site), Instagram @mirrorunisex
 - Open 9:30 am to 9 pm every day (the demo app closes on Tuesdays).
 
 ## Colours and their jobs
-Nine colours, one job each: see **`COLOUR-PLAN.md`** (third version: no white background; the user picks black, walnut or sand).
+Three materials with one job each, in three colour sets (Ember, Emerald, Burgundy): see **`COLOUR-PLAN.md`** (fifth version, inspired by Panze's Kelly app; the user picks the set).
 
-**Type:** Libre Franklin (free, OFL; `@expo-google-fonts/libre-franklin`), the closest free match to the wordmark, with the ₹ sign. 900 for titles and money, 400 to 700 for the rest.
+**Type:** Figtree (free, OFL; `@expo-google-fonts/figtree`), with the ₹ sign. Light (300) and large for money and titles, 400 to 600 for the rest. No Hindi fonts.
 
 ## What makes it theirs
-1. **Login and opening:** a round mirror with marigold bulbs. The bulbs come on, then the second R in the logo turns around.
-2. **Mirror shapes, no colour:** the earnings ring is their round mirror with 12 dots (one lights up per paid customer); chairs and staff photos are their arched mirrors (filled = busy, outlined = free). Drawn in code, any number of chairs, no credits.
-3. **Marigold** is the main button everywhere, and heavy letters close to their logo.
+1. **Login and opening:** their round bulb mirror on the slat wall, drawn in code. The bulbs come on one by one, then the second R in the logo turns around.
+2. **Bulbs count customers:** the ring on the staff home lights one bulb per paid customer.
+3. **Lit arch mirrors:** the check-in selfie and the staff photos sit inside their arches.
+4. **Live floor:** the app's own 3D salon and people (`assets/live/`), with no frame: it fades into the glow. No new pictures and no credits.
 
 ## Build steps (after approval)
-1. Theme maker + move the ~270 hard-coded colours into it (BUILD-SPEC 11.2), with `mirror` as the first skin; the brown look stays as the default.
-2. Font, round mirror, arches, PAID stamp and opening as components that read the theme.
+1. Theme maker + move the ~270 hard-coded colours into it (BUILD-SPEC 11.2), with `mirror` as the first skin and three components: `Rich`, `Gold` and `Glass`; the brown look stays as the default.
+2. Background glow (one pre-drawn picture per colour set, so scrolling stays smooth), font, round mirror, arches, dot chart, PAID stamp and opening as components that read the theme. On cheaper Android phones, plain see-through cards instead of live blur: test the speed on one.
 3. Customer history and walk-in card (BUILD-SPEC 4.20), including saving the price paid on every bill.
 4. Mirror's `salon-details.json`: prices, hours (open 7 days), chairs.
 5. Tests, release check with contrast per skin, screenshots of every screen, `security-audit`, code map refresh.
@@ -32,4 +33,4 @@ Nine colours, one job each: see **`COLOUR-PLAN.md`** (third version: no white ba
 Their yes to use the logo and the original logo file; number of chairs; full price list (add-on prices, minutes and due-back days in the preview are samples); hours.
 
 ## Rights
-The preview files carry Mirror's logo (traced from their website), so they stay in the git-ignored `private/` folder. `source/` rebuilds them: `trace.py` + `trace.cjs` need the logo picture, then `python3 build.py`. Customers, staff and earnings in the preview are invented; the main service prices are the ones Mirror publishes.
+The preview files carry Mirror's logo (traced from their website), so they stay in the git-ignored `private/` folder. `source/` rebuilds them: `trace.py` + `trace.cjs` need the logo picture, then `python3 build.py`. `neha.webp` is a crop of our own `assets/live/walk-neha.png`. Customers, staff and earnings in the preview are invented; the main service prices are the ones Mirror publishes. Picture 4 in `private/` shows other designers' work with credit, for the user only: never commit or publish it.
