@@ -1,9 +1,9 @@
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-/** Authored line icons: 24 grid, 1.75 stroke, round caps. */
+/** Authored line icons: 24 grid, thin 1.5 stroke, round caps. */
 export type IconName =
   | "counter" | "customers" | "reminders" | "refer" | "dashboard" | "back" | "search" | "check"
-  | "plus" | "wallet" | "chat" | "copy" | "share" | "chevron" | "close" | "backspace" | "spark" | "calendar" | "phone" | "home" | "person" | "live" | "rupee" | "staff" | "menu" | "camera";
+  | "plus" | "wallet" | "chat" | "copy" | "share" | "chevron" | "close" | "backspace" | "spark" | "calendar" | "phone" | "home" | "person" | "live" | "rupee" | "staff" | "menu" | "camera" | "go" | "mobile" | "eye" | "box" | "undo" | "lock";
 
 const P: Record<IconName, React.ReactNode> = {
   // Scissors
@@ -82,28 +82,49 @@ const P: Record<IconName, React.ReactNode> = {
   ),
   live: (
     <>
-      <Circle cx="12" cy="12" r="3" />
-      <Path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0" />
+      <Circle cx="12" cy="13" r="2" />
+      <Path d="M7.800 16.500a5.500 5.500 0 1 1 8.400 0M4.800 18.500a9.300 9.300 0 1 1 14.400 0" />
     </>
   ),
-  rupee: <Path d="M6 4h12M6 9h12M9 4c4 0 5 5 0 5l7 11" />,
+  rupee: <Path d="M7 5h10M7 9.500h10M9.500 5c5.500 0 5.500 8.500 0 8.500H7.500L15 20" />,
   staff: (
     <>
       <Circle cx="9" cy="8" r="3" />
       <Path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5" />
     </>
   ),
-  menu: <Path d="M4 7h16M4 12h16M4 17h10" />,
+  menu: <Path d="M5 8h14M5 12h14M5 16h9" />,
   camera: (
     <>
       <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
       <Circle cx="12" cy="13" r="3.5" />
     </>
   ),
+  go: <Path d="M7 17 17 7M9 7h8v8" />,
+  mobile: (
+    <>
+      <Rect x="7.5" y="3.5" width="9" height="17" rx="2.5" />
+      <Path d="M11 17.7h2" />
+    </>
+  ),
+  eye: (
+    <>
+      <Path d="M3 12c2.5-4.5 5.5-6 9-6s6.500 1.500 9 6c-2.500 4.500-5.500 6-9 6s-6.500-1.500-9-6Z" />
+      <Circle cx="12" cy="12" r="2.500" />
+    </>
+  ),
+  box: <Path d="M4 10.500h16V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM6.500 10.500 8 5h8l1.500 5.500M10 15h4" />,
+  undo: <Path d="M8 5 4 9l4 4M4 9h9.500a5.500 5.500 0 0 1 0 11H9" />,
+  lock: (
+    <>
+      <Rect x="5" y="10.500" width="14" height="9.500" rx="2.500" />
+      <Path d="M8 10.500V8a4 4 0 0 1 8 0v2.500" />
+    </>
+  ),
   spark: <Path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />,
 };
 
-export function Icon({ name, size = 22, color, strokeWidth = 1.75 }: { name: IconName; size?: number; color: string; strokeWidth?: number }) {
+export function Icon({ name, size = 22, color, strokeWidth = 1.5 }: { name: IconName; size?: number; color: string; strokeWidth?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {P[name]}

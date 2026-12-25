@@ -1,37 +1,29 @@
 /**
- * The owner's Live floor (BUILD-SPEC 6.2, 10.8, 10.10), the approved clay salon.
- * Everything on it comes from real records: a stylist stands at their chair once checked in,
- * a customer sits there from Start visit until payment. When a visit starts the customer walks
- * in from the door past the front desk to the chair; when it is paid they walk to the desk,
- * "₹ PAID" shows, and they walk out. Walk cycles are frames cut from video, picked from the
- * distance walked so the steps match the movement.
+ * The owner's Live tab: only the salon floor (user, 25 Dec: "not any figures or writings").
+ * Everything on it comes from real records: a stylist stands at their chair once checked in, a
+ * customer sits there from Start visit until payment. When a visit starts the customer walks in
+ * from the door past the front desk to the chair; when it is paid they stop at the desk and walk
+ * out. Walk cycles are frames cut from video, picked from the distance walked so the steps match.
+ * Tapping a chair opens a sheet that says who is in it; the money, today's checks, the cash count
+ * and the list of chairs are on Earnings.
  */
-import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Image, type ImageSourcePropType, Pressable, ScrollView, TextInput, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { Image, type ImageSourcePropType, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle } from "react-native-svg";
-import { easeOut, GhostButton, GlassCard, GlassSheet, GT } from "../../components/glass";
-import { Icon } from "../../components/Icon";
-import { NumberRoll } from "../../components/NumberRoll";
+import { BrandMark } from "../../components/Brand";
+import { Backdrop } from "../../components/glass";
+import { Round } from "../../components/parts";
 import { useToast } from "../../components/Toast";
-import config from "../../config/salon";
-import { shortDay } from "../../domain/calendar";
 import { type Chair, liveFloor } from "../../domain/live";
-import { checkSecret } from "../../domain/auth";
-import { clearAll, getData, resetToDemo, setSession, useData } from "../../domain/store";
-import { inr } from "../../format";
-import { useNav } from "../../nav/Navigator";
+import { useData } from "../../domain/store";
 import { OwnerDock } from "../../nav/OwnerTabs";
 import { DOCK_SPACE } from "../../nav/StaffTabs";
-import { hasher } from "../../platform/hasher";
-import { glass, urbanist } from "../../theme/tokens";
-import { istTime } from "../Attendance";
-import { backUp, CashCountSheet, readBackupFile, TodayChecks } from "./Guard";
+import { APP_MAX_WIDTH, glass, GUTTER } from "../../theme/tokens";
+import { ChairSheet, chairWords, FloorSheet } from "./Chairs";
+import { OwnerMenu } from "./OwnerMenu";
 
-// Plate coordinates are a 1000 × 565 space; people stand on their feet.
-const PLATE = require("../../../assets/live/plate2.webp");
+const PLATE = require("../../../assets/live/floor.webp");
 const STYLISTS = [require("../../../assets/live/s0.webp"), require("../../../assets/live/s1.webp"), require("../../../assets/live/s2.webp")];
 const STYLIST_W = [64, 73, 65];
 const SEATED = [require("../../../assets/live/s3.webp"), require("../../../assets/live/s4.webp"), require("../../../assets/live/s5.webp")];
@@ -58,11 +50,6 @@ const FRONT: Pt[] = [
   [474, 300],
   [588, 350],
   [708, 420],
-];
-const PILLS: Pt[] = [
-  [470, 132],
-  [612, 200],
-  [760, 270],
 ];
 const DOOR: Pt = [118, 356];
 const DESK: Pt = [322, 364];
@@ -98,10 +85,14 @@ function route(pts: Pt[]) {
   return { xs: out.map((p) => p[0]), ys: out.map((p) => p[1]), cum, length: cum[cum.length - 1] };
 }
 
-type Leg = { walk: Pt[] } | { stand: number; face?: -1 | 1; at?: () => void };
+type Leg = { walk: Pt[] } | { stand: number; face?: -1 | 1 };
 type Trip = { id: string; sheet: number; legs: Leg[]; onDone: () => void };
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+/** The part of the picture shown first, in picture units: from the door to the third chair. */
+const SHOW_FROM = 118;
+const SHOWN = 715;
 
 export function Live() {
   const data = useData();
@@ -116,22 +107,18 @@ export function Live() {
   const floor = useMemo(() => liveFloor(data, now), [data, now]);
   const onPlate = floor.chairs.slice(0, CHAIRS.length);
 
-  const [w, setW] = useState(0);
-  const k = w / 1000;
+  const screen = Math.min(useWindowDimensions().width, APP_MAX_WIDTH);
+  const k = screen / SHOWN;
+  const w = 1000 * k;
+  const pan = useRef<ScrollView>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
   /** Visits still walking in: their customer isn't drawn in the chair yet. */
   const [walkingIn, setWalkingIn] = useState<Set<string>>(new Set());
-  const [paidBubble, setPaidBubble] = useState<{ key: number; amount: number } | null>(null);
-  const [desk, setDesk] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const [why, setWhy] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [cashFor, setCashFor] = useState<number | null>(null);
   const [demo, setDemo] = useState<null | { chair: number; name: string; service: string; amount: number; minutes: number; since: number; seated: boolean }>(null);
 
-  const say = (text: string, ms = 2600) => {
-    setDesk(text);
-    setTimeout(() => setDesk((d) => (d === text ? null : d)), ms);
-  };
   const addTrip = (t: Omit<Trip, "onDone">, done?: () => void) =>
     setTrips((all) => [
       ...all,
@@ -144,17 +131,13 @@ export function Live() {
       },
     ]);
 
-  const walkIn = (id: string, chair: number, name: string, seed: string, onSeated: () => void) => {
+  const walkIn = (id: string, chair: number, seed: string, onSeated: () => void) => {
     if (reduced) return onSeated();
-    addTrip({ id: `in-${id}`, sheet: hash(seed) % SHEETS.length, legs: [{ walk: IN }, { stand: 1.4, face: -1, at: () => say(`${name} checked in`) }, { walk: TO[chair] }, { stand: 0.4 }] }, onSeated);
+    addTrip({ id: `in-${id}`, sheet: hash(seed) % SHEETS.length, legs: [{ walk: IN }, { stand: 1.4, face: -1 }, { walk: TO[chair] }, { stand: 0.4 }] }, onSeated);
   };
-  const walkOut = (id: string, chair: number, name: string, amount: number, seed: string, method: string) => {
-    const paidAt = () => {
-      setPaidBubble({ key: Date.now(), amount });
-      say(`${name} paid ${inr(amount)}${method ? ` · ${method}` : ""}`);
-    };
-    if (reduced) return paidAt();
-    addTrip({ id: `out-${id}`, sheet: hash(seed) % SHEETS.length, legs: [{ walk: [...TO[chair]].reverse() }, { stand: 1.8, face: -1, at: paidAt }, { walk: [...IN].reverse() }] });
+  const walkOut = (id: string, chair: number, seed: string) => {
+    if (reduced) return;
+    addTrip({ id: `out-${id}`, sheet: hash(seed) % SHEETS.length, legs: [{ walk: [...TO[chair]].reverse() }, { stand: 1.8, face: -1 }, { walk: [...IN].reverse() }] });
   };
 
   // Watch the real records: a visit that opens walks in, a visit that gets paid walks out.
@@ -170,12 +153,11 @@ export function Live() {
       const is = cur.get(c.staff.id);
       if (was && was !== is) {
         const v = data.visits.find((x) => x.id === was);
-        const name = data.customers.find((x) => x.id === v?.customerId)?.name.split(" ")[0] ?? "Customer";
-        if (v?.status === "PAID") walkOut(was, i, name, v.total, v.customerId, v.paymentMethod ?? "");
+        if (v?.status === "PAID") walkOut(was, i, v.customerId);
       }
       if (is && is !== was) {
         setWalkingIn((s) => new Set(s).add(is));
-        walkIn(is, i, c.customerName.split(" ")[0], c.visit!.customerId, () =>
+        walkIn(is, i, c.visit!.customerId, () =>
           setWalkingIn((s) => {
             const n = new Set(s);
             n.delete(is);
@@ -189,59 +171,40 @@ export function Live() {
 
   /** Demo data only: plays one visit through a free chair so the owner can see the floor move. */
   const playDemo = () => {
+    if (demo || trips.length) return;
     const i = onPlate.findIndex((c) => c.state === "free");
     if (i < 0) return toast("No chair is free with a stylist in right now; try again when one is");
     const d = { chair: i, name: "Dev Arora", service: "Beard trim", amount: 150, minutes: 15, since: Date.now(), seated: false };
     setDemo(d);
-    walkIn("demo", i, "Dev", "dev", () => {
+    walkIn("demo", i, "dev", () => {
       setDemo({ ...d, seated: true, since: Date.now() });
       setTimeout(() => {
         setDemo(null);
-        walkOut("demo", i, "Dev", 150, "dev", "UPI");
+        walkOut("demo", i, "dev");
       }, 6000);
     });
   };
 
   const chairsView = floor.chairs.map((c, i) => (demo && demo.chair === i && c.state === "free" ? demoChair(c, demo) : c));
-  const stylistFirst = (c: Chair) => c.staff.name.split(" ")[0];
-  const enter = (i: number) => (reduced ? undefined : FadeInDown.duration(420).delay(i * 70).easing(easeOut));
+  /** The salon's lights are down when it is closed or no one has come in. */
+  const dark = floor.closed || floor.chairs.every((c) => c.state === "notIn" || c.state === "off");
+  const seen = chairsView.find((c) => c.staff.id === opened) ?? null;
+  const spoken = dark ? "Salon floor: no one is in" : `Salon floor: ${chairsView.map((c, i) => `chair ${i + 1}, ${chairWords(c).title}`).join("; ")}`;
 
   return (
-    <View style={{ flex: 1, backgroundColor: glass.deep }}>
-      <BackdropGlow />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + DOCK_SPACE + 24 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", paddingHorizontal: 20, paddingBottom: 8 }}>
-          <View>
-            <GT size={12} w="semibold" c={glass.soft} style={{ letterSpacing: 1, textTransform: "uppercase" }}>
-              {config.displayName} · owner
-            </GT>
-            <GT size={28} w="heavy" accessibilityRole="header" style={{ lineHeight: 34 }}>
-              Live floor
-            </GT>
-          </View>
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-            <LiveDot reduced={reduced} />
-            <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Owner menu" hitSlop={8} style={{ width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center", backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line }}>
-              <Icon name="menu" color={glass.cream} size={19} />
-            </Pressable>
-          </View>
+    <Backdrop>
+      <View style={{ flex: 1, paddingBottom: insets.bottom + DOCK_SPACE }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingTop: insets.top + 8, paddingHorizontal: GUTTER, minHeight: 44 }}>
+          <BrandMark size={42} />
+          <Round icon="menu" label="Owner menu" onPress={() => setMenu(true)} />
         </View>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingBottom: 12 }}>
-          <GT size={13} c={glass.soft}>
-            {shortDay(floor.today)} · {istTime(now)}
-          </GT>
-          <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
-            <GT size={13} c={glass.soft}>
-              Today
-            </GT>
-            <NumberRoll value={floor.total} style={{ fontFamily: "Urbanist_800ExtraBold", fontSize: 20, lineHeight: 26, color: glass.gold }} duration={700} />
-          </View>
-        </View>
-
-        <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ marginHorizontal: 10, borderRadius: 24, overflow: "hidden", borderWidth: 1, borderColor: glass.line, backgroundColor: "#2a1a15", aspectRatio: 1000 / 565 }} accessible accessibilityLabel={`Salon floor: ${floor.busy} of ${floor.working} chairs busy`}>
-          {w ? (
-            <>
-              <Image source={PLATE} style={{ position: "absolute", width: w, height: w * 0.565 }} />
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <ScrollView ref={pan} horizontal bounces={false} showsHorizontalScrollIndicator={false} onLayout={() => pan.current?.scrollTo({ x: SHOW_FROM * k, animated: false })} style={{ flexGrow: 0 }} accessibilityLabel={spoken}>
+            <View style={{ width: w, height: w * 0.565 }}>
+              <Pressable disabled={!dark} onPress={() => setWhy(true)} accessibilityRole={dark ? "button" : "image"} accessibilityLabel={spoken}>
+                <Image source={PLATE} style={{ width: w, height: w * 0.565 }} />
+                {dark ? <Image source={PLATE} tintColor={glass.scrim} style={{ position: "absolute", width: w, height: w * 0.565, opacity: 0.5 }} /> : null}
+              </Pressable>
               {onPlate.map((c, i) => {
                 const [x, y] = CHAIRS[i];
                 const showStylist = c.state === "busy" || c.state === "free";
@@ -257,90 +220,32 @@ export function Live() {
               {trips.map((t) => (
                 <Walker key={t.id} trip={t} k={k} />
               ))}
-              {floor.closed || floor.chairs.every((c) => c.state === "notIn" || c.state === "off") ? null : onPlate.map((c, i) => (
-                <ChairPill key={c.staff.id} chair={chairsView[i]} n={i + 1} k={k} at={PILLS[i]} selected={selected === c.staff.id} onPress={() => setSelected((s) => (s === c.staff.id ? null : c.staff.id))} />
-              ))}
-              {paidBubble ? <PaidBubble key={paidBubble.key} amount={paidBubble.amount} k={k} onDone={() => setPaidBubble(null)} /> : null}
-              {desk ? (
-                <Animated.View key={desk} entering={reduced ? undefined : FadeIn.duration(250)} style={{ position: "absolute", bottom: 8, alignSelf: "center", zIndex: 1000, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: desk.includes("paid") ? glass.gold : "rgba(38,22,17,0.78)", borderWidth: desk.includes("paid") ? 0 : 1, borderColor: glass.line }}>
-                  <GT size={12} w="bold" c={desk.includes("paid") ? glass.ink : glass.cream}>
-                    {desk}
-                  </GT>
-                </Animated.View>
-              ) : null}
-              {floor.closed ? <FloorNote title="Closed today" text={`The salon is closed on ${shortDay(floor.today).split(" ")[0]}s`} /> : floor.chairs.length === 0 ? <FloorNote title="No stylists yet" text="Add your stylists in the Staff tab" /> : floor.chairs.every((c) => c.state === "notIn" || c.state === "off") ? <FloorNote title="No one in yet" text={`Shift starts ${config.shift.start}`} /> : null}
-            </>
-          ) : null}
+              {dark
+                ? null
+                : onPlate.map((c, i) => (
+                    <Pressable
+                      key={c.staff.id}
+                      onPress={() => setOpened(c.staff.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Chair ${i + 1}: ${chairWords(chairsView[i]).title}. ${chairWords(chairsView[i]).sub}`}
+                      style={{ position: "absolute", left: (CHAIRS[i][0] - 78) * k, top: (CHAIRS[i][1] - 116) * k, width: 126 * k, height: 150 * k, zIndex: 900 }}
+                    />
+                  ))}
+            </View>
+          </ScrollView>
         </View>
-
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 }}>
-          <GT size={15} w="heavy">
-            Chairs
-          </GT>
-          <GT size={13} c={glass.soft}>
-            {floor.closed ? "Closed today" : `${floor.busy + (demo?.seated ? 1 : 0)} of ${floor.working} busy`}
-          </GT>
-        </View>
-        <View style={{ gap: 8, paddingHorizontal: 12 }}>
-          {chairsView.map((c, i) => (
-            <Animated.View key={c.staff.id} entering={enter(i)}>
-              <ChairCard chair={c} n={i + 1} selected={selected === c.staff.id} onPress={() => setSelected((s) => (s === c.staff.id ? null : c.staff.id))} first={stylistFirst(c)} />
-            </Animated.View>
-          ))}
-        </View>
-        <GlassCard style={{ marginHorizontal: 12, marginTop: 8, paddingHorizontal: 14, paddingVertical: 11, flexDirection: "row", justifyContent: "space-between" }}>
-          <GT size={13} c={glass.soft}>
-            Front desk
-          </GT>
-          <GT size={13} w="bold" numberOfLines={1} style={{ flexShrink: 1, marginLeft: 12 }}>
-            {desk ?? `${floor.visits} paid today`}
-          </GT>
-        </GlassCard>
-        <TodayChecks onCount={setCashFor} />
-        {floor.chairs.length > CHAIRS.length ? (
-          <GT size={12} c={glass.faint} style={{ paddingHorizontal: 20, paddingTop: 8 }}>
-            The salon picture shows the first {CHAIRS.length} chairs; every chair is in the list.
-          </GT>
-        ) : null}
-        {data.demo ? (
-          <View style={{ paddingHorizontal: 12, paddingTop: 12 }}>
-            <GhostButton label={demo || trips.length ? "Playing…" : "Demo data: watch a customer come and pay"} tone={glass.gold2} onPress={() => (demo || trips.length ? null : playDemo())} />
-          </View>
-        ) : null}
-      </ScrollView>
+      </View>
       <OwnerDock />
-      <OwnerMenu open={menu} onClose={() => setMenu(false)} demo={data.demo} />
-      <CashCountSheet open={cashFor !== null} onClose={() => setCashFor(null)} expected={cashFor ?? 0} />
-    </View>
+      <ChairSheet chair={seen} n={floor.chairs.findIndex((c) => c.staff.id === opened) + 1} onClose={() => setOpened(null)} />
+      <FloorSheet open={why} floor={floor} onClose={() => setWhy(false)} />
+      <OwnerMenu open={menu} onClose={() => setMenu(false)} demo={data.demo} onWatch={playDemo} />
+    </Backdrop>
   );
 }
 
 function demoChair(c: Chair, d: { name: string; service: string; amount: number; minutes: number; since: number; seated: boolean }): Chair {
   if (!d.seated) return c;
   return { ...c, state: "busy", customerName: d.name, services: d.service, amount: d.amount, minutesTotal: d.minutes, minutesDone: Math.min(d.minutes, ((Date.now() - d.since) / 6000) * d.minutes) };
-}
-
-function BackdropGlow() {
-  return <LinearGradient colors={[glass.glow, glass.mid, glass.deep]} locations={[0, 0.46, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />;
-}
-
-function LiveDot({ reduced }: { reduced: boolean }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    if (!reduced) p.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.out(Easing.quad) }), -1, false);
-  }, [p, reduced]);
-  const ring = useAnimatedStyle(() => ({ opacity: 0.7 * (1 - p.value), transform: [{ scale: 1 + p.value * 1.6 }] }));
-  return (
-    <View accessibilityRole="text" accessibilityLabel="Live" style={{ flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 999, backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line }}>
-      <View style={{ width: 8, height: 8 }}>
-        <Animated.View style={[{ position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#F08C6A" }, ring]} />
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#F08C6A" }} />
-      </View>
-      <GT size={12} w="heavy" style={{ letterSpacing: 1.2 }}>
-        LIVE
-      </GT>
-    </View>
-  );
 }
 
 function Sprite({ src, srcW, x, y, h, k, flip, breathe }: { src: ImageSourcePropType; srcW: number; x: number; y: number; h: number; k: number; flip?: boolean; breathe?: boolean }) {
@@ -391,7 +296,6 @@ function Walker({ trip, k }: { trip: Trip; k: number }) {
         timers.push(
           setTimeout(() => {
             if (leg.face) face.value = leg.face;
-            leg.at?.();
           }, startAt),
         );
         t += ms;
@@ -430,220 +334,5 @@ function Walker({ trip, k }: { trip: Trip; k: number }) {
         <Image source={sheet.src} style={{ width: fw * frames, height }} />
       </Animated.View>
     </Animated.View>
-  );
-}
-
-function ChairPill({ chair, n, k, at, selected, onPress }: { chair: Chair; n: number; k: number; at: Pt; selected: boolean; onPress: () => void }) {
-  const busy = chair.state === "busy";
-  const left = Math.max(0, Math.ceil(chair.minutesTotal - chair.minutesDone));
-  const p = busy ? Math.min(1, chair.minutesDone / (chair.minutesTotal || 1)) : 0;
-  const label = busy ? `${chair.customerName.split(" ")[0]} · ${left} min` : chair.state === "free" ? "Free" : chair.state === "off" ? "Off today" : "Not in yet";
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={busy ? `Chair ${n}, ${chair.customerName}, ${left} minutes left` : `Chair ${n}, ${label}`}
-      style={{ position: "absolute", left: at[0] * k, top: at[1] * k, zIndex: 900, transform: [{ translateX: "-50%" }, { translateY: "-100%" }], flexDirection: "row", alignItems: "center", gap: 5, paddingLeft: 2, paddingRight: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: selected ? "rgba(60,34,24,0.9)" : "rgba(38,22,17,0.72)", borderWidth: selected ? 2 : 1, borderColor: selected ? glass.gold : glass.line, opacity: chair.state === "off" || chair.state === "notIn" ? 0.75 : 1 }}
-    >
-      <View style={{ width: 19, height: 19, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: busy ? glass.gold : "rgba(255,244,236,0.25)" }}>
-        {busy ? (
-          <Svg width={25} height={25} viewBox="0 0 24 24" style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
-            <Circle cx={12} cy={12} r={10.5} fill="none" stroke="rgba(255,244,236,0.25)" strokeWidth={2} />
-            <Circle cx={12} cy={12} r={10.5} fill="none" stroke={glass.cream} strokeWidth={2} strokeLinecap="round" strokeDasharray={`${(p * 66).toFixed(1)} 66`} />
-          </Svg>
-        ) : null}
-        <GT size={10} w="heavy" c={busy ? glass.ink : glass.cream}>
-          {n}
-        </GT>
-      </View>
-      <GT size={Math.max(10, 23.5 * k)} w="semibold" c={busy ? glass.cream : glass.soft}>
-        {label}
-      </GT>
-    </Pressable>
-  );
-}
-
-function ChairCard({ chair, n, selected, onPress, first }: { chair: Chair; n: number; selected: boolean; onPress: () => void; first: string }) {
-  const busy = chair.state === "busy";
-  const left = Math.max(0, Math.ceil(chair.minutesTotal - chair.minutesDone));
-  const p = busy ? Math.min(1, chair.minutesDone / (chair.minutesTotal || 1)) : 0;
-  const title = busy ? chair.customerName : chair.state === "free" ? (chair.next ? `Free · next ${chair.next.name.split(" ")[0]} ${chair.next.time}` : "Free") : chair.state === "off" ? "Off today" : "Not in yet";
-  const sub = busy ? `${chair.services} · ${first}` : chair.state === "free" ? `${first} · ready${chair.late ? " · came in late" : ""}` : chair.state === "off" ? `${first} · ${chair.offReason === "leave" ? "on leave" : "weekly off"}` : `${first} · no check-in yet`;
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Chair ${n}: ${title}. ${sub}`}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 20, backgroundColor: selected ? glass.card2 : glass.card, borderWidth: selected ? 2 : 1, borderColor: selected ? glass.gold : glass.line, opacity: chair.state === "off" ? 0.6 : 1 }}>
-        <View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Svg width={44} height={44} viewBox="0 0 44 44" style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
-            <Circle cx={22} cy={22} r={19} fill="none" stroke="rgba(255,244,236,0.18)" strokeWidth={4} />
-            {busy ? <Circle cx={22} cy={22} r={19} fill="none" stroke={glass.gold} strokeWidth={4} strokeLinecap="round" strokeDasharray={`${(p * 119.4).toFixed(1)} 119.4`} /> : null}
-          </Svg>
-          <GT size={14} w="heavy">
-            {n}
-          </GT>
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <GT size={15} w="bold" numberOfLines={1} c={busy ? glass.cream : glass.soft}>
-            {title}
-          </GT>
-          <GT size={12} c={glass.soft} numberOfLines={1}>
-            {sub}
-          </GT>
-        </View>
-        <View style={{ alignItems: "flex-end" }}>
-          {busy ? (
-            <>
-              <GT size={15} w="bold" c={glass.gold}>
-                {inr(chair.amount)}
-              </GT>
-              <GT size={12} c={glass.soft} style={{ fontVariant: ["tabular-nums"] }}>
-                {left} min left
-              </GT>
-            </>
-          ) : (
-            <GT size={12} c={glass.faint}>
-              —
-            </GT>
-          )}
-        </View>
-      </View>
-    </Pressable>
-  );
-}
-
-function PaidBubble({ amount, k, onDone }: { amount: number; k: number; onDone: () => void }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    p.value = withSequence(withTiming(1, { duration: 350, easing: easeOut }), withDelay(1100, withTiming(2, { duration: 400 })));
-    const t = setTimeout(onDone, 1900);
-    return () => clearTimeout(t);
-  }, [p, onDone]);
-  const s = useAnimatedStyle(() => ({ opacity: p.value <= 1 ? p.value : 2 - p.value, transform: [{ translateX: "-50%" }, { translateY: -p.value * 7 }, { scale: 0.8 + 0.2 * Math.min(1, p.value) }] }));
-  return (
-    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: DESK[0] * k, top: (DESK[1] - 150) * k, zIndex: 950, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: glass.gold, shadowColor: glass.gold, shadowOpacity: 0.55, shadowRadius: 12 }, s]}>
-      <GT size={Math.max(12, 34 * k)} w="heavy" c={glass.ink}>
-        {inr(amount)} PAID
-      </GT>
-    </Animated.View>
-  );
-}
-
-function FloorNote({ title, text }: { title: string; text: string }) {
-  return (
-    <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, zIndex: 980, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(26,18,16,0.45)" }}>
-      <View style={{ alignItems: "center", paddingHorizontal: 18, paddingVertical: 10, borderRadius: 18, backgroundColor: "rgba(38,22,17,0.8)", borderWidth: 1, borderColor: glass.line }}>
-        <GT size={16} w="heavy">
-          {title}
-        </GT>
-        <GT size={12.5} c={glass.soft}>
-          {text}
-        </GT>
-      </View>
-    </View>
-  );
-}
-
-/** The owner's menu: leave requests, privacy, the data on this phone, sign out. */
-function OwnerMenu({ open, onClose, demo }: { open: boolean; onClose: () => void; demo: boolean }) {
-  const nav = useNav();
-  const toast = useToast();
-  const [confirm, setConfirm] = useState<"clear" | "demo" | "out" | "restore" | null>(null);
-  const [pending, setPending] = useState<Awaited<ReturnType<typeof readBackupFile>>>(null);
-  // Replacing or wiping the salon's data asks for the owner password again (SECURITY-LESSONS R1-2).
-  const [pw, setPw] = useState("");
-  const [pwError, setPwError] = useState("");
-  const close = () => {
-    setConfirm(null);
-    setPw("");
-    setPwError("");
-    onClose();
-  };
-  const row = (label: string, onPress: () => void, tone: string = glass.cream) => (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 14, borderBottomWidth: 1, borderColor: "rgba(255,244,236,0.08)" }}>
-      <GT size={15.5} w="bold" c={tone}>
-        {label}
-      </GT>
-      <GT size={15} c={glass.soft}>
-        ›
-      </GT>
-    </Pressable>
-  );
-  return (
-    <GlassSheet open={open} onClose={close} label="Owner menu">
-      <View style={{ gap: 4, paddingHorizontal: 20, paddingBottom: 20 }}>
-        <GT size={20} w="heavy" style={{ marginBottom: 4 }}>
-          Owner
-        </GT>
-        {confirm ? (
-          <View style={{ gap: 12, paddingVertical: 8 }}>
-            <GT size={15} w="bold" c={confirm === "out" ? glass.cream : glass.late}>
-              {confirm === "out"
-                ? "Sign out of the owner area on this phone?"
-                : confirm === "restore"
-                  ? `Replace everything on this phone with the backup (${pending?.customers ?? 0} customers, ${pending?.visits ?? 0} visits)? Your owner password stays the same, customers deleted on this phone stay deleted, and everyone signs in again.`
-                : confirm === "clear"
-                  ? "Delete every customer, visit, wallet, staff account and attendance record on this phone, and the owner password? The app goes back to first-time setup. This can't be undone."
-                  : "Replace everything with demo data? Real data will be lost."}
-            </GT>
-            {confirm !== "out" ? (
-              <View style={{ gap: 6 }}>
-                <TextInput
-                  value={pw}
-                  onChangeText={(t) => (setPw(t), setPwError(""))}
-                  secureTextEntry
-                  placeholder="Owner password"
-                  placeholderTextColor={glass.faint}
-                  accessibilityLabel="Owner password to confirm"
-                  style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: urbanist.medium, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: pwError ? glass.late : glass.line }}
-                />
-                {pwError ? (
-                  <GT size={12} c={glass.late}>
-                    {pwError}
-                  </GT>
-                ) : null}
-              </View>
-            ) : null}
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              <GhostButton label="Keep" style={{ flex: 1 }} onPress={() => (setConfirm(null), setPw(""), setPwError(""))} />
-              <GhostButton
-                label={confirm === "out" ? "Sign out" : confirm === "restore" ? "Restore" : confirm === "clear" ? "Delete all" : "Load demo"}
-                tone={glass.late}
-                style={{ flex: 1 }}
-                onPress={async () => {
-                  if (confirm !== "out") {
-                    const owner = getData().owner;
-                    const ok = !!owner && (await checkSecret(owner.secret, pw, hasher));
-                    if (!ok) return setPwError("Wrong owner password");
-                  }
-                  if (confirm === "out") setSession(null);
-                  else if (confirm === "restore") pending?.apply();
-                  else if (confirm === "clear") clearAll();
-                  else resetToDemo();
-                  if (confirm !== "out") toast(confirm === "restore" ? "Backup restored" : confirm === "clear" ? "All data cleared" : "Demo data loaded");
-                  close();
-                }}
-              />
-            </View>
-          </View>
-        ) : (
-          <>
-            {row("Leave requests", () => (close(), nav.push({ name: "leaveRequests" })))}
-            {row("Services & prices", () => (close(), nav.push({ name: "services" })))}
-            {row("Check limits", () => (close(), nav.push({ name: "checkRules" })))}
-            {row("Privacy & terms", () => (close(), nav.push({ name: "legal" })))}
-            {row("Back up data", () => backUp(toast))}
-            {row("Restore from a backup", async () => {
-              const b = await readBackupFile(toast);
-              if (b) (setPending(b), setConfirm("restore"));
-            })}
-            <GT size={12} c={glass.soft} style={{ paddingTop: 12 }}>
-              {demo ? "You're looking at demo data. Clear it before the salon starts using the app; you'll then set a new owner password and add your staff." : "All customer data lives only on this phone."}
-            </GT>
-            {row("Clear all data", () => setConfirm("clear"), glass.late)}
-            {row("Load demo data", () => setConfirm("demo"))}
-            {row("Sign out", () => setConfirm("out"), glass.gold2)}
-          </>
-        )}
-      </View>
-    </GlassSheet>
   );
 }

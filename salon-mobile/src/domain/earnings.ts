@@ -4,6 +4,7 @@
  */
 import config from "../config/salon";
 import { addDays, addMonths, dayNum, dayOfWeek, isClosed, MONTHS, WEEKDAYS } from "./calendar";
+import { billLines } from "./engine";
 import { istDate, istMinutes } from "./rules";
 import type { Data, Visit } from "./types";
 
@@ -33,7 +34,7 @@ const clockOf = (min: number) => {
 /** Short money for chart labels: ₹6.8k, ₹1.06L. */
 export function shortInr(n: number): string {
   if (n >= 100000) return `₹${(n / 100000).toFixed(2).replace(/\.?0+$/, "")}L`;
-  if (n >= 1000) return `₹${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  if (n >= 1000) return `₹${(Math.round(n / 100) / 10).toFixed(1).replace(/\.0$/, "")}k`;
   return `₹${Math.round(n)}`;
 }
 
@@ -83,6 +84,23 @@ function trend(list: Paid[], p: Period, now: Date): Trend {
   const months = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5));
   const vals = months.map((m) => sum(between(list, `${m}-01`, `${m}-31`)));
   return { labels: months.map(mon), vals, prevIdx: 4, note: `Last 6 months · ${MONTHS[Number(month.slice(5)) - 1]} so far`, outline: vals[4] };
+}
+
+/**
+ * The last 7 days beside the 7 before them, one amount per day, for the dot chart. Both halves
+ * start on the same weekday, so a day and the one a week earlier sit in the same place.
+ */
+export function weekPair(data: Data, now = new Date()) {
+  const list = paidVisits(data);
+  const today = istDate(now);
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
+  const vals = days.map((d) => sum(between(list, d, d)));
+  return {
+    before: vals.slice(0, 7),
+    now: vals.slice(7),
+    labels: days.map((d) => `${wd(d)} ${dayNum(d)} ${mon(d.slice(0, 7))}`),
+    closed: days.slice(7).filter((d, i) => isClosed(d) && vals[7 + i] === 0).map(wd),
+  };
 }
 
 export type StylistRow = { staffId: string; name: string; index: number; customers: number; earned: number; prev: number };
@@ -172,7 +190,6 @@ export function stylistSeries(data: Data, staffId: string, p: Period, now = new 
 }
 
 const serviceName = (id: string) => config.services.find((s) => s.id === id)?.name ?? id;
-const addOnName = (id: string) => config.addOns.find((a) => a.id === id)?.name ?? id;
 
 /** How the customer paid, as the owner reads it: Cash, UPI, Card, Wallet, or Wallet + UPI. */
 export function paidBy(v: Visit): string {
@@ -229,7 +246,7 @@ export function stylistPeriod(data: Data, staffId: string, p: Period, now = new 
       customers: cur.length,
       list: {
         kind: "customers",
-        rows: cur.map((x) => ({ visitId: x.v.id, time: clockOf(x.min).replace(/ (AM|PM)$/, ""), name: byId.get(x.v.customerId) ?? "Deleted customer", services: [...x.v.serviceIds.map(serviceName), ...x.v.addOnIds.map(addOnName)].join(" + "), amount: x.v.total, method: paidBy(x.v) })),
+        rows: cur.map((x) => ({ visitId: x.v.id, time: clockOf(x.min).replace(/ (AM|PM)$/, ""), name: byId.get(x.v.customerId) ?? "Deleted customer", services: billLines(x.v).map((l) => l.name).join(" + "), amount: x.v.total, method: paidBy(x.v) })),
       },
       topServices: tops(cur),
     };

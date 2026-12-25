@@ -56,7 +56,7 @@ export function liveFloor(data: Data, now = new Date()) {
         late: rec ? E.staffLate(s, rec.checkInAt) : false,
         visit,
         customerName: customer?.name ?? "",
-        services: visit ? [...visit.serviceIds, ...visit.addOnIds].map((id) => config.services.find((x) => x.id === id)?.name ?? id).join(" + ") : "",
+        services: visit ? E.billLines(visit).map((l) => l.name).join(" + ") : "",
         amount: visit?.total ?? 0,
         minutesDone: Math.min(done, total),
         minutesTotal: total,

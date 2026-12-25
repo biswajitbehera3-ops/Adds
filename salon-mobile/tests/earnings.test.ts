@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as E from "../src/domain/engine";
-import { change, earningsOverview, paidBy, shortInr, stylistPeriod, stylistSeries } from "../src/domain/earnings";
+import { change, earningsOverview, paidBy, shortInr, stylistPeriod, stylistSeries, weekPair } from "../src/domain/earnings";
 import { emptyData, type Data, type Visit } from "../src/domain/types";
 
 const SECRET = { salt: "x", hash: "y" };
@@ -27,6 +27,20 @@ function setup() {
 }
 
 describe("earnings", () => {
+  it("puts the last 7 days beside the 7 before, day for day", () => {
+    const s = setup();
+    s.visit(s.imran.id, "2026-10-14 11:00", 300);
+    s.visit(s.imran.id, "2026-10-07 18:00", 900);
+    s.visit(s.imran.id, "2026-10-01 11:00", 100);
+    s.visit(s.imran.id, "2026-09-30 11:00", 5000); // 15th day back: not in either half
+    const w = weekPair(s.data, NOW);
+    expect(w.before).toEqual([100, 0, 0, 0, 0, 0, 900]);
+    expect(w.now).toEqual([0, 0, 0, 0, 0, 0, 300]);
+    expect(w.labels[13]).toBe("Wed 14 Oct");
+    expect(w.closed).toEqual(["Tue"]);
+    expect(w.now.reduce((a, b) => a + b, 0)).toBe(earningsOverview(s.data, NOW).week.total);
+  });
+
   it("compares today with the same weekday last week up to the same time, and skips voided bills", () => {
     const s = setup();
     s.visit(s.imran.id, "2026-10-14 11:00", 300);

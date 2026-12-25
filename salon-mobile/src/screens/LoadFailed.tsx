@@ -5,14 +5,14 @@
  */
 import { useState } from "react";
 import { TextInput, View } from "react-native";
-import { GhostButton, GoldButton, GT } from "../components/glass";
+import { Backdrop, GhostButton, GoldButton, GT } from "../components/glass";
 import config from "../config/salon";
 import { readBackup } from "../domain/checks";
 import { UserError } from "../domain/errors";
 import { canRestoreAfterLoadFailure, loadStore, restoreAfterLoadFailure } from "../domain/store";
 import { hasher } from "../platform/hasher";
 import { pickTextFile } from "../platform/share";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 
 export function LoadFailed() {
   const [message, setMessage] = useState("");
@@ -37,8 +37,9 @@ export function LoadFailed() {
     }
   };
   return (
-    <View style={{ flex: 1, justifyContent: "center", gap: 14, padding: 24, backgroundColor: glass.deep }}>
-      <GT size={24} w="heavy">
+    <Backdrop>
+      <View style={{ flex: 1, justifyContent: "center", gap: 14, padding: 24 }}>
+      <GT size={29} style={{ lineHeight: 35 }} accessibilityRole="header">
         The salon's data couldn't be opened
       </GT>
       <GT size={15} c={glass.soft}>
@@ -55,20 +56,21 @@ export function LoadFailed() {
             secureTextEntry
             autoCapitalize="none"
             accessibilityLabel="Owner password to restore a backup"
-            style={{ minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: urbanist.medium, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: glass.line }}
+            style={{ minHeight: 54, borderRadius: 27, paddingHorizontal: 22, fontFamily: type.medium, fontSize: 16, color: glass.cream, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine }}
           />
           <GhostButton label="Restore from a backup file" onPress={restore} />
         </>
       ) : (
-        <GT size={13.5} c={glass.soft}>
+        <GT size={14.5} c={glass.soft}>
           A backup can't be restored on this screen because the owner password isn't saved on this phone. Call support before doing anything else.
         </GT>
       )}
       {message ? (
-        <GT size={13} c={glass.late}>
+        <GT size={14.5} w="bold">
           {message}
         </GT>
       ) : null}
-    </View>
+      </View>
+    </Backdrop>
   );
 }

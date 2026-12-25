@@ -2,7 +2,7 @@
  * Owner-side customer views (BUILD-SPEC 6.7): the Top spenders ranking and a single bill.
  * Pure functions over Data, like the engine.
  */
-import config from "../config/salon";
+import { billLines, linesExact } from "./engine";
 import { istDate } from "./rules";
 import type { Data, Visit } from "./types";
 
@@ -57,17 +57,7 @@ export function topSpenders(data: Data, { take = 20, period = "all" }: { take?: 
 export function billOf(data: Data, visitId: string) {
   const visit = data.visits.find((v) => v.id === visitId);
   if (!visit) return null;
-  const items = [
-    ...visit.serviceIds.map((id) => {
-      const s = config.services.find((x) => x.id === id);
-      return { name: s?.name ?? id, price: s?.price ?? 0, addOn: false };
-    }),
-    ...visit.addOnIds.map((id) => {
-      const a = config.addOns.find((x) => x.id === id);
-      return { name: a?.name ?? id, price: a?.price ?? 0, addOn: true };
-    }),
-    ...(visit.extras ?? []).map((x) => ({ name: `${x.name} (not in list, owner approved)`, price: x.price, addOn: false })),
-  ];
+  const items = billLines(visit).map((l) => ({ ...l, name: l.kind === "other" ? `${l.name} (not in list, owner approved)` : l.name, addOn: l.kind === "addon" }));
   const rewards = data.walletTxs.filter((t) => t.visitId === visit.id && t.type === "REFERRAL_REWARD");
   const reward = rewards.reduce((s, t) => s + t.amount, 0);
   const rewardTo = rewards.length ? (data.customers.find((c) => c.id === rewards[0].customerId)?.name ?? null) : null;
@@ -79,7 +69,28 @@ export function billOf(data: Data, visitId: string) {
     customer: data.customers.find((c) => c.id === visit.customerId) ?? null,
     stylist: data.staff.find((s) => s.id === visit.staffId) ?? null,
     items,
+    /** False when a bill from before prices were kept doesn't add up at today's prices: the total is what was paid. */
+    exact: visit.status === "OPEN" || linesExact(visit),
     reward,
     rewardTo,
   };
+}
+
+/**
+ * What a customer has earned by bringing friends, read from the wallet entries rather than from
+ * today's reward setting: rewards that were taken back don't count, and a friend who came after
+ * the month's limit was reached earned nothing.
+ */
+export function referralEarnings(data: Data, id: string): { total: number; byFriend: Record<string, number> } {
+  const byFriend: Record<string, number> = {};
+  let total = 0;
+  for (const t of data.walletTxs) {
+    if (t.customerId !== id || (t.type !== "REFERRAL_REWARD" && t.type !== "REFERRAL_REVERSAL")) continue;
+    const friend = data.visits.find((v) => v.id === t.visitId)?.customerId;
+    // The welcome reward for joining is on this customer's own visit: not something they earned by referring.
+    if (!friend || friend === id) continue;
+    total += t.amount;
+    byFriend[friend] = (byFriend[friend] ?? 0) + t.amount;
+  }
+  return { total, byFriend };
 }

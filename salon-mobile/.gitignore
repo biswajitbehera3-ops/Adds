@@ -42,3 +42,6 @@ yarn-error.*
 web-artifact/
 dist/
 legal-out/
+
+# A salon's own logo and pictures are used with its permission and never published
+/salons/*/private/

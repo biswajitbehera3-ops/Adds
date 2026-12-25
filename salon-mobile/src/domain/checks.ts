@@ -8,8 +8,8 @@ import config, { type AddOn, type Service } from "../config/salon";
 import { UserError } from "./errors";
 import { assertClockNotBehind, checkSettings, cleanupAllowed, clockBehind, eraseCustomer, migrate, newId } from "./engine";
 import { istDate } from "./rules";
-import type { Catalog, CheckSettings, Data, DayClosing, Visit } from "./types";
-import { PAYMENT_METHODS } from "./types";
+import type { Catalog, CheckSettings, Data, DayClosing, ServiceType, Visit } from "./types";
+import { PAYMENT_METHODS, SERVICE_TYPES } from "./types";
 
 type Op<T> = { data: Data; result: T };
 const dayOf = (iso: string) => istDate(new Date(iso));
@@ -39,22 +39,23 @@ export function applyCatalog(data: Data) {
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item";
 
 /** Adds or edits a service. A price change applies to bills from now on; paid bills keep theirs. */
-export function saveService(data: Data, input: { id?: string; name: string; price: number; minutes: number; cycleDays: number }): Op<Catalog> {
+export function saveService(data: Data, input: { id?: string; name: string; price: number; minutes: number; cycleDays: number; type?: ServiceType }): Op<Catalog> {
   const name = input.name.trim().replace(/\s+/g, " ");
   if (!name) throw new UserError("Name the service");
   if (!Number.isInteger(input.price) || input.price <= 0 || input.price > 100000) throw new UserError("Enter the price in whole rupees");
   if (!Number.isInteger(input.minutes) || input.minutes < 5 || input.minutes > 600) throw new UserError("Time taken must be 5 to 600 minutes");
   if (!Number.isInteger(input.cycleDays) || input.cycleDays < 1 || input.cycleDays > 365) throw new UserError("Due back after must be 1 to 365 days");
+  if (input.type !== undefined && !SERVICE_TYPES.includes(input.type)) throw new UserError("Pick what kind of service it is");
   const c = catalogOf(data);
   if (c.services.some((s) => s.name.toLowerCase() === name.toLowerCase() && s.id !== input.id)) throw new UserError("A service with this name already exists");
   let services;
   if (input.id) {
     if (!c.services.some((s) => s.id === input.id)) throw new UserError("Service not found");
-    services = c.services.map((s) => (s.id === input.id ? { ...s, name, price: input.price, minutes: input.minutes, cycleDays: input.cycleDays } : s));
+    services = c.services.map((s) => (s.id === input.id ? { ...s, name, price: input.price, minutes: input.minutes, cycleDays: input.cycleDays, ...(input.type ? { type: input.type } : {}) } : s));
   } else {
     let id = slug(name);
     while (c.services.some((s) => s.id === id) || c.addOns.some((a) => a.id === id)) id = `${slug(name)}-${newId().slice(0, 4)}`;
-    services = [...c.services, { id, name, price: input.price, minutes: input.minutes, cycleDays: input.cycleDays, active: true }];
+    services = [...c.services, { id, name, price: input.price, minutes: input.minutes, cycleDays: input.cycleDays, active: true, ...(input.type ? { type: input.type } : {}) }];
   }
   const catalog = { ...c, services };
   return { data: { ...data, catalog }, result: catalog };
@@ -95,6 +96,7 @@ export function setOffered(data: Data, input: { id: string; offered: boolean }):
 export function saveCheckSettings(data: Data, input: CheckSettings): Op<CheckSettings> {
   if (!Number.isInteger(input.walletCodeAbove) || input.walletCodeAbove < 0 || input.walletCodeAbove > 100000) throw new UserError("Wallet code limit must be ₹0 to ₹1,00,000");
   if (!Number.isInteger(input.referralMonthlyLimit) || input.referralMonthlyLimit < 0 || input.referralMonthlyLimit > 100) throw new UserError("Referral limit must be 0 to 100 a month");
+  if (input.suggest !== undefined && typeof input.suggest !== "boolean") throw new UserError("Suggestions are on or off");
   return { data: { ...data, checks: { ...input } }, result: input };
 }
 
@@ -252,7 +254,7 @@ function trimNotes(d: Data): Data {
   const each = <T,>(xs: T[] | undefined, f: (x: T) => T) => (Array.isArray(xs) ? xs.map((x) => (x && typeof x === "object" ? f(x) : x)) : xs);
   return {
     ...d,
-    visits: each(d.visits, (v) => ({ ...v, voidReason: cut(v.voidReason, 500), extras: each(v.extras, (x) => ({ ...x, name: cut(x.name, 80) })) })) as Data["visits"],
+    visits: each(d.visits, (v) => ({ ...v, voidReason: cut(v.voidReason, 500), extras: each(v.extras, (x) => ({ ...x, name: cut(x.name, 80) })), ...(v.lines === undefined ? {} : { lines: each(v.lines, (x) => ({ ...x, name: cut(x.name, 80) })) }) })) as Data["visits"],
     appointments: each(d.appointments, (a) => ({ ...a, note: cut(a.note, 500) })) as Data["appointments"],
     leaves: each(d.leaves, (l) => ({ ...l, note: cut(l.note, 500), reason: cut(l.reason, 500) })) as Data["leaves"],
     dayClosings: each(d.dayClosings, (c) => ({ ...c, note: cut(c.note, 500) })),
@@ -269,6 +271,13 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{
 const PHONE = /^[6-9]\d{9}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_RUPEES = 10_000_000;
+
+/** Saved bill lines (4.20) are shown to staff and customers, so a file may not say anything the app could not have billed. */
+const isLines = (x: unknown, total: number) =>
+  Array.isArray(x) &&
+  x.length <= 60 &&
+  x.every((l) => l && typeof l === "object" && isStr(l.name) && l.name.trim() !== "" && l.name.length <= 80 && isInt(l.price, 1, 100000) && ["service", "addon", "other"].includes(l.kind) && (l.id === null || (isStr(l.id) && ID.test(l.id))) && SERVICE_TYPES.includes(l.type)) &&
+  x.reduce((s, l) => s + l.price, 0) === total;
 
 /** The first rule a restored backup breaks, or null. */
 function backupProblem(d: Data, now: Date): string | null {
@@ -324,6 +333,7 @@ function backupProblem(d: Data, now: Date): string | null {
     if (!customerIds.has(v.customerId) || !isStaff(v.staffId) || !isActor(v.voidedBy) || !isActor(v.leftBy) || !isNote(v.voidReason)) return "a bill isn't valid";
     if (!Array.isArray(v.serviceIds) || !v.serviceIds.every(isStr) || !Array.isArray(v.addOnIds) || !v.addOnIds.every(isStr)) return "a bill isn't valid";
     if (v.extras !== undefined && (!Array.isArray(v.extras) || !v.extras.every((x) => x && isStr(x.name) && x.name.length <= 80 && isInt(x.price, 1, 100000) && isIsoOrNull(x.approvedAt)))) return "a bill isn't valid";
+    if (v.lines !== undefined && !isLines(v.lines, v.total)) return "a bill's lines don't match its total";
   }
   for (const s of d.staff) {
     if (!isStr(s.name) || s.name.length > 80 || !PHONE.test(s.phone)) return "a staff record isn't valid";
@@ -345,9 +355,11 @@ function backupProblem(d: Data, now: Date): string | null {
   for (const e of d.privacyLog) if (!EVENTS.includes(e.type) || !isStr(e.customerId)) return "a privacy record isn't valid";
   if (d.checks) {
     if (!isInt(d.checks.walletCodeAbove, 0, 100000) || !isInt(d.checks.referralMonthlyLimit, 0, 100)) return "the check limits are out of range";
+    if (d.checks.suggest !== undefined && typeof d.checks.suggest !== "boolean") return "the check limits are out of range";
   }
   if (d.catalog) {
     for (const x of [...d.catalog.services, ...d.catalog.addOns]) if (!isStr(x.name) || !x.name.trim() || !isInt(x.price, 1, 100000)) return "a price in the service list is out of range";
+    for (const x of [...d.catalog.services, ...d.catalog.addOns]) if (x.type !== undefined && !SERVICE_TYPES.includes(x.type)) return "a service's type isn't one the app knows";
     for (const x of d.catalog.services) if (!isInt(x.minutes, 5, 600) || !isInt(x.cycleDays, 1, 365)) return "a service's time or due-back days are out of range";
   }
   for (const c of d.dayClosings ?? []) if (!DAY_RE.test(c.date) || !isInt(c.counted, 0, MAX_RUPEES) || !isInt(c.expected, 0, MAX_RUPEES) || !isNote(c.note)) return "a cash count isn't valid";

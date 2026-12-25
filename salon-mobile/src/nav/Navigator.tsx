@@ -281,7 +281,7 @@ function MorphScreen({
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={interactive && !closing ? "box-none" : "none"}>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#080504" }, scrim]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: glass.scrim }, scrim]} />
       <Animated.View style={[StyleSheet.absoluteFill, { overflow: "hidden" }, shell]}>
         <Animated.View style={[StyleSheet.absoluteFill, content]}>
           <ProgressCtx.Provider value={p}>{children}</ProgressCtx.Provider>

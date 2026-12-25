@@ -1,6 +1,6 @@
 /**
  * Services (any number), suggested add-ons for the chosen services (dashed, as approved) and
- * the stylist, in brown glass. Used when a customer walks in and on the bill.
+ * the stylist. A chosen one gets a bright outline and a tick. Used when a customer walks in and on the bill.
  */
 import { Pressable, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
@@ -10,6 +10,7 @@ import type { Staff } from "../domain/types";
 import { inr } from "../format";
 import { glass } from "../theme/tokens";
 import { GT, SectionLabel } from "./glass";
+import { Icon } from "./Icon";
 
 export function ServicePicker({
   serviceIds,
@@ -64,16 +65,17 @@ export function Pill({ label, sub, on, dashed, onPress }: { label: string; sub?:
       accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
       accessibilityLabel={`${label}${sub ? `, ${sub}` : ""}${dashed ? ", suggested" : ""}`}
-      style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: on ? glass.cream : "rgba(255,244,236,0.06)", borderWidth: 1.2, borderStyle: dashed && !on ? "dashed" : "solid", borderColor: on ? glass.cream : dashed ? glass.gold2 : glass.line }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48, paddingHorizontal: 15, paddingVertical: 7, borderRadius: 24, backgroundColor: on ? glass.shade(0.62) : glass.card2, borderWidth: on ? 1.5 : 1, borderStyle: dashed && !on ? "dashed" : "solid", borderColor: on ? glass.chosenLine : glass.veil(dashed ? 0.6 : 0.24) }}
     >
-      <GT size={14} w="bold" c={on ? glass.ink : glass.cream}>
-        {label}
-      </GT>
-      {sub ? (
-        <GT size={11.5} c={on ? "rgba(42,26,18,0.7)" : glass.soft}>
-          {sub}
-        </GT>
-      ) : null}
+      <View>
+        <GT size={15}>{label}</GT>
+        {sub ? (
+          <GT size={13} c={glass.soft} style={{ fontVariant: ["tabular-nums"] }}>
+            {sub}
+          </GT>
+        ) : null}
+      </View>
+      {on ? <Icon name="check" color={glass.cream} size={15} /> : null}
     </Pressable>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Wallet top-up (BUILD-SPEC 4.13), brown glass bottom sheet: pick an amount (bonus shown on
+ * Wallet top-up (BUILD-SPEC 4.13): pick an amount (bonus shown on
  * each), or type one, pick how they paid, and see the new balance and the next bonus tier.
  * Swipe down or tap outside to close (motion R8).
  */
@@ -12,8 +12,9 @@ import { topUpBonus } from "../domain/rules";
 import { commit, getSession } from "../domain/store";
 import type { Customer, PaymentMethod } from "../domain/types";
 import { inr } from "../format";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 import { GlassSheet, GlassSwitch, GoldButton, GT } from "./glass";
+import { pickBox } from "./parts";
 import { useToast } from "./Toast";
 
 const AMOUNTS = [500, 1000, 2000, 5000];
@@ -50,7 +51,7 @@ export function TopUpSheet({ customer, visible, onClose, onDone }: { customer: C
           <GT size={22} w="heavy">
             Top up wallet
           </GT>
-          <GT size={13} c={glass.soft}>
+          <GT size={14} c={glass.soft}>
             {customer.name} · balance {inr(customer.walletBalance)}
           </GT>
         </View>
@@ -58,11 +59,11 @@ export function TopUpSheet({ customer, visible, onClose, onDone }: { customer: C
           {AMOUNTS.map((a) => {
             const on = !custom && amount === a;
             return (
-              <Pressable key={a} onPress={() => (setCustom(""), setAmount(a))} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: 16, backgroundColor: on ? glass.gold : glass.card, borderWidth: 1, borderColor: on ? glass.gold : glass.line }}>
-                <GT size={15} w="heavy" c={on ? glass.ink : glass.cream}>
+              <Pressable key={a} onPress={() => (setCustom(""), setAmount(a))} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ flex: 1, alignItems: "center", paddingVertical: 11, borderRadius: 18, ...pickBox(on) }}>
+                <GT size={15.5} w={on ? "bold" : "medium"}>
                   {inr(a)}
                 </GT>
-                <GT size={11} c={on ? "rgba(42,26,18,0.75)" : glass.soft}>
+                <GT size={13} c={glass.soft}>
                   {topUpBonus(a) ? `+${inr(topUpBonus(a))}` : "no bonus"}
                 </GT>
               </Pressable>
@@ -76,7 +77,7 @@ export function TopUpSheet({ customer, visible, onClose, onDone }: { customer: C
           placeholderTextColor={glass.faint}
           keyboardType="number-pad"
           accessibilityLabel="Other amount in rupees"
-          style={{ minHeight: 50, borderRadius: 14, paddingHorizontal: 14, fontFamily: urbanist.semibold, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.55)", borderWidth: 1, borderColor: custom ? glass.gold : glass.line }}
+          style={{ minHeight: 50, borderRadius: 14, paddingHorizontal: 14, fontFamily: type.semibold, fontSize: 16, color: glass.cream, backgroundColor: glass.shade(0.55), borderWidth: 1, borderColor: custom ? glass.gold : glass.line }}
         />
         <GlassSwitch
           options={[
@@ -92,7 +93,7 @@ export function TopUpSheet({ customer, visible, onClose, onDone }: { customer: C
             {bonus > 0 ? `Bonus ${inr(bonus)} · new balance ${inr(customer.walletBalance + value + bonus)}` : `New balance ${inr(customer.walletBalance + value)}`}
           </GT>
           {nextTier ? (
-            <GT size={12.5} c={glass.gold2}>
+            <GT size={13.5} c={glass.gold2}>
               Add {inr(nextTier.minDeposit - value)} more for a {nextTier.bonusPercent}% bonus
             </GT>
           ) : null}

@@ -9,6 +9,8 @@
  * not confirmed business rules — set them per salon before go-live.
  */
 
+import type { ServiceType } from "../domain/types";
+
 export type Service = {
   id: string;
   name: string;
@@ -19,6 +21,8 @@ export type Service = {
   minutes: number;
   /** False = no longer offered (kept so old bills still show its name). */
   active?: boolean;
+  /** Hair, Skin, Beard…; absent = guessed from the name (domain/history.ts). */
+  type?: ServiceType;
 };
 
 export type AddOn = {
@@ -28,6 +32,7 @@ export type AddOn = {
   /** Services at whose checkout this add-on is suggested as an upsell. */
   suggestWith: string[];
   active?: boolean;
+  type?: ServiceType;
 };
 
 export type Staff = { id: string; name: string; chair: string };
@@ -134,11 +139,14 @@ export type SalonConfig = {
 
 import details from "./salon-details.json";
 
+/** A salon's own file (salons/<name>/salon.json) may bring its price list; the rest are placeholders. */
+const own = details as { services?: Service[]; addOns?: AddOn[]; closedDays?: number[] };
+
 const config: SalonConfig = {
   displayName: details.salonName,
   publicUrl: "https://salon.example/r",
 
-  services: [
+  services: own.services ?? [
     { id: "haircut", name: "Haircut", price: 300, cycleDays: 30, minutes: 30 },
     { id: "beard", name: "Beard trim", price: 150, cycleDays: 14, minutes: 15 },
     { id: "hair-colour", name: "Hair colour", price: 1200, cycleDays: 45, minutes: 90 },
@@ -146,7 +154,7 @@ const config: SalonConfig = {
     { id: "hair-spa", name: "Hair spa", price: 1000, cycleDays: 60, minutes: 60 },
   ],
 
-  addOns: [
+  addOns: own.addOns ?? [
     { id: "head-massage", name: "Head massage", price: 150, suggestWith: ["haircut", "hair-colour"] },
     { id: "hair-wash", name: "Hair wash", price: 100, suggestWith: ["haircut", "beard"] },
     { id: "beard-styling", name: "Beard styling", price: 100, suggestWith: ["haircut", "beard"] },
@@ -192,7 +200,7 @@ const config: SalonConfig = {
     open: "10:00",
     close: "20:00",
     slotMinutes: 30,
-    closedDays: [2],
+    closedDays: own.closedDays ?? [2],
     confirmTemplate: "Booked! {name}, your {service} at {salon} is on {day} at {time}{stylist}. Reply C to cancel.",
     reminderTemplate: "Hi {name}, a reminder: your {service} at {salon} is today at {time}{stylist}. See you soon! Reply C to cancel.",
     reminderAt: "09:00",

@@ -1,18 +1,18 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { FlatList, TextInput, View } from "react-native";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { GT } from "../components/glass";
+import { Backdrop, GT } from "../components/glass";
 import { Icon } from "../components/Icon";
 import { Press } from "../components/Press";
+import { Chip, ChipRow, Initials, Round, Strip, Title, TopBar } from "../components/parts";
 import * as C from "../domain/calendar";
 import * as E from "../domain/engine";
 import { istDate } from "../domain/rules";
 import { useData } from "../domain/store";
 import { inr, shortDate } from "../format";
 import { useNav } from "../nav/Navigator";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, GUTTER, type } from "../theme/tokens";
 import { OwnerDock, useOwnerTabs } from "../nav/OwnerTabs";
 import { DOCK_SPACE, StaffDock, useStaffTabs } from "../nav/StaffTabs";
 import { useCurrentStaff } from "./Attendance";
@@ -23,10 +23,9 @@ const SORTS: { key: E.CustomerSort; label: string }[] = [
   { key: "recent", label: "Recent visit" },
   { key: "name", label: "Name A–Z" },
 ];
-const AVATAR = ["#E4A67B", "#F3E6D8", "#B98E78", "#D9B79E", "#C99A7E"];
 
 /**
- * Customers tab (BUILD-SPEC 4.17), brown glass: every customer of the salon with their
+ * Customers tab (BUILD-SPEC 4.17): every customer of the salon with their
  * spending, for staff and owner alike. Reminders to do sit on top; "My customers" narrows
  * it to the ones this stylist has served.
  */
@@ -48,7 +47,7 @@ export function Customers() {
   const filters: { key: E.CustomerFilter; label: string }[] = [
     { key: "all", label: "All" },
     ...(me ? [{ key: "mine" as const, label: `My customers · ${counts.mine}` }] : []),
-    { key: "top", label: "⭐ Top spenders" },
+    { key: "top", label: "Top spenders" },
     { key: "regular", label: "Regulars" },
     { key: "lapsed", label: "Not seen 30+" },
     { key: "wallet", label: "Wallet balance" },
@@ -56,19 +55,11 @@ export function Customers() {
   ];
 
   const header = (
-    <View style={{ gap: 12, paddingBottom: 12 }}>
-      <Pressable onPress={tabs ? undefined : nav.pop} disabled={!!tabs} accessibilityRole={tabs ? "text" : "button"} accessibilityLabel={tabs ? undefined : "Back"} hitSlop={10}>
-        <GT size={13.5} w="semibold" c={glass.soft}>
-          {tabs ? "" : "‹ "}
-          {me ? `${me.name.split(" ")[0]} · ` : ""}
-          {C.shortDay(istDate(today))}
-        </GT>
-      </Pressable>
-      <GT size={28} w="heavy" accessibilityRole="header" style={{ lineHeight: 34 }}>
-        Customers
-      </GT>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(26,18,16,0.45)", borderWidth: 1, borderColor: glass.line }}>
-        <Icon name="search" color={glass.soft} size={19} />
+    <View style={{ gap: 13, paddingBottom: 12 }}>
+      <TopBar {...(tabs ? { role: me ? me.chair : "Owner" } : { back: "Back", onBack: nav.pop })} right={<Round icon="plus" label="Customer walked in: enter their mobile number" onPress={() => nav.push({ name: "counter" })} />} />
+      <Title sub={`${counts.all} customers · ${counts.newThisMonth} new this month · ${counts.lapsed} not seen 30+ days`}>Customers</Title>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 17, borderRadius: 999, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine }}>
+        <Icon name="search" color={glass.cream} size={19} />
         <TextInput
           value={q}
           onChangeText={setQ}
@@ -77,59 +68,41 @@ export function Customers() {
           accessibilityLabel="Search customers"
           autoCorrect={false}
           selectionColor={glass.gold}
-          style={{ flex: 1, minHeight: 48, fontFamily: urbanist.medium, fontSize: 16, color: glass.cream }}
+          style={{ flex: 1, minHeight: 50, fontFamily: type.regular, fontSize: 16, color: glass.cream }}
         />
       </View>
       {toRemind ? (
         <Press onPress={() => nav.push({ name: "reminders" })} accessibilityLabel={`${toRemind} reminders to do. Open`} scaleTo={0.985}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderRadius: 20, backgroundColor: "rgba(228,166,123,0.2)", borderWidth: 1, borderColor: "rgba(228,166,123,0.5)" }}>
-            <View>
-              <GT size={11.5} w="heavy" c={glass.gold2} style={{ letterSpacing: 1, textTransform: "uppercase" }}>
-                Reminders to do
-              </GT>
-              <GT size={16} w="heavy">
+          <Strip tone="hot">
+            <View style={{ flex: 1 }}>
+              <GT size={17}>
                 {toRemind} customer{toRemind === 1 ? "" : "s"} to remind
               </GT>
-            </View>
-            <View style={{ backgroundColor: glass.gold, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
-              <GT size={14} w="heavy" c={glass.ink}>
-                Open
+              <GT size={14} c={glass.soft}>
+                They're due back. Send the next message.
               </GT>
             </View>
-          </View>
+            <Round icon="go" kind="next" label="" />
+          </Strip>
         </Press>
       ) : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {filters.map((f) => {
-          const on = f.key === filter;
-          return (
-            <Pressable key={f.key} onPress={() => (f.key === "top" && !me ? nav.push({ name: "topSpenders" }) : setFilter(f.key))} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? glass.gold : glass.card, borderWidth: 1, borderColor: on ? glass.gold : glass.line }}>
-              <GT size={13} w="bold" c={on ? glass.ink : glass.soft}>
-                {f.label}
-              </GT>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <GT size={12} w="heavy" c={glass.soft} style={{ letterSpacing: 1.2 }}>
-          {q || filter !== "all" ? `${rows.length} OF ${counts.all}` : `${counts.all} CUSTOMERS`}
-          {filter === "all" && !q ? ` · ${counts.newThisMonth} NEW · ${counts.lapsed} NOT SEEN 30+` : ""}
+      <ChipRow>
+        {filters.map((f) => (
+          <Chip key={f.key} label={f.label} on={f.key === filter} onPress={() => (f.key === "top" && !me ? nav.push({ name: "topSpenders" }) : setFilter(f.key))} />
+        ))}
+      </ChipRow>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 34 }}>
+        <GT size={14} c={glass.soft}>
+          {q || filter !== "all" ? `${rows.length} of ${counts.all}` : "Everyone"}
         </GT>
         {filter !== "top" ? (
-          <Pressable
-            onPress={() => setSort((s) => SORTS[(SORTS.findIndex((x) => x.key === s) + 1) % SORTS.length].key)}
-            accessibilityRole="button"
-            accessibilityLabel={`Sort: ${SORTS.find((x) => x.key === sort)!.label}. Change`}
-            style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: "rgba(228,166,123,0.6)" }}
-          >
-            <GT size={12.5} w="bold" c={glass.gold2}>
-              Sort: {SORTS.find((x) => x.key === sort)!.label} ▾
-            </GT>
-          </Pressable>
+          <Press onPress={() => setSort((s) => SORTS[(SORTS.findIndex((x) => x.key === s) + 1) % SORTS.length].key)} accessibilityLabel={`Sort: ${SORTS.find((x) => x.key === sort)!.label}. Change`} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <GT size={14}>{SORTS.find((x) => x.key === sort)!.label}</GT>
+            <GT size={11}>▼</GT>
+          </Press>
         ) : (
-          <GT size={12} c={glass.faint}>
-            Top {rows.length} by spending
+          <GT size={14} c={glass.soft}>
+            By spending
           </GT>
         )}
       </View>
@@ -137,17 +110,16 @@ export function Customers() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: glass.deep }}>
-      <LinearGradient colors={[glass.glow, glass.mid, glass.deep]} locations={[0, 0.42, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.6, y: 1 }} style={StyleSheet.absoluteFill} />
+    <Backdrop>
       <FlatList
         data={rows}
         keyExtractor={(r) => r.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
-        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: insets.bottom + 40 + (tabs ? DOCK_SPACE : 0) }}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 40 + (tabs ? DOCK_SPACE : 0) }}
         renderItem={({ item, index }) => (
           <Animated.View entering={reduced || q || index > 8 ? undefined : FadeInDown.duration(300).delay(index * 30)}>
-            <GlassCustomerRow r={item} first={index === 0} last={index === rows.length - 1} index={index} rank={filter === "top" ? index + 1 : undefined} />
+            <GlassCustomerRow r={item} first={index === 0} last={index === rows.length - 1} rank={filter === "top" ? index + 1 : undefined} />
           </Animated.View>
         )}
         ListEmptyComponent={
@@ -163,7 +135,7 @@ export function Customers() {
       />
       <StaffDock />
       <OwnerDock />
-    </View>
+    </Backdrop>
   );
 }
 
@@ -173,21 +145,13 @@ function lastSeen(r: Row): string {
   return d <= 0 ? "Today" : d === 1 ? "Yesterday" : shortDate(r.lastVisitAt);
 }
 
-function GlassCustomerRow({ r, first, last, index, rank }: { r: Row; first: boolean; last: boolean; index: number; rank?: number }) {
+function GlassCustomerRow({ r, first, last, rank }: { r: Row; first: boolean; last: boolean; rank?: number }) {
   const nav = useNav();
   const ref = useRef<View>(null);
-  const initials = r.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
-  const tag =
-    r.tag === "regular"
-      ? { text: "Regular", fg: glass.gold2, bg: "rgba(228,166,123,0.16)" }
-      : r.tag === "lapsed"
-        ? { text: `Not seen ${r.daysSinceLast} days`, fg: "#F0A86A", bg: "rgba(240,168,106,0.16)" }
-        : r.tag === "new"
-          ? { text: "New", fg: glass.ok, bg: "rgba(143,214,164,0.16)" }
-          : null;
+  const tag = r.tag === "regular" ? "Regular" : r.tag === "lapsed" ? `Not seen ${r.daysSinceLast} days` : r.tag === "new" ? "New" : null;
   return (
     <Press
-      onPress={() => nav.push({ name: "profile", id: r.id }, { from: ref, fromColor: glass.mid, toColor: glass.deep })}
+      onPress={() => nav.push({ name: "profile", id: r.id }, { from: ref, fromColor: glass.dock, toColor: glass.deep })}
       accessibilityLabel={`${r.name}, spent ${inr(r.spent)}, ${r.visits} visits${r.walletBalance ? `, wallet ${inr(r.walletBalance)}` : ""}`}
       scaleTo={0.985}
     >
@@ -201,47 +165,34 @@ function GlassCustomerRow({ r, first, last, index, rank }: { r: Row; first: bool
           paddingHorizontal: 14,
           paddingVertical: 12,
           backgroundColor: glass.card,
-          borderColor: glass.line,
+          borderColor: glass.veil(0.14),
           borderLeftWidth: 1,
           borderRightWidth: 1,
           borderTopWidth: first ? 1 : 0,
           borderBottomWidth: last ? 1 : 0,
-          borderTopLeftRadius: first ? 20 : 0,
-          borderTopRightRadius: first ? 20 : 0,
-          borderBottomLeftRadius: last ? 20 : 0,
-          borderBottomRightRadius: last ? 20 : 0,
+          borderTopLeftRadius: first ? 24 : 0,
+          borderTopRightRadius: first ? 24 : 0,
+          borderBottomLeftRadius: last ? 24 : 0,
+          borderBottomRightRadius: last ? 24 : 0,
         }}
       >
-        {!first ? <View style={{ position: "absolute", top: 0, left: 14, right: 14, height: 1, backgroundColor: "rgba(255,244,236,0.08)" }} /> : null}
-        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: AVATAR[index % AVATAR.length], alignItems: "center", justifyContent: "center" }}>
-          <GT size={14} w="heavy" c={glass.ink}>
-            {rank ? `#${rank}` : initials}
-          </GT>
-        </View>
+        {!first ? <View style={{ position: "absolute", top: 0, left: 14, right: 14, height: 1, backgroundColor: glass.hair }} /> : null}
+        <Initials name={r.name} text={rank ? `${rank}` : undefined} />
         <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <GT size={15.5} w="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {r.name}
-            </GT>
-            {tag ? (
-              <View style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999, backgroundColor: tag.bg }}>
-                <GT size={10.5} w="heavy" c={tag.fg}>
-                  {tag.text}
-                </GT>
-              </View>
-            ) : null}
-          </View>
-          <GT size={12.5} c={glass.soft} numberOfLines={1}>
-            {lastSeen(r)}
-            {r.lastStylist ? ` · ${r.lastStylist.split(" ")[0]}` : ""} · {r.visits} visit{r.visits === 1 ? "" : "s"}
+          <GT size={16} numberOfLines={1}>
+            {r.name}
           </GT>
+          <GT size={14} c={glass.soft} numberOfLines={1}>
+            {[lastSeen(r), r.lastStylist?.split(" ")[0], `${r.visits} visit${r.visits === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}
+          </GT>
+          {tag ? <GT size={13.5}>{tag}</GT> : null}
         </View>
         <View style={{ alignItems: "flex-end", gap: 2 }}>
-          <GT size={15.5} w="heavy" style={{ fontVariant: ["tabular-nums"] }}>
+          <GT size={16} style={{ fontVariant: ["tabular-nums"] }}>
             {inr(r.spent)}
           </GT>
           {r.walletBalance ? (
-            <GT size={11.5} w="bold" c={glass.gold2}>
+            <GT size={13.5} c={glass.soft}>
               Wallet {inr(r.walletBalance)}
             </GT>
           ) : null}

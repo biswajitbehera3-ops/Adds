@@ -1,6 +1,6 @@
 # Ember build plan: match the original (24 Dec 2026)
 
-**Status: plan and three sample screens, waiting for the user's yes. No app code has changed.** The user chose Ember, then said my version did not match the original: "compare and then build exactly … first plan and then only execute". This file replaces the look in `COLOUR-PLAN.md` wherever they differ.
+**Status: approved 25 Dec ("yes the new sample is okay") and built into the real app on 25 Dec.** One change from the user the same day: **"in the live menu there should only be the live saloon floor not any figures or writings. the earnings will come on the earning page"**. So the owner's Live tab is only the salon picture, and everything it used to say (today, checks, cash drawer, chairs, front desk) is on Earnings; tapping a chair still opens who is in it. Every screen of the old app was compared with the new one: nothing was removed. The user had chosen Ember, then said my version did not match the original: "compare and then build exactly … first plan and then only execute". This file replaces the look in `COLOUR-PLAN.md` wherever they differ.
 
 **The original** is Panze's Kelly app by Mahmudul Hasan Manik ([one](https://dribbble.com/shots/27892584-Kelly-Oil-Gas-Heavy-Industry-Mobile-App), [two](https://dribbble.com/shots/27930911-Kelly-Oil-Gas-Heavy-Industry-Mobile-App-UI-UX-Design)). Only **one** Kelly phone screen is public. The rest of our screens follow the rules below.
 
@@ -59,8 +59,8 @@
 | Book, top-up, owner approval sheets | none | none | one dark panel, white main button |
 | Refer and earn | the code | rewards so far | friends list |
 | My profile, attendance, leave, password, privacy | none | none | lists, calendar, forms |
-| Owner: live floor | today's checks | cash drawer, Count | 3D salon, today, chairs, front desk |
-| Owner: earnings and stylist | today so far | 7 days (month is the third card, copper) | dot chart, stylists |
+| Owner: live floor | none | none | only the 3D salon, no words or figures (user, 25 Dec); tap a chair for who is in it |
+| Owner: earnings and stylist | today so far | 7 days (month is the third card, copper) | dot chart, stylists, today's checks, cash drawer with Count, chairs now, front desk (moved here from Live, 25 Dec) |
 | Owner: top spenders | what the top 20 spent | none | list |
 | Owner: staff, staff card, add stylist, attendance | leave waiting | none | stylists in lit arches, details |
 | Owner: leave requests | the first request | none | bookings on those days, approve or decline |
@@ -81,3 +81,7 @@
 We match the style: colours, spacing, font and the way cards behave. We do not use Panze's logo, name, icons, pictures or words; our icons are drawn new and the content is our app's. `private/6-comparison-with-original.jpg` shows their picture, for the user only: never commit or publish it.
 
 `source/kelly-match.html` draws the three samples; it needs `logo.json` for the logo (never committed).
+
+## Small colour changes made while building (25 Dec)
+
+Every word on every screen was measured against the real pixels behind it. To keep small words at 4.5:1 or more, the brightest spot of the glow, the top corner of the red card and the bottom of the gold card are a little deeper than in the samples, and chips are slightly darker than the background instead of lighter. `npm run release-check` now reads the colours from `src/theme/skins.ts` and stops a build whose colours are hard to read, for every salon's look.

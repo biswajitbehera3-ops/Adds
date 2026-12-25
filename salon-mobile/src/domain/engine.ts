@@ -21,8 +21,9 @@ import {
   renderTemplate,
   startOfIstDay,
   topUpBonus,
+  typeOf,
 } from "./rules";
-import type { Appointment, Attendance, CheckSettings, Customer, Data, LeaveRequest, PaymentMethod, PrivacyEvent, ReminderLog, Secret, Staff, Visit, VisitExtra, WalletTx } from "./types";
+import type { Appointment, Attendance, BillLine, CheckSettings, Customer, Data, LeaveRequest, PaymentMethod, PrivacyEvent, ReminderLog, Secret, ServiceType, Staff, Visit, VisitExtra, WalletTx } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // No 0/O/1/I so codes read cleanly over the phone.
@@ -54,7 +55,7 @@ const inrText = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** The misuse-check limits: the owner's settings, or the config file's defaults. */
 export function checkSettings(data: Data): CheckSettings {
-  return { walletCodeAbove: data.checks?.walletCodeAbove ?? config.checks.walletCodeAbove, referralMonthlyLimit: data.checks?.referralMonthlyLimit ?? config.checks.referralMonthlyLimit };
+  return { walletCodeAbove: data.checks?.walletCodeAbove ?? config.checks.walletCodeAbove, referralMonthlyLimit: data.checks?.referralMonthlyLimit ?? config.checks.referralMonthlyLimit, suggest: data.checks?.suggest ?? true };
 }
 
 /**
@@ -647,6 +648,7 @@ export function checkoutVisit(
     paymentMethod: input.paymentMethod,
     status: "PAID",
     paidAt: when,
+    lines: linesNow(visit),
     walletCodeAt: walletAmount > codeAbove ? when : null,
   };
   const txs: WalletTx[] = [];
@@ -740,16 +742,34 @@ export function voidVisit(
   };
 }
 
-/** The thank-you WhatsApp sent after a paid visit — it carries the referral code. */
-/** Each line of a bill with its price at the time: services, add-ons, then "Other" items. */
-export function billLines(visit: Visit): { name: string; price: number }[] {
+/** The lines of a bill at today's price list: what an open visit would be charged now. */
+function linesNow(visit: Pick<Visit, "serviceIds" | "addOnIds" | "extras">): BillLine[] {
+  const line = (kind: "service" | "addon", id: string, x: { name: string; price: number; type?: ServiceType } | undefined): BillLine[] => (x ? [{ id, kind, name: x.name, price: x.price, type: typeOf(x) }] : []);
   return [
-    ...visit.serviceIds.map((id) => config.services.find((s) => s.id === id)).filter(Boolean).map((s) => ({ name: s!.name, price: s!.price })),
-    ...visit.addOnIds.map((id) => config.addOns.find((a) => a.id === id)).filter(Boolean).map((a) => ({ name: a!.name, price: a!.price })),
-    ...(visit.extras ?? []).map((x) => ({ name: x.name, price: x.price })),
+    ...visit.serviceIds.flatMap((id) => line("service", id, config.services.find((s) => s.id === id))),
+    ...visit.addOnIds.flatMap((id) => line("addon", id, config.addOns.find((a) => a.id === id))),
+    ...(visit.extras ?? []).map((x): BillLine => ({ id: null, kind: "other", name: x.name, price: x.price, type: typeOf(x) })),
   ];
 }
 
+/**
+ * Each line of a bill with its price at the time: services, add-ons, then "Other" items. Read from the
+ * bill itself once it is paid, so changing a price never rewrites an old bill. Bills made before lines
+ * were kept (`visit.lines` missing) show today's prices against their true total; when such a bill
+ * has a single line, that line cost the total.
+ */
+export function billLines(visit: Visit): BillLine[] {
+  if (visit.lines) return visit.lines;
+  const now = linesNow(visit);
+  return now.length === 1 && (visit.status === "PAID" || visit.status === "VOID") ? [{ ...now[0], price: visit.total }] : now;
+}
+
+/** True when the line prices are what was paid: they were kept with the bill, or they add up to its total. */
+export function linesExact(visit: Visit): boolean {
+  return !!visit.lines || billLines(visit).reduce((s, l) => s + l.price, 0) === visit.total;
+}
+
+/** The thank-you WhatsApp sent after a paid visit: it carries the referral code. */
 export function receiptMessage(data: Data, visitId: string): { phone: string; message: string } {
   const visit = data.visits.find((v) => v.id === visitId);
   const customer = visit && data.customers.find((c) => c.id === visit.customerId);
@@ -989,7 +1009,6 @@ export function customerDataExport(data: Data, customerId: string, now = new Dat
   if (p.deletedAt) throw new UserError("This customer's data has been erased");
   const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
   const day = (iso: string) => istDate(new Date(iso));
-  const names = new Map([...config.services, ...config.addOns].map((s) => [s.id, s.name]));
   const lines = [
     `Your data at ${config.displayName} (${config.business.legalName})`,
     `Name: ${p.name}`,
@@ -1001,7 +1020,7 @@ export function customerDataExport(data: Data, customerId: string, now = new Dat
     `Referral code: ${p.referralCode}`,
     "",
     `Visits (${p.visits.length}):`,
-    ...p.visits.map((v) => `- ${day(v.paidAt ?? v.createdAt)}: ${[...v.serviceIds, ...v.addOnIds].map((id) => names.get(id) ?? id).join(", ")}, ${inr(v.total)}${v.status === "VOID" ? " (cancelled)" : ""}`),
+    ...p.visits.map((v) => `- ${day(v.paidAt ?? v.createdAt)}: ${billLines(v).map((l) => l.name).join(", ")}, ${inr(v.total)}${v.status === "VOID" ? " (cancelled)" : ""}`),
     "",
     `Wallet entries (${p.walletTxs.length}):`,
     ...p.walletTxs.map((t) => `- ${day(t.createdAt)}: ${t.type.replace(/_/g, " ").toLowerCase()} ${t.amount > 0 ? "+" : ""}${inr(t.amount)}`),
@@ -1798,8 +1817,9 @@ export function staffDay(data: Data, staffId: string, now = new Date()) {
     .map((v) => ({
       visit: v,
       customerName: byId.get(v.customerId)?.name ?? "Customer",
-      services: [...v.serviceIds.map((id) => config.services.find((s) => s.id === id)?.name ?? id), ...v.addOnIds.map((id) => config.addOns.find((a) => a.id === id)?.name ?? id)],
-      amount: v.status === "PAID" ? v.total : priceItems(v.serviceIds, v.addOnIds).total,
+      services: billLines(v).map((l) => l.name),
+      // An open visit is priced as it would be charged now, "Other" items included.
+      amount: v.status === "PAID" ? v.total : billLines(v).reduce((sum, l) => sum + l.price, 0),
       isNew: istDate(new Date(firstVisit.get(v.customerId) ?? v.createdAt)) === today,
     }));
   const paidToday = todays.filter((t) => t.visit.status === "PAID");

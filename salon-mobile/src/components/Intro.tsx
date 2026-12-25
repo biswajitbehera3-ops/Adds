@@ -46,7 +46,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000", alignItems: "center", justifyContent: "center" }]} accessibilityLabel="Salon intro">
       <VideoView player={player} style={{ width: "100%", aspectRatio: 1 }} contentFit="contain" nativeControls={false} allowsPictureInPicture={false} />
       <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel="Skip intro" hitSlop={10} style={{ position: "absolute", right: 18, bottom: insets.bottom + 22, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(0,0,0,0.35)" }}>
-        <GT size={13} w="semibold" c="#fff">
+        <GT size={14} w="semibold" c="#fff">
           Skip
         </GT>
       </Pressable>

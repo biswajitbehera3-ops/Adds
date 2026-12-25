@@ -1,30 +1,33 @@
 /**
- * Customer walked in (BUILD-SPEC 4.5, 4.8, 8.1, 8.2), brown glass, as approved. Ten keypad
- * taps say at once whether this is a new or returning customer, their last service and
- * wallet. Staff pick services (suggested add-ons dashed) and start the visit; payment comes
- * later on the bill. A new customer needs a name and their consent (nothing pre-ticked).
- * The keypad never animates: instant tint only (MOTION.md).
+ * Customer walked in (BUILD-SPEC 4.5, 4.8, 4.20, 8.1, 8.2). Ten keypad taps open the customer's
+ * card: the last visit with each service and the price paid, what they usually have, their wallet,
+ * and up to two things to suggest today. Staff pick services (or "Same as last time") and start the
+ * visit; payment comes later on the bill. A new customer needs a name and their consent (nothing
+ * pre-ticked). The keypad never animates: instant tint only (MOTION.md).
  */
 import * as Haptics from "expo-haptics";
-import { useEffect, useMemo, useState } from "react";
-import { Platform, Pressable, TextInput, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Backdrop, GlassCard, GoldButton, GT, WalletBadge } from "../components/glass";
+import { Backdrop, GlassCard, GoldButton, GT } from "../components/glass";
+import { LastVisitCard, Usual } from "../components/History";
 import { Icon } from "../components/Icon";
+import { BigCard, CardRail, Figure, Head, Line, Round, Tag, Title, TopBar } from "../components/parts";
 import { Press } from "../components/Press";
 import { ServicePicker } from "../components/ServicePicker";
 import { useToast } from "../components/Toast";
 import { WhatsAppCode } from "../components/Guards";
 import { TopUpSheet } from "../components/TopUpSheet";
-import config from "../config/salon";
+import * as C from "../domain/calendar";
 import * as E from "../domain/engine";
 import { UserError } from "../domain/errors";
+import { customerHistory, sameAsLast, suggestToday, type Suggestion } from "../domain/history";
 import { priceItems } from "../domain/rules";
 import { commit, useData, useSession } from "../domain/store";
-import { formatPhone, inr, relativeDays } from "../format";
+import { formatPhone, inr } from "../format";
 import { useNav } from "../nav/Navigator";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, GUTTER, type } from "../theme/tokens";
 import { istTime, useCurrentStaff } from "./Attendance";
 
 export function Counter() {
@@ -37,46 +40,56 @@ export function Counter() {
   const lookup = useMemo(() => (digits.length === 10 ? safeLookup(data, digits) : null), [data, digits]);
   const customer = lookup?.customer ?? null;
   const shown = digits.padEnd(10, "·");
+  const clear = digits ? (
+    <Press onPress={() => setDigits("")} accessibilityLabel="Start over" hitSlop={6} style={{ height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: glass.round, justifyContent: "center" }}>
+      <GT size={14}>Clear</GT>
+    </Press>
+  ) : null;
+  const bar = <TopBar back="Home" onBack={nav.pop} right={clear} />;
 
+  if (customer)
+    return (
+      <Backdrop>
+        <Animated.View entering={reduced ? undefined : FadeInDown.duration(320)} style={{ flex: 1 }}>
+          <StartVisit key={customer.id} customerId={customer.id} bar={bar} onTopUp={() => setTopUp(true)} />
+        </Animated.View>
+        <TopUpSheet customer={customer} visible={topUp} onClose={() => setTopUp(false)} />
+      </Backdrop>
+    );
   return (
     <Backdrop>
-      <View style={{ flex: 1, paddingTop: insets.top + 8, paddingHorizontal: 18 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Pressable onPress={nav.pop} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10}>
-            <GT size={13.5} w="bold" c={glass.gold2}>
-              ‹ Home
-            </GT>
-          </Pressable>
-          {digits ? (
-            <Pressable onPress={() => setDigits("")} accessibilityRole="button" accessibilityLabel="Start over" hitSlop={10}>
-              <GT size={13.5} w="bold" c={glass.soft}>
-                Clear
-              </GT>
-            </Pressable>
-          ) : null}
-        </View>
-        <View accessible accessibilityLabel={digits ? `Phone number ${digits.split("").join(" ")}` : "Customer's mobile number, empty"} style={{ marginTop: 8 }}>
-          <GT size={12.5} c={glass.soft}>
-            +91
-          </GT>
-          <GT size={34} w="heavy" c={digits.length === 10 && !lookup ? "#F08C6A" : glass.cream} style={{ lineHeight: 42, letterSpacing: 1, fontVariant: ["tabular-nums"] }}>
-            {shown.slice(0, 5)} {shown.slice(5)}
-          </GT>
-        </View>
-
-        {digits.length < 10 ? (
-          <Keypad onDigit={(d) => setDigits((x) => (x.length < 10 ? x + d : x))} onBack={() => setDigits((x) => x.slice(0, -1))} />
-        ) : !lookup ? (
-          <GT size={14} c="#F08C6A" style={{ marginTop: 12 }}>
-            That isn't a valid Indian mobile number. Tap Clear and re-enter it.
-          </GT>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 30, gap: 14 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {bar}
+        <Title sub={lookup ? `+91 ${formatPhone(digits)} isn't on file yet.` : "Type their mobile number. The app knows the rest."}>{lookup ? "New customer" : "Customer walked in"}</Title>
+        {lookup ? (
+          <Animated.View entering={reduced ? undefined : FadeInDown.duration(320)}>
+            <NewCustomer phone={digits} />
+          </Animated.View>
         ) : (
-          <Animated.ScrollView entering={reduced ? undefined : FadeInDown.duration(320)} style={{ flex: 1, marginTop: 12 }} contentContainerStyle={{ gap: 14, paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            {customer ? <StartVisit customerId={customer.id} onTopUp={() => setTopUp(true)} /> : <NewCustomer phone={digits} />}
-          </Animated.ScrollView>
+          <>
+            <View accessible accessibilityLabel={digits ? `Phone number ${digits.split("").join(" ")}` : "Customer's mobile number, empty"} style={{ marginTop: 10, flexDirection: "row", alignItems: "flex-end", gap: 8, minHeight: 56 }}>
+              <GT size={18} c={glass.soft} style={{ marginBottom: 10 }}>
+                +91
+              </GT>
+              <Figure value={`${digits.slice(0, 5)}${digits.length > 5 ? ` ${digits.slice(5)}` : ""}`} size={46} />
+              {digits.length < 10 ? (
+                <View style={{ flexDirection: "row", gap: 7, marginBottom: 17, marginLeft: digits ? 0 : 2 }}>
+                  {Array.from({ length: 10 - digits.length }, (_, i) => (
+                    <View key={i} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: glass.veil(0.55), marginLeft: digits.length + i === 5 && i > 0 ? 10 : 0 }} />
+                  ))}
+                </View>
+              ) : null}
+            </View>
+            {digits.length === 10 ? (
+              <GT size={15} c={glass.warn} accessibilityLiveRegion="polite">
+                That isn't a valid Indian mobile number. Tap Clear and type it again.
+              </GT>
+            ) : (
+              <Keypad onDigit={(d) => setDigits((x) => (x.length < 10 ? x + d : x))} onBack={() => setDigits((x) => x.slice(0, -1))} />
+            )}
+          </>
         )}
-      </View>
-      {customer ? <TopUpSheet customer={customer} visible={topUp} onClose={() => setTopUp(false)} /> : null}
+      </ScrollView>
     </Backdrop>
   );
 }
@@ -103,9 +116,9 @@ function Keypad({ onDigit, onBack }: { onDigit: (d: string) => void; onBack: () 
     return () => window.removeEventListener("keydown", h);
   }, [onDigit, onBack]);
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 24, marginHorizontal: -5 }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 6, marginHorizontal: -4 }}>
       {KEYS.map((k, i) => (
-        <View key={i} style={{ width: "33.333%", padding: 5 }}>
+        <View key={i} style={{ width: "33.333%", padding: 4 }}>
           {k === "" ? (
             <View style={{ height: 66 }} />
           ) : (
@@ -113,12 +126,12 @@ function Keypad({ onDigit, onBack }: { onDigit: (d: string) => void; onBack: () 
               onPress={() => (k === "del" ? onBack() : onDigit(k))}
               accessibilityRole="button"
               accessibilityLabel={k === "del" ? "Delete digit" : k}
-              style={({ pressed }) => ({ height: 66, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? "rgba(228,166,123,0.3)" : k === "del" ? "transparent" : glass.card, borderWidth: k === "del" ? 0 : 1, borderColor: glass.line })}
+              style={({ pressed }) => ({ height: 66, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? glass.veil(0.3) : k === "del" ? "transparent" : glass.card, borderWidth: k === "del" ? 0 : 1, borderColor: glass.veil(0.14) })}
             >
               {k === "del" ? (
                 <Icon name="backspace" color={glass.cream} size={26} />
               ) : (
-                <GT size={28} w="bold">
+                <GT size={29}>
                   {k}
                 </GT>
               )}
@@ -163,30 +176,20 @@ function NewCustomer({ phone }: { phone: string }) {
   };
   return (
     <GlassCard style={{ padding: 16, gap: 12 }}>
-      <View>
-        <View style={{ alignSelf: "flex-start", paddingHorizontal: 9, paddingVertical: 2, borderRadius: 999, backgroundColor: "rgba(143,214,164,0.16)" }}>
-          <GT size={11.5} w="heavy" c={glass.ok}>
-            New customer · first visit
-          </GT>
-        </View>
-        <GT size={13} c={glass.soft} style={{ marginTop: 4 }}>
-          This number isn't on file yet.
-        </GT>
-      </View>
       <Field label="Name" value={name} onChangeText={setName} autoFocus autoCapitalize="words" placeholder="Full name" />
       <Field label="Sent by a friend? Their code or mobile" value={referredBy} onChangeText={(t) => setReferredBy(/[a-z]/i.test(t) ? t.toUpperCase() : t)} autoCapitalize="characters" placeholder="e.g. PRI2337 or 98xxx xxxxx" />
       {refState === "ok" || refState === "self" || refState === "unknown" ? (
-        <View accessibilityLiveRegion="polite" style={{ marginTop: -4, padding: 10, borderRadius: 14, backgroundColor: refState === "ok" ? "rgba(143,214,164,0.12)" : "rgba(240,160,138,0.12)", borderWidth: 1, borderColor: refState === "ok" ? "rgba(143,214,164,0.4)" : "rgba(240,160,138,0.45)" }}>
-          <GT size={13} w="bold" c={refState === "ok" ? glass.ok : glass.late}>
+        <View accessibilityLiveRegion="polite" style={{ marginTop: -4, padding: 10, borderRadius: 14, backgroundColor: refState === "ok" ? glass.tint(0.12) : glass.dangerWash, borderWidth: 1, borderColor: refState === "ok" ? glass.goldA(0.4) : glass.dotWarn }}>
+          <GT size={14} w="bold" c={refState === "ok" ? glass.ok : glass.late}>
             {refState === "ok" ? `✓ ${maskName(referrer!.name)} · mobile ending ${referrer!.phone.slice(-3)}` : refState === "self" ? "That's this customer's own number" : "No customer with this code or number"}
           </GT>
-          <GT size={12} c={glass.soft}>
+          <GT size={13} c={glass.soft}>
             {refState === "ok" ? "Ask who sent them and check the name matches. Both get wallet credit after this first visit is paid." : refState === "self" ? "A customer can't refer themselves. Clear the box." : "Check it with the customer, or clear the box to add them without a referral."}
           </GT>
         </View>
       ) : null}
       {refState === "ok" ? <WhatsAppCode phone={phone} purpose="join with your friend's referral" verified={refOk} onVerified={setRefOk} /> : null}
-      <GT size={12.5} c={glass.soft}>
+      <GT size={13.5} c={glass.soft}>
         Read this to the customer: we keep your name, number, visits and wallet only to serve you here. You can ask us to stop messages or delete your data at any time.
       </GT>
       <Tick on={minor} onPress={() => (setMinor(!minor), minor ? setGuardian(false) : null)} label="Customer is under 18" hint="Use the parent's or guardian's mobile number" />
@@ -194,7 +197,7 @@ function NewCustomer({ phone }: { phone: string }) {
       <Tick on={consent} onPress={() => setConsent(!consent)} label="Agrees we keep their details for visits and wallet" hint="Needed to save the customer" />
       <Tick on={marketing} onPress={() => setMarketing(!marketing)} label="Wants WhatsApp reminders and offers" hint="Optional. They can reply STOP any time" />
       <Pressable onPress={() => nav.push({ name: "legal" })} accessibilityRole="link" hitSlop={6}>
-        <GT size={12.5} w="bold" c={glass.gold2} style={{ textDecorationLine: "underline" }}>
+        <GT size={14} c={glass.gold2} style={{ textDecorationLine: "underline" }}>
           Full privacy notice
         </GT>
       </Pressable>
@@ -213,7 +216,7 @@ export function Field({ label, ...rest }: React.ComponentProps<typeof TextInput>
   const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: 5 }}>
-      <GT size={12.5} w="semibold" c={glass.soft}>
+      <GT size={13.5} w="semibold" c={glass.soft}>
         {label}
       </GT>
       <TextInput
@@ -223,7 +226,7 @@ export function Field({ label, ...rest }: React.ComponentProps<typeof TextInput>
         {...rest}
         onFocus={(e) => (setFocus(true), rest.onFocus?.(e))}
         onBlur={(e) => (setFocus(false), rest.onBlur?.(e))}
-        style={[{ minHeight: 50, borderRadius: 14, paddingHorizontal: 14, fontFamily: urbanist.semibold, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.55)", borderWidth: 1, borderColor: focus ? glass.gold : glass.line }, rest.style]}
+        style={[{ minHeight: 50, borderRadius: 14, paddingHorizontal: 14, fontFamily: type.semibold, fontSize: 16, color: glass.cream, backgroundColor: glass.shade(0.55), borderWidth: 1, borderColor: focus ? glass.gold : glass.line }, rest.style]}
       />
     </View>
   );
@@ -234,7 +237,7 @@ export function Tick({ on, onPress, label, hint }: { on: boolean; onPress: () =>
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${label}${hint ? `. ${hint}` : ""}`} style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
       <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: on ? glass.gold : glass.soft, backgroundColor: on ? glass.gold : "transparent", alignItems: "center", justifyContent: "center", marginTop: 1 }}>
         {on ? (
-          <GT size={13} w="heavy" c={glass.ink}>
+          <GT size={14} w="heavy" c={glass.ink}>
             ✓
           </GT>
         ) : null}
@@ -244,7 +247,7 @@ export function Tick({ on, onPress, label, hint }: { on: boolean; onPress: () =>
           {label}
         </GT>
         {hint ? (
-          <GT size={12} c={glass.soft}>
+          <GT size={13} c={glass.soft}>
             {hint}
           </GT>
         ) : null}
@@ -255,73 +258,122 @@ export function Tick({ on, onPress, label, hint }: { on: boolean; onPress: () =>
 
 // ── Returning customer: start the visit ──────────────────────────────────────
 
-function StartVisit({ customerId, onTopUp }: { customerId: string; onTopUp: () => void }) {
+type Pick = { serviceIds: string[]; addOnIds: string[]; staffId: string | null };
+const inPick = (s: Suggestion, p: Pick) => !!s.add && ((!!s.add.serviceId && p.serviceIds.includes(s.add.serviceId)) || (!!s.add.addOnId && p.addOnIds.includes(s.add.addOnId)));
+
+/** Two ideas at most. One that was tapped stays in its place, marked added, so nothing jumps under the finger. */
+function useIdeas(customerId: string, pick: Pick) {
+  const data = useData();
+  const shown = useRef<Suggestion[]>([]);
+  const fresh = useMemo(() => suggestToday(data, customerId, pick), [data, customerId, pick]);
+  const kept = shown.current.map((s) => (inPick(s, pick) ? s : null));
+  const rest = fresh.filter((f) => !kept.some((k) => k?.title === f.title));
+  const next = [0, 1].map((i) => kept[i] ?? rest.shift() ?? null).filter((s): s is Suggestion => !!s);
+  shown.current = next;
+  return next;
+}
+
+function StartVisit({ customerId, bar, onTopUp }: { customerId: string; bar: React.ReactNode; onTopUp: () => void }) {
   const data = useData();
   const nav = useNav();
   const toast = useToast();
+  const insets = useSafeAreaInsets();
   const me = useCurrentStaff();
   const found = E.findByPhone(data, data.customers.find((c) => c.id === customerId)!.phone).customer!;
-  const [pick, setPick] = useState<{ serviceIds: string[]; addOnIds: string[]; staffId: string | null }>({ serviceIds: [], addOnIds: [], staffId: me?.id ?? null });
+  const past = useMemo(() => customerHistory(data, customerId), [data, customerId]);
+  const same = useMemo(() => sameAsLast(data, customerId), [data, customerId]);
+  const [pick, setPick] = useState<Pick>({ serviceIds: [], addOnIds: [], staffId: me?.id ?? null });
+  const ideas = useIdeas(customerId, pick);
   const total = pick.serviceIds.length ? priceItems(pick.serviceIds, pick.addOnIds).total : 0;
-  const lastNames = found.lastVisit?.serviceIds.map((id) => config.services.find((s) => s.id === id)?.name.toLowerCase()).filter(Boolean).join(" + ");
-  const start = () => {
+  const first = found.name.split(" ")[0];
+  const start = (p: Pick) => {
     try {
-      commit((d) => E.startVisit(d, { customerId, serviceIds: pick.serviceIds, addOnIds: pick.addOnIds, staffId: pick.staffId! }));
-      toast(`${found.name.split(" ")[0]} is in the chair`);
+      commit((d) => E.startVisit(d, { customerId, serviceIds: p.serviceIds, addOnIds: p.addOnIds, staffId: p.staffId! }));
+      toast(`${first} is in the chair`);
       nav.pop();
     } catch (e) {
       toast(e instanceof UserError ? e.message : "Couldn't start the visit. Try again.", "error");
     }
   };
+  const again = () => {
+    if (!same) return;
+    const p = { serviceIds: same.serviceIds, addOnIds: same.addOnIds, staffId: pick.staffId };
+    // Something from last time has gone, or no stylist is chosen yet: fill it in and let staff check.
+    if (same.gone || !p.staffId) {
+      setPick(p);
+      toast(same.gone ? "Part of the last visit isn't offered any more. Check the services, then start." : "Filled in. Pick the stylist, then start.");
+    } else start(p);
+  };
+  const add = (s: Suggestion) => {
+    const { serviceId, addOnId } = s.add!;
+    const flip = (xs: string[], id?: string) => (!id ? xs : xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]);
+    setPick((p) => ({ ...p, serviceIds: flip(p.serviceIds, serviceId), addOnIds: flip(p.addOnIds, addOnId) }));
+  };
+  const since = past.firstAt ? new Date(past.firstAt) : null;
+  const open = found.openVisit;
   return (
     <>
-      <Press onPress={() => nav.push({ name: "profile", id: customerId })} accessibilityLabel={`${found.visitCount ? "Returning" : "New"} customer ${found.name}. Open profile.`} scaleTo={0.985}>
-        <GlassCard style={{ flexDirection: "row", alignItems: "center", padding: 14, gap: 12 }}>
-          <View style={{ flex: 1, gap: 3 }}>
-            <View style={{ alignSelf: "flex-start", paddingHorizontal: 9, paddingVertical: 2, borderRadius: 999, backgroundColor: found.visitCount ? "rgba(143,214,164,0.16)" : "rgba(228,166,123,0.18)" }}>
-              <GT size={11.5} w="heavy" c={found.visitCount ? glass.ok : glass.gold2}>
-                {found.visitCount ? `Returning · ${found.visitCount} visits` : "On file · first visit"}
-              </GT>
-            </View>
-            <GT size={20} w="heavy" numberOfLines={1}>
-              {found.name}
-            </GT>
-            <GT size={12.5} c={glass.soft} numberOfLines={2}>
-              {found.lastVisit ? `Last: ${lastNames}, ${relativeDays(found.lastVisit.paidAt ?? found.lastVisit.createdAt)}` : formatPhone(found.phone)}
-            </GT>
-          </View>
-          <WalletBadge amount={found.walletBalance} />
-        </GlassCard>
-      </Press>
-      {!me ? (
-        <Pressable onPress={onTopUp} accessibilityRole="button" accessibilityLabel="Top up wallet" style={{ alignSelf: "flex-end", flexDirection: "row", alignItems: "center", gap: 6 }} hitSlop={8}>
-          <Icon name="wallet" color={glass.gold2} size={18} />
-          <GT size={13.5} w="bold" c={glass.gold2}>
-            Top up wallet
-          </GT>
-        </Pressable>
-      ) : null}
-      {found.openVisit ? (
-        <GlassCard style={{ padding: 14, gap: 10 }}>
-          <GT size={15} w="heavy">
-            Already in the chair since {istTime(found.openVisit.createdAt)}
-          </GT>
-          <GT size={12.5} c={glass.soft}>
-            Open the visit to add services or take payment.
-          </GT>
-          <GoldButton label="Open their visit" onPress={() => nav.replace({ name: "visit", id: found.openVisit!.id })} />
-        </GlassCard>
-      ) : (
-        <>
-          <ServicePicker {...pick} staff={data.staff} onChange={setPick} />
-          <GT size={12} c={glass.faint} style={{ textAlign: "center", marginTop: 6 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER, paddingBottom: open ? insets.bottom + 30 : 20, gap: 14 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {bar}
+        <Title
+          sub={found.visitCount ? `${found.visitCount} visit${found.visitCount === 1 ? "" : "s"} since ${since ? `${C.MONTHS[since.getMonth()].slice(0, 3)} ${since.getFullYear()}` : ""} · wallet ${inr(found.walletBalance)}` : `First visit · wallet ${inr(found.walletBalance)}`}
+          right={<Round icon="person" label={`Open ${first}'s profile`} onPress={() => nav.push({ name: "profile", id: customerId })} />}
+        >
+          {found.name}
+        </Title>
+
+        <CardRail>
+          {open ? <BigCard tone="hot" icon="counter" label="Already in the chair" note={`Since ${istTime(open.createdAt)}. Open the visit to add services or take payment.`} amount={E.visitTotal(open.serviceIds, open.addOnIds, open.extras ?? []).total} button="Open visit" onButton={() => nav.replace({ name: "visit", id: open.id })} /> : null}
+          {past.last ? <LastVisitCard last={past.last} tone={open ? "third" : "hot"} button={!open && same ? "Same as last time" : undefined} onButton={again} /> : null}
+          {past.last || found.walletBalance > 0 || !me ? (
+            <BigCard tone="money" icon="wallet" label="Wallet" note={found.walletBalance > 0 ? "Can pay for today" : "Nothing in it yet"} amount={found.walletBalance} button={me ? undefined : "Top up"} onButton={onTopUp} />
+          ) : null}
+        </CardRail>
+        <Usual usual={past.usual} />
+
+        {open ? null : (
+          <>
+            {ideas.length ? (
+              <View>
+                <Head>Suggest today</Head>
+                {ideas.map((s, i) => {
+                  const on = inPick(s, pick);
+                  return (
+                    <View key={s.title} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: glass.hair }}>
+                      <View style={{ flex: 1 }}>
+                        <GT size={16}>{s.title}</GT>
+                        <GT size={14} c={glass.soft}>
+                          {s.why}
+                        </GT>
+                      </View>
+                      {s.add ? (
+                        <Press onPress={() => add(s)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${s.title}, ${inr(s.price ?? 0)}. ${on ? "Added" : "Add to the visit"}`} hitSlop={5} style={{ height: 40, paddingHorizontal: 15, borderRadius: 20, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: on ? 1.5 : 1, borderColor: on ? glass.chosenLine : glass.veil(0.45), backgroundColor: on ? glass.chosen : glass.card2 }}>
+                          <Icon name={on ? "check" : "plus"} color={glass.cream} size={15} />
+                          <GT size={14.5} style={{ fontVariant: ["tabular-nums"] }}>
+                            {on ? "Added" : inr(s.price ?? 0)}
+                          </GT>
+                        </Press>
+                      ) : (
+                        <Tag>Tell them</Tag>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+            <Line />
+            <ServicePicker {...pick} staff={data.staff} onChange={setPick} />
+          </>
+        )}
+      </ScrollView>
+      {open ? null : (
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: 10, paddingBottom: insets.bottom + 14, gap: 6, borderTopWidth: 1, borderColor: glass.hair }}>
+          <GoldButton label={!pick.serviceIds.length ? "Pick a service" : !pick.staffId ? "Pick a stylist" : `Start visit · ${inr(total)}`} disabled={!pick.serviceIds.length || !pick.staffId} onPress={() => start(pick)} />
+          <GT size={13} c={glass.soft} style={{ textAlign: "center" }}>
             Payment is taken after the service. You can add more then.
           </GT>
-          <GoldButton label={!pick.serviceIds.length ? "Pick a service" : !pick.staffId ? "Pick a stylist" : `Start visit · ${inr(total)}`} disabled={!pick.serviceIds.length || !pick.staffId} onPress={start} />
-        </>
+        </View>
       )}
     </>
   );
 }
-
-

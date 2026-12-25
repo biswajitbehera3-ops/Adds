@@ -13,7 +13,7 @@ import * as E from "../domain/engine";
 import { useData } from "../domain/store";
 import { maskPhone } from "../format";
 import { hasher } from "../platform/hasher";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 import { GhostButton, GlassSheet, GoldButton, GT } from "./glass";
 import { useToast } from "./Toast";
 
@@ -45,8 +45,8 @@ export function WhatsAppCode({ phone, purpose, onVerified, verified }: { phone: 
   };
   if (verified) {
     return (
-      <View style={{ padding: 10, borderRadius: 14, backgroundColor: "rgba(143,214,164,0.12)", borderWidth: 1, borderColor: "rgba(143,214,164,0.4)" }}>
-        <GT size={13} w="bold" c={glass.ok}>
+      <View style={{ padding: 10, borderRadius: 14, backgroundColor: glass.tint(0.12), borderWidth: 1, borderColor: glass.goldA(0.4) }}>
+        <GT size={14} w="bold" c={glass.ok}>
           ✓ Number confirmed · {maskPhone(phone)}
         </GT>
       </View>
@@ -54,11 +54,11 @@ export function WhatsAppCode({ phone, purpose, onVerified, verified }: { phone: 
   }
   const wrong = typed.length === 4 && typed !== code;
   return (
-    <View style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: "rgba(26,18,16,0.4)", borderWidth: 1, borderColor: glass.line }}>
-      <GT size={13} w="bold">
+    <View style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: glass.shade(0.4), borderWidth: 1, borderColor: glass.line }}>
+      <GT size={14} w="bold">
         Confirm it's their number
       </GT>
-      <GT size={12} c={glass.soft}>
+      <GT size={13} c={glass.soft}>
         Send a code to {maskPhone(phone)} on WhatsApp. Ask the customer to read it out, and type it here.
       </GT>
       <GhostButton label={sent ? "Send the code again" : "Send code on WhatsApp"} tone={glass.gold2} onPress={send} />
@@ -79,11 +79,11 @@ export function WhatsAppCode({ phone, purpose, onVerified, verified }: { phone: 
           placeholder="4-digit code"
           placeholderTextColor={glass.faint}
           accessibilityLabel="Code from the customer's WhatsApp"
-          style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: urbanist.heavy, fontSize: 20, letterSpacing: 6, color: glass.cream, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: wrong ? "#F08C6A" : glass.line }}
+          style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 14, fontFamily: type.heavy, fontSize: 20, letterSpacing: 6, color: glass.cream, backgroundColor: glass.shade(0.5), borderWidth: 1, borderColor: wrong ? glass.warn : glass.line }}
         />
       ) : null}
       {wrong ? (
-        <GT size={12} c={glass.late}>
+        <GT size={13} c={glass.late}>
           That code doesn't match. Check it with the customer.
         </GT>
       ) : null}
@@ -113,7 +113,7 @@ export function OwnerApproval({ open, onClose, title, detail, onApproved }: { op
         <GT size={20} w="heavy">
           {title}
         </GT>
-        <GT size={13.5} c={glass.soft}>
+        <GT size={14.5} c={glass.soft}>
           {detail}
         </GT>
         <TextInput
@@ -125,10 +125,10 @@ export function OwnerApproval({ open, onClose, title, detail, onApproved }: { op
           placeholderTextColor={glass.faint}
           accessibilityLabel="Owner password"
           onSubmitEditing={approve}
-          style={{ minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: urbanist.medium, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: error ? "#F08C6A" : glass.line }}
+          style={{ minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: type.medium, fontSize: 16, color: glass.cream, backgroundColor: glass.shade(0.5), borderWidth: 1, borderColor: error ? glass.warn : glass.line }}
         />
         {error ? (
-          <GT size={12.5} c={glass.late}>
+          <GT size={13.5} c={glass.late}>
             {error}
           </GT>
         ) : null}

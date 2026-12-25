@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as E from "../src/domain/engine";
 import { emptyData, type Data } from "../src/domain/types";
 
@@ -34,7 +34,10 @@ describe("owner's staff accounts", () => {
 });
 
 describe("a stylist's own shift and weekly off", () => {
+  afterEach(() => vi.useRealTimers());
   it("counts late against their shift and their own day off as off, not absent", () => {
+    // Pinned to the test's own month: the stylist's record is stamped with the phone's clock.
+    vi.useFakeTimers({ now: new Date("2026-11-02T06:00:00.000Z"), toFake: ["Date"] });
     let data: Data = emptyData();
     const s = E.addStaff(data, { name: "Neha Kapoor", phone: "9811100009", chair: "Chair 4", secret: { salt: "x", hash: "y" }, shiftStart: "12:00", weeklyOff: 1 });
     data = s.data;

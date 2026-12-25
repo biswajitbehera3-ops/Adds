@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GT } from "../components/glass";
 import { Icon, type IconName } from "../components/Icon";
 import { Press } from "../components/Press";
+import * as K from "../domain/checks";
 import * as E from "../domain/engine";
 import { useData } from "../domain/store";
 import { Customers } from "../screens/Customers";
@@ -57,8 +58,9 @@ export function OwnerDock() {
   const data = useData();
   const insets = useSafeAreaInsets();
   const waiting = E.leaveRequestsWaiting(data).length;
+  const toCheck = useMemo(() => K.ownerChecks(data, new Date()).items.length > 0, [data]);
   if (!tabs) return null;
-  const item = (k: OwnerTab, icon: IconName, label: string, badge?: number) => {
+  const item = (k: OwnerTab, icon: IconName, label: string, badge?: number, dot?: boolean) => {
     const on = tabs.tab === k;
     return (
       <Press
@@ -66,21 +68,23 @@ export function OwnerDock() {
         onPress={() => tabs.go(k)}
         accessibilityRole="tab"
         accessibilityState={{ selected: on }}
-        accessibilityLabel={`${label}${badge ? `, ${badge} waiting` : ""}`}
+        accessibilityLabel={`${label}${badge ? `, ${badge} waiting` : dot ? ", something to check" : ""}`}
         scaleTo={0.94}
-        style={{ flex: 1, alignItems: "center", gap: 3, paddingVertical: 7, borderRadius: 16, backgroundColor: on ? glass.gold : "transparent" }}
+        style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 1 }}
       >
-        <View>
-          <Icon name={icon} color={on ? glass.ink : glass.soft} size={20} />
+        <View style={{ width: 50, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: on ? glass.dockOn : "transparent" }}>
+          <Icon name={icon} color={glass.cream} size={21} strokeWidth={1.45} />
           {badge ? (
-            <View style={{ position: "absolute", top: -5, right: -11, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#F08C6A", alignItems: "center", justifyContent: "center" }}>
-              <GT size={10} w="heavy" c="#2a1210">
+            <View style={{ position: "absolute", top: -3, right: 2, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: glass.badge, alignItems: "center", justifyContent: "center" }}>
+              <GT size={10.5} w="bold" c={glass.badgeInk}>
                 {badge > 99 ? "99+" : badge}
               </GT>
             </View>
+          ) : dot ? (
+            <View style={{ position: "absolute", top: 0, right: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: glass.badge }} />
           ) : null}
         </View>
-        <GT size={10.5} w={on ? "heavy" : "semibold"} c={on ? glass.ink : glass.soft}>
+        <GT size={11.5} w={on ? "bold" : "medium"} c={on ? glass.cream : glass.soft} numberOfLines={1}>
           {label}
         </GT>
       </Press>
@@ -89,12 +93,12 @@ export function OwnerDock() {
   return (
     <View
       accessibilityRole="tablist"
-      style={{ position: "absolute", left: 14, right: 14, bottom: insets.bottom + 12, flexDirection: "row", padding: 7, borderRadius: 24, backgroundColor: "rgba(38,22,17,0.94)", borderWidth: 1, borderColor: glass.line, shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}
+      style={{ position: "absolute", left: 11, right: 11, bottom: Math.max(insets.bottom, 12), height: 62, flexDirection: "row", alignItems: "stretch", paddingHorizontal: 6, borderRadius: 31, backgroundColor: glass.dock, shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}
     >
       {item("live", "live", "Live")}
-      {item("earnings", "rupee", "Earnings")}
-      {item("staff", "staff", "Staff", waiting)}
-      {item("customers", "customers", "Customers")}
+      {item("earnings", "rupee", "Earnings", undefined, toCheck)}
+      {item("staff", "customers", "Staff", waiting)}
+      {item("customers", "person", "Customers")}
     </View>
   );
 }

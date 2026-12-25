@@ -1,19 +1,21 @@
 """
 Packs the web export into one self-contained HTML file (bundle inlined, images, fonts and
 the intro video as data URIs) so the app can be opened or shared without a server.
-  EXPO_OFFLINE=1 npx expo export -p web --output-dir dist-web
-  python3 scripts/web-single-file.py dist-web salon-app.html
+  EXPO_OFFLINE=1 npx expo export -p web --output-dir dist-web        (SALON=mirror for that salon's build)
+  python3 scripts/web-single-file.py dist-web salon-app.html [title]
 """
 import base64, glob, re, sys
+from html import escape as html_escape
 
 web, out = sys.argv[1], sys.argv[2]
+title = html_escape(sys.argv[3]) if len(sys.argv) > 3 else "Salon App"
 # The main bundle is the biggest file; any small split chunk (e.g. the document picker) follows it,
 # so its modules are registered before anything asks for them.
 bundles = sorted(glob.glob(f"{web}/_expo/static/js/web/index-*.js"), key=lambda p: -len(open(p, encoding="utf-8").read()))
 js = "\n".join(open(p, encoding="utf-8").read() for p in bundles)
 MIME = {"png": "image/png", "webp": "image/webp", "jpg": "image/jpeg", "mp4": "video/mp4", "ttf": "font/ttf"}
-# Only the Urbanist weights App.tsx loads; the other font files are dropped.
-FONTS = ("Urbanist_400Regular.", "Urbanist_500Medium.", "Urbanist_600SemiBold.", "Urbanist_700Bold.", "Urbanist_800ExtraBold.")
+# Only the fonts src/theme/fonts.ts can load; the other weights in the packages are dropped.
+FONTS = ("SalonOutfit-", "Urbanist_500Medium.", "Urbanist_700Bold.", "Urbanist_800ExtraBold.")
 
 def inline(m):
     path = m.group(1)
@@ -86,10 +88,10 @@ PERSIST = r"""
 })();
 """
 
-html = f"""<title>Salon App</title>
-<meta name="theme-color" content="#1A1210">
+html = f"""<title>{title}</title>
+<meta name="theme-color" content="#1A0D08">
 <style>
-:root{{color-scheme:dark;--bg:#1A1210}}
+:root{{color-scheme:dark;--bg:#1A0D08}}
 html,body{{height:100%;background:var(--bg)}}
 body{{overflow:hidden}}
 #root{{display:flex;height:100%;flex:1}}

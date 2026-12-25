@@ -1,5 +1,5 @@
 /**
- * The owner's Leave requests (BUILD-SPEC 4.16), brown glass. Each request shows the dates,
+ * The owner's Leave requests (BUILD-SPEC 4.16). The first one waiting is the red card; each request shows the dates,
  * type, working days, the stylist's note, their bookings on those days and who else is in.
  * Approve asks what to do with those bookings (give them to a free stylist, or ask the
  * customers to rebook) and then lists the customers to tell on WhatsApp. Decline needs a
@@ -9,6 +9,8 @@ import { useState } from "react";
 import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { GhostButton, GlassCard, GlassScreen, GlassSheet, GoldButton, GT } from "../components/glass";
+import { Chip, Initials, pickBox, Tag } from "../components/parts";
+import { Surface } from "../components/Surface";
 import { useToast } from "../components/Toast";
 import * as C from "../domain/calendar";
 import * as E from "../domain/engine";
@@ -17,7 +19,7 @@ import { istDate } from "../domain/rules";
 import { commit, useData } from "../domain/store";
 import type { LeaveRequest } from "../domain/types";
 import { useNav } from "../nav/Navigator";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 
 type Result = ReturnType<typeof E.approveLeave>["result"];
 const TYPE: Record<LeaveRequest["type"], string> = { CASUAL: "Casual", SICK: "Sick", OTHER: "Other" };
@@ -58,11 +60,7 @@ export function LeaveRequests() {
             ["DECLINED", "Declined"],
           ] as const
         ).map(([k, label]) => (
-          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: tab === k ? glass.gold : glass.card, borderWidth: 1, borderColor: tab === k ? glass.gold : glass.line }}>
-            <GT size={13.5} w="bold" c={tab === k ? glass.ink : glass.soft}>
-              {label}
-            </GT>
-          </Pressable>
+          <Chip key={k} label={label} on={tab === k} onPress={() => setTab(k)} />
         ))}
       </View>
       {list.length ? (
@@ -70,29 +68,22 @@ export function LeaveRequests() {
           const im = E.leaveImpact(data, l.id);
           return (
             <Animated.View key={l.id} entering={reduced ? undefined : FadeInDown.duration(280).delay(i * 40)}>
-              <GlassCard style={{ padding: 14, gap: 9 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: glass.gold, alignItems: "center", justifyContent: "center" }}>
-                    <GT size={14} w="heavy" c={glass.ink}>
-                      {im.staffName.split(" ").map((x) => x[0]).slice(0, 2).join("")}
-                    </GT>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <GT size={15.5} w="bold">
-                      {im.staffName}
-                    </GT>
-                    <GT size={12.5} c={glass.soft}>
-                      {range(l)} · {TYPE[l.type]}
-                    </GT>
-                  </View>
-                  <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(245,201,160,0.14)" }}>
-                    <GT size={11.5} w="heavy" c={glass.gold2}>
-                      {days(im.workingDays)}
-                    </GT>
-                  </View>
+              <GlassCard style={{ padding: 16, gap: 11, overflow: "hidden", ...(tab === "WAITING" && i === 0 ? { backgroundColor: glass.cards.hot.colors[1], borderColor: glass.veil(0.2), borderRadius: 27 } : null) }}>
+                {tab === "WAITING" && i === 0 ? <Surface spec={glass.cards.hot} /> : null}
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Initials name={im.staffName} size={44} />
+                  <Tag style={{ alignSelf: "center" }}>{days(im.workingDays)}</Tag>
+                </View>
+                <View style={{ marginTop: 6 }}>
+                  <GT size={17} w="bold">
+                    {im.staffName}
+                  </GT>
+                  <GT size={14} c={glass.soft}>
+                    {range(l)} · {TYPE[l.type]}
+                  </GT>
                 </View>
                 {l.note ? (
-                  <GT size={13} c={glass.soft} style={{ fontStyle: "italic" }}>
+                  <GT size={14} c={glass.soft} style={{ fontStyle: "italic" }}>
                     “{l.note}”
                   </GT>
                 ) : null}
@@ -108,12 +99,12 @@ export function LeaveRequests() {
                       {im.alsoOff.length ? ` Already off: ${im.alsoOff.map((n) => n.split(" ")[0]).join(", ")}.` : ""}
                     </Note>
                     <View style={{ flexDirection: "row", gap: 8 }}>
-                      <GhostButton label="Decline" tone="#F08C6A" style={{ flex: 1 }} onPress={() => setDeclining(l.id)} />
-                      <GoldButton label="Approve" style={{ flex: 1, paddingVertical: 12 }} onPress={() => setApproving(l.id)} />
+                      <GhostButton label="Decline" style={{ flex: 1 }} onPress={() => setDeclining(l.id)} />
+                      <GoldButton label="Approve" style={{ flex: 1, minHeight: 46 }} onPress={() => setApproving(l.id)} />
                     </View>
                   </>
                 ) : (
-                  <GT size={12.5} c={l.status === "DECLINED" ? "#F08C6A" : glass.ok}>
+                  <GT size={13.5} c={glass.soft}>
                     {l.status === "DECLINED" ? `Declined: “${l.reason}”` : `Approved ${l.decidedAt ? C.shortDay(istDate(new Date(l.decidedAt))) : ""}${l.bookings === "REASSIGNED" ? " · bookings given to free stylists" : l.bookings === "REBOOK" ? " · customers asked to rebook" : ""}`}
                     {l.seenAt ? " · seen" : " · not seen yet"}
                   </GT>
@@ -131,11 +122,12 @@ export function LeaveRequests() {
   );
 }
 
+/** What the leave changes: a dot marks the one the owner should look at. */
 function Note({ tone, children }: { tone: "ok" | "warn"; children: React.ReactNode }) {
-  const ok = tone === "ok";
   return (
-    <View style={{ padding: 10, borderRadius: 12, backgroundColor: ok ? "rgba(156,203,143,0.1)" : "rgba(240,168,106,0.12)", borderWidth: 1, borderColor: ok ? "rgba(156,203,143,0.3)" : "rgba(240,168,106,0.35)" }}>
-      <GT size={12.5} c={ok ? glass.ok : "#F0A86A"}>
+    <View style={{ flexDirection: "row", gap: 9 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: tone === "ok" ? glass.dotOk : glass.dotLeave }} />
+      <GT size={14} style={{ flex: 1 }}>
         {children}
       </GT>
     </View>
@@ -163,18 +155,18 @@ function ApproveSheet({ id, onClose, onDone }: { id: string | null; onClose: () 
           <GT size={21} w="heavy">
             Approve {first}'s leave?
           </GT>
-          <GT size={13} c={glass.soft}>
+          <GT size={14} c={glass.soft}>
             {range(im.leave)} · {TYPE[im.leave.type]} · {days(im.workingDays)}.{im.bookings.length ? ` ${first} has ${im.bookings.length} booking${im.bookings.length === 1 ? "" : "s"} then:` : ""}
           </GT>
           {im.bookings.length ? (
             <>
               <GlassCard style={{ paddingHorizontal: 12, paddingVertical: 4 }}>
                 {im.bookings.map((b, i) => (
-                  <View key={b.id} style={{ flexDirection: "row", gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: "rgba(255,244,236,0.08)" }}>
-                    <GT size={13} w="heavy" style={{ width: 74 }}>
+                  <View key={b.id} style={{ flexDirection: "row", gap: 10, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: glass.hair }}>
+                    <GT size={14} w="bold" style={{ width: 104 }}>
                       {C.shortDay(b.day).slice(0, 6)} {C.clock(b.time).time}
                     </GT>
-                    <GT size={13} c={glass.soft} style={{ flex: 1 }} numberOfLines={1}>
+                    <GT size={14} c={glass.soft} style={{ flex: 1 }} numberOfLines={1}>
                       {b.customerName} · {b.serviceNames.join(" + ")}
                     </GT>
                   </View>
@@ -186,13 +178,13 @@ function ApproveSheet({ id, onClose, onDone }: { id: string | null; onClose: () 
                   ["REBOOK", "Ask the customers to rebook", "The bookings are cancelled and each customer gets a WhatsApp asking for a new day and time."],
                 ] as const
               ).map(([k, t, d]) => (
-                <Pressable key={k} onPress={() => setChoice(k)} accessibilityRole="radio" accessibilityState={{ selected: choice === k }} style={{ flexDirection: "row", gap: 10, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: choice === k ? glass.gold : glass.line, backgroundColor: choice === k ? "rgba(228,166,123,0.12)" : "rgba(255,244,236,0.05)" }}>
-                  <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 5, borderColor: choice === k ? glass.gold : "rgba(255,244,236,0.25)", marginTop: 1 }} />
+                <Pressable key={k} onPress={() => setChoice(k)} accessibilityRole="radio" accessibilityState={{ selected: choice === k }} style={[{ flexDirection: "row", gap: 10, padding: 14, borderRadius: 18 }, pickBox(choice === k)]}>
+                  <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: choice === k ? 6 : 1.5, borderColor: glass.veil(choice === k ? 1 : 0.55), marginTop: 1 }} />
                   <View style={{ flex: 1 }}>
-                    <GT size={14} w="bold">
+                    <GT size={15.5} w="bold">
                       {t}
                     </GT>
-                    <GT size={12} c={glass.soft}>
+                    <GT size={13.5} c={glass.soft}>
                       {d}
                     </GT>
                   </View>
@@ -201,7 +193,7 @@ function ApproveSheet({ id, onClose, onDone }: { id: string | null; onClose: () 
             </>
           ) : null}
           <GoldButton label="Approve leave" onPress={approve} />
-          <GT size={12} c={glass.faint} style={{ textAlign: "center" }}>
+          <GT size={13} c={glass.faint} style={{ textAlign: "center" }}>
             {first} is told in the app, their calendar and attendance show the leave, and nobody can book them those days.
           </GT>
         </ScrollView>
@@ -235,16 +227,12 @@ function DeclineSheet({ id, onClose, onDone }: { id: string | null; onClose: () 
           <GT size={21} w="heavy">
             Decline {name}'s leave?
           </GT>
-          <GT size={13} c={glass.soft}>
+          <GT size={14} c={glass.soft}>
             {range(l)} · {TYPE[l.type]}. {name} will see your reason.
           </GT>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
             {REASONS.map((r) => (
-              <Pressable key={r} onPress={() => setChip((c) => (c === r ? null : r))} accessibilityRole="radio" accessibilityState={{ selected: chip === r }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: chip === r ? glass.gold : glass.card, borderWidth: 1, borderColor: chip === r ? glass.gold : glass.line }}>
-                <GT size={13} w="bold" c={chip === r ? glass.ink : glass.soft}>
-                  {r}
-                </GT>
-              </Pressable>
+              <Chip key={r} label={r} on={chip === r} onPress={() => setChip((c) => (c === r ? null : r))} />
             ))}
           </View>
           <TextInput
@@ -255,9 +243,9 @@ function DeclineSheet({ id, onClose, onDone }: { id: string | null; onClose: () 
             placeholder="e.g. Can you take Friday instead?"
             placeholderTextColor={glass.faint}
             accessibilityLabel="Reason"
-            style={{ minHeight: 76, fontFamily: urbanist.medium, fontSize: 14.5, color: glass.cream, backgroundColor: "rgba(26,18,16,0.55)", borderWidth: 1, borderColor: glass.line, borderRadius: 14, padding: 12, textAlignVertical: "top" }}
+            style={{ minHeight: 76, fontFamily: type.medium, fontSize: 14.5, color: glass.cream, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine, borderRadius: 14, padding: 12, textAlignVertical: "top" }}
           />
-          <GoldButton label={`Decline and tell ${name}`} style={{ backgroundColor: "#F08C6A" }} disabled={!reason} onPress={decline} />
+          <GoldButton label={`Decline and tell ${name}`} danger disabled={!reason} onPress={decline} />
           <GhostButton label="Back" onPress={onClose} />
         </View>
       ) : null}
@@ -275,7 +263,7 @@ function TellCustomers({ result, onClose }: { result: Result | null; onClose: ()
         <GT size={21} w="heavy">
           Tell the customers
         </GT>
-        <GT size={13} c={glass.soft}>
+        <GT size={14} c={glass.soft}>
           {result?.moved.length ? `${result.moved.length} moved to another stylist. ` : ""}
           {result?.cancelled.length ? `${result.cancelled.length} need to rebook. ` : ""}Send each one their message.
         </GT>
@@ -286,12 +274,12 @@ function TellCustomers({ result, onClose }: { result: Result | null; onClose: ()
                 <GT size={14.5} w="bold">
                   {a.customerName}
                 </GT>
-                <GT size={12} c={glass.soft}>
+                <GT size={13} c={glass.soft}>
                   {C.shortDay(a.day)} · {C.clock(a.time).time} {C.clock(a.time).ampm} · {a.toStylist ? `now with ${a.toStylist.split(" ")[0]}` : "to rebook"}
                 </GT>
               </View>
               {sent.has(a.appointmentId) ? (
-                <GT size={12.5} w="heavy" c={glass.ok}>
+                <GT size={14} w="bold">
                   Sent ✓
                 </GT>
               ) : (
@@ -302,15 +290,15 @@ function TellCustomers({ result, onClose }: { result: Result | null; onClose: ()
                   }}
                   accessibilityRole="button"
                   accessibilityLabel={`Send WhatsApp to ${a.customerName}`}
-                  style={{ backgroundColor: glass.gold, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7 }}
+                  style={{ backgroundColor: glass.action, borderRadius: 999, minHeight: 40, paddingHorizontal: 16, justifyContent: "center" }}
                 >
-                  <GT size={13} w="heavy" c={glass.ink}>
+                  <GT size={14} w="heavy" c={glass.ink}>
                     WhatsApp
                   </GT>
                 </Pressable>
               )}
             </View>
-            <GT size={12} c={glass.faint}>
+            <GT size={13} c={glass.faint}>
               {a.message}
             </GT>
           </GlassCard>

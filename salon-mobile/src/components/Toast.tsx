@@ -24,7 +24,7 @@ export function ToastHost({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={show}>
       {children}
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + 18, alignItems: "center", paddingHorizontal: 16 }}>
+      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: insets.bottom + 92, alignItems: "center", paddingHorizontal: 16 }}>
         {toast ? (
           <Animated.View
             key={toast.id}
@@ -36,9 +36,9 @@ export function ToastHost({ children }: { children: React.ReactNode }) {
               flexDirection: "row",
               alignItems: "center",
               gap: 10,
-              backgroundColor: toast.tone === "error" ? "#5A1F17" : "rgba(38,22,17,0.97)",
+              backgroundColor: toast.tone === "error" ? glass.cards.hot.colors[2] : glass.sheetDeep,
               borderWidth: 1,
-              borderColor: toast.tone === "error" ? "rgba(240,140,106,0.55)" : glass.line,
+              borderColor: glass.veil(toast.tone === "error" ? 0.5 : 0.24),
               paddingVertical: 13,
               paddingHorizontal: 18,
               borderRadius: 20,
@@ -49,7 +49,7 @@ export function ToastHost({ children }: { children: React.ReactNode }) {
               elevation: 8,
             }}
           >
-            <Icon name={toast.tone === "error" ? "close" : "check"} color={toast.tone === "error" ? glass.late : glass.gold} size={18} strokeWidth={2.25} />
+            <Icon name={toast.tone === "error" ? "close" : "check"} color={glass.cream} size={18} strokeWidth={2.25} />
             <GT size={15} w="bold" style={{ flexShrink: 1 }}>
               {toast.text}
             </GT>

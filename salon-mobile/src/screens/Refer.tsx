@@ -1,5 +1,5 @@
 /**
- * Refer & earn (BUILD-SPEC 4.14), brown glass. Opened from a customer's profile (Refer is in
+ * Refer & earn (BUILD-SPEC 4.14). The code is the red card. Opened from a customer's profile (Refer is in
  * the profile, not the bar). Shows their code to copy or share, and who joined with it.
  */
 import * as Clipboard from "expo-clipboard";
@@ -8,13 +8,16 @@ import { Pressable, Share, TextInput, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { GhostButton, GlassCard, GlassScreen, GoldButton, GT, SectionLabel } from "../components/glass";
 import { Icon } from "../components/Icon";
+import { Strip, Money } from "../components/parts";
+import { Surface } from "../components/Surface";
 import { useToast } from "../components/Toast";
 import config from "../config/salon";
+import { referralEarnings } from "../domain/customers";
 import * as E from "../domain/engine";
 import { useData } from "../domain/store";
 import { inr, maskPhone, shortDate } from "../format";
 import { useNav } from "../nav/Navigator";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 
 export function Refer({ id }: { id?: string }) {
   const data = useData();
@@ -25,33 +28,33 @@ export function Refer({ id }: { id?: string }) {
   const results = useMemo(() => (q.trim() ? E.searchCustomers(data, q, 6) : []), [data, q]);
   const p = useMemo(() => (picked ? safeProfile(data, picked) : null), [data, picked]);
   const { referrerReward, newCustomerReward } = config.referral;
+  const earned = useMemo(() => referralEarnings(data, picked ?? ""), [data, picked]);
+  const rewarded = Object.values(earned.byFriend).filter((n) => n > 0).length;
 
   return (
     <GlassScreen title="Refer & earn" back={id ? "Customer" : "Back"} onBack={nav.pop}>
-      <GT size={13.5} c={glass.soft}>
+      <GT size={14.5} c={glass.soft}>
         Every customer gets a code on their thank-you WhatsApp. A friend tells the counter that code, or the customer's mobile number. On the friend's first paid visit, the friend gets {inr(newCustomerReward)} and the customer gets {inr(referrerReward)}, added to their wallets automatically.
       </GT>
       {!p ? (
         <>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(26,18,16,0.45)", borderWidth: 1, borderColor: glass.line }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, borderRadius: 999, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine }}>
             <Icon name="search" color={glass.soft} size={19} />
-            <TextInput value={q} onChangeText={setQ} autoFocus placeholder="Find the customer by name or number" placeholderTextColor={glass.faint} accessibilityLabel="Find customer" style={{ flex: 1, minHeight: 48, fontFamily: urbanist.medium, fontSize: 15.5, color: glass.cream }} />
+            <TextInput value={q} onChangeText={setQ} autoFocus placeholder="Find the customer by name or number" placeholderTextColor={glass.faint} accessibilityLabel="Find customer" style={{ flex: 1, minHeight: 48, fontFamily: type.medium, fontSize: 15.5, color: glass.cream }} />
           </View>
           {results.length ? (
             <GlassCard style={{ overflow: "hidden" }}>
               {results.map((c, i) => (
-                <Pressable key={c.id} onPress={() => setPicked(c.id)} accessibilityRole="button" accessibilityLabel={`Show code for ${c.name}`} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderTopWidth: i ? 1 : 0, borderColor: "rgba(255,244,236,0.08)" }}>
+                <Pressable key={c.id} onPress={() => setPicked(c.id)} accessibilityRole="button" accessibilityLabel={`Show code for ${c.name}`} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderTopWidth: i ? 1 : 0, borderColor: glass.hair }}>
                   <View style={{ flex: 1 }}>
                     <GT size={15} w="bold">
                       {c.name}
                     </GT>
-                    <GT size={12} c={glass.soft}>
+                    <GT size={13} c={glass.soft}>
                       {maskPhone(c.phone)}
                     </GT>
                   </View>
-                  <GT size={15} c={glass.soft}>
-                    ›
-                  </GT>
+                  <Icon name="chevron" color={glass.soft} size={15} />
                 </Pressable>
               ))}
             </GlassCard>
@@ -66,31 +69,35 @@ export function Refer({ id }: { id?: string }) {
           <CodeCard name={p.name} code={p.referralCode} link={p.referralLink} />
           {!id ? (
             <Pressable onPress={() => (setPicked(null), setQ(""))} accessibilityRole="button" style={{ alignSelf: "center" }} hitSlop={8}>
-              <GT size={13.5} w="bold" c={glass.gold2}>
+              <GT size={14.5} w="bold" style={{ textDecorationLine: "underline" }}>
                 Choose another customer
               </GT>
             </Pressable>
           ) : null}
-          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <SectionLabel>Their referrals</SectionLabel>
-            <GT size={12} c={glass.soft}>
-              {p.referrals.filter((r) => r.referralRewardedAt).length} rewarded
-            </GT>
-          </View>
+          <Strip>
+            <View style={{ flex: 1 }}>
+              <GT size={17}>Earned with this code</GT>
+              <GT size={14} c={glass.soft}>
+                {rewarded} friend{rewarded === 1 ? "" : "s"} came and paid
+              </GT>
+            </View>
+            <Money value={earned.total} size={40} />
+          </Strip>
+          <SectionLabel>Their referrals</SectionLabel>
           <GlassCard style={{ overflow: "hidden" }}>
             {p.referrals.length ? (
               p.referrals.map((r, i) => (
-                <View key={r.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderTopWidth: i ? 1 : 0, borderColor: "rgba(255,244,236,0.08)" }}>
+                <View key={r.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderTopWidth: i ? 1 : 0, borderColor: glass.hair }}>
                   <View style={{ flex: 1 }}>
                     <GT size={15} w="bold">
                       {r.name}
                     </GT>
-                    <GT size={12} c={glass.soft}>
+                    <GT size={13} c={glass.soft}>
                       Joined {shortDate(r.createdAt)}
                     </GT>
                   </View>
-                  <GT size={12.5} w="bold" c={r.referralRewardedAt ? glass.ok : glass.gold2}>
-                    {r.referralRewardedAt ? `+${inr(referrerReward)} paid` : "Waiting for first visit"}
+                  <GT size={14} w={r.referralRewardedAt ? "bold" : "medium"} c={r.referralRewardedAt ? glass.cream : glass.soft}>
+                    {earned.byFriend[r.id] ? `+${inr(earned.byFriend[r.id])} paid` : r.referralRewardedAt ? "Came, over this month's limit" : "Waiting for first visit"}
                   </GT>
                 </View>
               ))
@@ -118,14 +125,13 @@ function CodeCard({ name, code, link }: { name: string; code: string; link: stri
   const toast = useToast();
   const message = `Join me at ${config.displayName}! Use my code ${code} on your first visit and we both get wallet credit. ${link}`;
   return (
-    <View style={{ padding: 20, borderRadius: 24, alignItems: "center", gap: 10, backgroundColor: "rgba(228,166,123,0.18)", borderWidth: 1, borderColor: "rgba(228,166,123,0.5)" }}>
-      <GT size={13} c={glass.soft}>
-        {name.split(" ")[0]}'s code
-      </GT>
-      <GT size={38} w="heavy" selectable style={{ letterSpacing: 5, lineHeight: 46 }}>
+    <View style={{ padding: 20, borderRadius: 27, overflow: "hidden", alignItems: "center", gap: 8, backgroundColor: glass.cards.hot.colors[1], borderWidth: 1, borderColor: glass.veil(0.2) }}>
+      <Surface spec={glass.cards.hot} />
+      <GT size={46} selectable style={{ letterSpacing: 4, lineHeight: 54 }}>
         {code}
       </GT>
-      <GT size={12} c={glass.soft} selectable numberOfLines={1}>
+      <GT size={17}>{name.split(" ")[0]}'s code</GT>
+      <GT size={14} c={glass.soft} selectable numberOfLines={1}>
         {link}
       </GT>
       <View style={{ flexDirection: "row", gap: 8, alignSelf: "stretch", marginTop: 4 }}>
@@ -139,7 +145,7 @@ function CodeCard({ name, code, link }: { name: string; code: string; link: stri
         />
         <GoldButton
           label="Share"
-          style={{ flex: 1, paddingVertical: 12 }}
+          style={{ flex: 1, minHeight: 46 }}
           onPress={async () => {
             try {
               await Share.share({ message });

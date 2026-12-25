@@ -1,10 +1,11 @@
-import { Urbanist_400Regular, Urbanist_500Medium, Urbanist_600SemiBold, Urbanist_700Bold, Urbanist_800ExtraBold } from "@expo-google-fonts/urbanist";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { AppState, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { brand } from "./src/components/Brand";
+import { Opening } from "./src/components/BulbMirror";
 import { Intro } from "./src/components/Intro";
 import { ToastHost } from "./src/components/Toast";
 import * as E from "./src/domain/engine";
@@ -32,6 +33,7 @@ import { Legal } from "./src/screens/Legal";
 import { Refer } from "./src/screens/Refer";
 import { Reminders } from "./src/screens/Reminders";
 import { Receipt, VisitScreen } from "./src/screens/Visit";
+import { skinFonts } from "./src/theme/fonts";
 import { APP_MAX_WIDTH, glass } from "./src/theme/tokens";
 
 function render(route: Route) {
@@ -130,27 +132,15 @@ function Root() {
       render={(route) => (
         <>
           {render(route)}
-          <StatusBarForRoute />
+          <StatusBar style="light" />
         </>
       )}
     />
   );
 }
 
-function StatusBarForRoute() {
-  const { top } = useNav();
-  const dark = ["home", "login", "setup", "attendance", "calendar", "customers", "profile", "reminders", "me", "myAttendance", "myLeave", "changePassword", "staffPrivacy", "leaveRequests", "myCustomers", "todayBookings", "ownerStylist", "staffCard", "addStylist", "staffAttendance", "topSpenders", "bill", "services", "checkRules", "counter", "visit", "receipt", "refer", "legal", "owner"].includes(top.name);
-  return <StatusBar style={dark ? "light" : "dark"} />;
-}
-
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({
-    Urbanist_400Regular,
-    Urbanist_500Medium,
-    Urbanist_600SemiBold,
-    Urbanist_700Bold,
-    Urbanist_800ExtraBold,
-  });
+  const [fontsLoaded, fontError] = useFonts(skinFonts);
   const ready = useStoreReady();
   const loadFailed = useLoadFailed();
   // Never hold the app hostage to fonts: if they fail or are slow, draw with system fonts.
@@ -163,7 +153,7 @@ export default function App() {
     return () => (clearTimeout(t), sub.remove());
   }, []);
   const fontsSettled = fontsLoaded || !!fontError || fontWaitOver;
-  // The intro video plays every time the app opens (BUILD-SPEC 2.1), over the login.
+  // The salon's intro film, or the bulb mirror lighting up, plays every time the app opens (BUILD-SPEC 2.1), over the login.
   const [introDone, setIntroDone] = useState(false);
 
   return (
@@ -190,7 +180,7 @@ export default function App() {
                 </ToastHost>
               )
             ) : null}
-            {!introDone ? <Intro onDone={() => setIntroDone(true)} /> : null}
+            {introDone ? null : brand.video ? <Intro onDone={() => setIntroDone(true)} /> : fontsSettled ? <Opening onDone={() => setIntroDone(true)} /> : null}
           </View>
         </View>
       </SafeAreaProvider>

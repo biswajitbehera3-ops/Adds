@@ -1,32 +1,53 @@
 /**
- * Reminders, inside Customers (BUILD-SPEC 4.12), brown glass. The ladder for each customer who
+ * Reminders, inside Customers (BUILD-SPEC 4.12). The red card is the next one to do. The ladder for each customer who
  * is due back: WhatsApp message 1 → message 2 a month later → a call from the stylist who
  * served them last → then nothing until they visit. Each step is done once for the whole
  * salon; a done step waits in "Waiting" until the next one opens. Tapping a row shows the
  * message, which can be edited before it opens in WhatsApp.
  */
-import { LinearGradient } from "expo-linear-gradient";
 import { useMemo, useState } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Linking, Pressable, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, LinearTransition, useReducedMotion } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { GlassCard, GoldButton, GT } from "../components/glass";
+import { GlassCard, GlassScreen, GoldButton, GT } from "../components/glass";
+import { BigCard, Chip, Figure, Initials } from "../components/parts";
 import { useToast } from "../components/Toast";
 import * as E from "../domain/engine";
 import { UserError } from "../domain/errors";
 import { commit, useData } from "../domain/store";
 import { relativeDays, shortDate } from "../format";
 import { useNav } from "../nav/Navigator";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 import { useCurrentStaff } from "./Attendance";
 
 type R = ReturnType<typeof E.overdueReminders>[number];
-const AVATAR = ["#E4A67B", "#F3E6D8", "#B98E78", "#D9B79E", "#C99A7E"];
+
+/** Opens WhatsApp with the message, or the phone for a call, and records the step for the whole salon. */
+function useReminderSteps(meId: string | null) {
+  const toast = useToast();
+  const send = async (r: R, msg: string) => {
+    try {
+      commit((d) => E.logReminder(d, { customerId: r.customerId, serviceId: r.serviceId, message: msg, status: "OPENED", by: meId }));
+      await Linking.openURL(E.whatsappLink(r.phone, msg.trim()));
+      toast(`Opened WhatsApp for ${r.name.split(" ")[0]}`);
+    } catch (e) {
+      toast(e instanceof UserError ? e.message : "Couldn't open WhatsApp on this device.", "error");
+    }
+  };
+  const call = async (r: R) => {
+    try {
+      commit((d) => E.logReminderCall(d, { customerId: r.customerId, serviceId: r.serviceId, by: meId }));
+      await Linking.openURL(`tel:${r.phone}`);
+      toast(`Calling ${r.name.split(" ")[0]}. No more reminders until they visit.`);
+    } catch (e) {
+      toast(e instanceof UserError ? e.message : "Couldn't start the call on this device.", "error");
+    }
+  };
+  return { send, call };
+}
 
 export function Reminders() {
   const data = useData();
   const nav = useNav();
-  const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const me = useCurrentStaff();
   const all = useMemo(() => E.overdueReminders(data), [data]);
@@ -35,36 +56,33 @@ export function Reminders() {
   const mine = (r: R) => E.reminderIsMine(r, me?.id ?? null);
   const list = all.filter((r) => (filter === "todo" ? mine(r) : !mine(r)));
   const todo = all.filter(mine).length;
+  const next = all.find(mine);
+  const steps = useReminderSteps(me?.id ?? null);
 
   return (
-    <View style={{ flex: 1, backgroundColor: glass.deep }}>
-      <LinearGradient colors={[glass.glow, glass.mid, glass.deep]} locations={[0, 0.42, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.6, y: 1 }} style={StyleSheet.absoluteFill} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: insets.bottom + 48, gap: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Pressable onPress={nav.pop} accessibilityRole="button" accessibilityLabel="Back to customers" hitSlop={10}>
-          <GT size={13.5} w="bold" c={glass.gold2}>
-            ‹ Customers
-          </GT>
-        </Pressable>
-        <GT size={28} w="heavy" accessibilityRole="header" style={{ lineHeight: 34 }}>
-          Reminders
-        </GT>
-        <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="tablist">
-          {(
-            [
-              ["todo", `To do · ${todo}`],
-              ["wait", `Waiting · ${all.length - todo}`],
-            ] as const
-          ).map(([k, label]) => {
-            const on = k === filter;
-            return (
-              <Pressable key={k} onPress={() => (setFilter(k), setOpen(null))} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? glass.gold : glass.card, borderWidth: 1, borderColor: on ? glass.gold : glass.line }}>
-                <GT size={13.5} w="bold" c={on ? glass.ink : glass.soft}>
-                  {label}
-                </GT>
-              </Pressable>
-            );
-          })}
-        </View>
+    <GlassScreen title="Reminders" sub="Customers who are due back" back="Customers" onBack={nav.pop}>
+      {next ? (
+        <BigCard
+          tone="hot"
+          icon={next.step === "call" ? "phone" : "chat"}
+          label={`Next: ${next.name}`}
+          note={`${next.serviceName} · ${next.step === "message1" ? `due ${next.daysOverdue ? daysLate(next.daysOverdue) : "today"}` : next.step === "message2" ? "second message, no visit since the first" : "two messages, no visit: call them"}`}
+          figure={
+            <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+              <Figure value={todo} size={52} />
+              <GT size={14} c={glass.soft} style={{ marginBottom: 9 }}>
+                to do
+              </GT>
+            </View>
+          }
+          button={next.step === "call" ? "Call" : "Send"}
+          onButton={() => (next.step === "call" ? steps.call(next) : steps.send(next, next.message))}
+        />
+      ) : null}
+      <View style={{ flexDirection: "row", gap: 6 }} accessibilityRole="tablist">
+        <Chip label={`To do ${todo}`} on={filter === "todo"} onPress={() => (setFilter("todo"), setOpen(null))} />
+        <Chip label={`Waiting ${all.length - todo}`} on={filter === "wait"} onPress={() => (setFilter("wait"), setOpen(null))} />
+      </View>
 
         {list.length ? (
           <GlassCard style={{ overflow: "hidden" }}>
@@ -85,16 +103,16 @@ export function Reminders() {
           </View>
         )}
 
-        <GT size={12} c={glass.faint} style={{ textAlign: "center", lineHeight: 17 }}>
+        <GT size={13.5} c={glass.soft} style={{ lineHeight: 19 }}>
           Message 1 when due, message 2 a month later, then a call from whoever served them last. Each step is done once for the whole salon; after the call, no more reminders until they visit. Only customers who said yes to WhatsApp messages are listed.
         </GT>
-      </ScrollView>
-    </View>
+    </GlassScreen>
   );
 }
 
+const daysLate = (n: number) => (n === 1 ? "yesterday" : `${n} days ago`);
+
 function Row({ r, index, meId, meName, open, onToggle }: { r: R; index: number; meId: string | null; meName: string | null; open: boolean; onToggle: () => void }) {
-  const toast = useToast();
   const [msg, setMsg] = useState(r.message);
   const who = (name: string | null) => (name && name === meName ? "you" : (name?.split(" ")[0] ?? "their stylist"));
   const isCall = r.step === "call";
@@ -102,28 +120,13 @@ function Row({ r, index, meId, meName, open, onToggle }: { r: R; index: number; 
   const locked = !!r.lockedUntil;
   const first = r.name.split(" ")[0];
 
-  const send = async () => {
-    try {
-      commit((d) => E.logReminder(d, { customerId: r.customerId, serviceId: r.serviceId, message: msg, status: "OPENED", by: meId }));
-      await Linking.openURL(E.whatsappLink(r.phone, msg.trim()));
-      toast(`Opened WhatsApp for ${first}`);
-    } catch (e) {
-      toast(e instanceof UserError ? e.message : "Couldn't open WhatsApp on this device.", "error");
-    }
-  };
-  const call = async () => {
-    try {
-      commit((d) => E.logReminderCall(d, { customerId: r.customerId, serviceId: r.serviceId, by: meId }));
-      await Linking.openURL(`tel:${r.phone}`);
-      toast(`Calling ${first}. No more reminders until they visit.`);
-    } catch (e) {
-      toast(e instanceof UserError ? e.message : "Couldn't start the call on this device.", "error");
-    }
-  };
+  const steps = useReminderSteps(meId);
+  const send = () => steps.send(r, msg);
+  const call = () => steps.call(r);
 
   const sub =
     r.step === "message1"
-      ? `Message 1 · due ${r.daysOverdue ? `${r.daysOverdue} days ago` : "today"} · last ${shortDate(r.lastVisit)}`
+      ? `Message 1 · due ${r.daysOverdue ? daysLate(r.daysOverdue) : "today"} · last ${shortDate(r.lastVisit)}`
       : r.step === "message2"
         ? locked
           ? `Message 1 sent by ${who(r.remindedBy)} ${relativeDays(r.remindedAt!)}`
@@ -134,39 +137,31 @@ function Row({ r, index, meId, meName, open, onToggle }: { r: R; index: number; 
 
   const action = locked ? (
     <View style={{ alignItems: "flex-end" }}>
-      <GT size={12.5} w="heavy" c={glass.ok}>
-        Sent ✓
-      </GT>
-      <GT size={11} w="semibold" c={glass.faint}>
+      <GT size={14}>Sent ✓</GT>
+      <GT size={13} c={glass.soft}>
         {isCall ? "call" : "2nd"} from {shortDate(r.lockedUntil!)}
       </GT>
     </View>
   ) : isCall && !myCall ? (
-    <GT size={12.5} w="bold" c={glass.faint} style={{ textAlign: "right" }}>
+    <GT size={14} c={glass.soft} style={{ textAlign: "right" }}>
       {who(r.callerName)}
       {"\n"}calls
     </GT>
   ) : (
-    <View style={{ backgroundColor: isCall ? glass.ok : glass.gold, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7 }}>
-      <GT size={13} w="heavy" c={glass.ink}>
-        {isCall ? "Call" : r.step === "message2" ? "Send 2nd" : "Send"}
-      </GT>
+    <View style={{ borderRadius: 999, borderWidth: 1.2, borderColor: glass.veil(0.6), paddingHorizontal: 14, paddingVertical: 7 }}>
+      <GT size={14.5}>{isCall ? "Call" : r.step === "message2" ? "Send 2nd" : "Send"}</GT>
     </View>
   );
 
   return (
-    <View style={{ borderTopWidth: index ? 1 : 0, borderColor: "rgba(255,244,236,0.08)" }}>
+    <View style={{ borderTopWidth: index ? 1 : 0, borderColor: glass.hair }}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${r.name}, ${r.serviceName}. ${sub}`} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: AVATAR[index % AVATAR.length], alignItems: "center", justifyContent: "center" }}>
-          <GT size={13.5} w="heavy" c={glass.ink}>
-            {r.name.split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase()}
-          </GT>
-        </View>
+        <Initials name={r.name} size={40} />
         <View style={{ flex: 1 }}>
-          <GT size={15.5} w="bold" numberOfLines={1}>
+          <GT size={16} numberOfLines={1}>
             {r.name}
           </GT>
-          <GT size={12.5} c={glass.soft} numberOfLines={2}>
+          <GT size={14} c={glass.soft} numberOfLines={2}>
             {r.serviceName} · {sub}
           </GT>
         </View>
@@ -175,7 +170,7 @@ function Row({ r, index, meId, meName, open, onToggle }: { r: R; index: number; 
       {open ? (
         <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>
           {isCall ? (
-            <GT size={13} c={glass.soft}>
+            <GT size={14} c={glass.soft}>
               Two WhatsApp messages and no visit, so no more messages. {myCall ? `You served ${first} last: give them a call (tap Call).` : `${who(r.callerName)} served them last and makes the call.`} After the call they won't be reminded again until they come in.
             </GT>
           ) : (
@@ -186,15 +181,15 @@ function Row({ r, index, meId, meName, open, onToggle }: { r: R; index: number; 
               editable={!locked}
               accessibilityLabel="Reminder message"
               selectionColor={glass.gold}
-              style={{ minHeight: 96, padding: 12, borderRadius: 14, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: glass.line, fontFamily: urbanist.medium, fontSize: 14.5, lineHeight: 20, color: glass.cream, textAlignVertical: "top" }}
+              style={{ minHeight: 96, padding: 12, borderRadius: 14, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine, fontFamily: type.medium, fontSize: 14.5, lineHeight: 20, color: glass.cream, textAlignVertical: "top" }}
             />
           )}
           {locked ? (
-            <GT size={12.5} c={glass.faint}>
+            <GT size={13.5} c={glass.faint}>
               Done by {who(r.remindedBy)} {relativeDays(r.remindedAt!)}. The next step opens on {shortDate(r.lockedUntil!)}.
             </GT>
           ) : isCall ? (
-            myCall ? <GoldButton label={`Call ${first}`} onPress={call} style={{ backgroundColor: glass.ok }} /> : null
+            myCall ? <GoldButton label={`Call ${first}`} onPress={call} /> : null
           ) : (
             <GoldButton label={r.step === "message2" ? "Send message 2 on WhatsApp" : "Send on WhatsApp"} onPress={send} disabled={!msg.trim()} />
           )}

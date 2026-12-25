@@ -4,6 +4,7 @@ import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Backdrop, easeOut, GhostButton, GoldButton, GT } from "../components/glass";
 import { Icon } from "../components/Icon";
+import { Arch, Tag, Title, TopBar } from "../components/parts";
 import { useToast } from "../components/Toast";
 import config from "../config/salon";
 import * as E from "../domain/engine";
@@ -13,7 +14,7 @@ import { commit, setSession, useData, useSession } from "../domain/store";
 import type { Staff } from "../domain/types";
 import { longDate } from "../format";
 import { savePhoto, takeSelfie } from "../platform/photos";
-import { glass } from "../theme/tokens";
+import { glass, GUTTER } from "../theme/tokens";
 
 /** Salon-local clock, HH:MM. */
 export function istTime(at: Date | string): string {
@@ -28,7 +29,7 @@ export function useCurrentStaff(): Staff | null {
   return session?.role === "staff" ? (data.staff.find((s) => s.id === session.staffId) ?? null) : null;
 }
 
-/** The first thing staff see after signing in (BUILD-SPEC 2.3): a glass check-in with a selfie. */
+/** The first thing staff see after signing in (BUILD-SPEC 2.3): a selfie in a lit arched mirror. */
 export function Attendance() {
   const staff = useCurrentStaff();
   const insets = useSafeAreaInsets();
@@ -72,58 +73,42 @@ export function Attendance() {
   const enter = (i: number) => (reduced ? undefined : FadeInDown.duration(420).delay(i * 90).easing(easeOut));
   return (
     <Backdrop>
-      <View style={{ flex: 1, paddingTop: insets.top + 18, paddingHorizontal: 20, paddingBottom: insets.bottom + 20, gap: 18 }}>
-        <Animated.View entering={enter(0)} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <View style={{ flexShrink: 1, gap: 2 }}>
-            <GT size={11.5} w="heavy" c={glass.gold2} style={{ letterSpacing: 1.2, textTransform: "uppercase" }}>
-              First login today
-            </GT>
-            <GT size={28} w="heavy" accessibilityRole="header" style={{ lineHeight: 34 }}>
-              Hi {staff.name.split(" ")[0]}, check in
-            </GT>
-            <GT size={13} c={glass.soft}>
-              {longDate(now)}
-            </GT>
-          </View>
-          <Pressable onPress={() => setSession(null)} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={10} style={{ paddingTop: 4 }}>
-            <GT size={13.5} w="bold" c={glass.gold2}>
-              Sign out
-            </GT>
-          </Pressable>
+      <View style={{ flex: 1, paddingTop: insets.top + 8, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 20, gap: 10 }}>
+        <Animated.View entering={enter(0)} style={{ gap: 14 }}>
+          <TopBar
+            role="Check in"
+            right={
+              <Pressable onPress={() => setSession(null)} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={10} style={{ minHeight: 44, justifyContent: "center" }}>
+                <GT size={14.5} w="bold">
+                  Sign out
+                </GT>
+              </Pressable>
+            }
+          />
+          <Title sub={`First login today · ${longDate(now)}`}>Hi {staff.name.split(" ")[0]}, check in</Title>
         </Animated.View>
 
-        <Animated.View entering={enter(1)} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 18 }}>
-          <View style={{ width: 236, height: 236, borderRadius: 118, padding: 6, borderWidth: 1.5, borderColor: "rgba(245,201,160,0.6)", backgroundColor: glass.card }}>
-            <View style={{ flex: 1, borderRadius: 112, overflow: "hidden", backgroundColor: "rgba(26,18,16,0.45)", alignItems: "center", justifyContent: "center" }}>
-              {shot ? (
-                <Image source={{ uri: shot.uri }} style={{ width: 224, height: 224 }} accessibilityLabel="Your selfie" />
-              ) : (
-                <View style={{ alignItems: "center", gap: 8, paddingHorizontal: 28 }}>
-                  <Icon name="person" color={glass.gold2} size={44} />
-                  <GT size={13.5} c={glass.soft} style={{ textAlign: "center" }}>
-                    Take a selfie at the counter to mark today's attendance
-                  </GT>
-                </View>
-              )}
-              {shot ? (
-                <View style={{ position: "absolute", bottom: 16, backgroundColor: "rgba(26,18,16,0.7)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
-                  <GT size={12} w="semibold">
-                    {istTime(shot.at)} · {istDate(shot.at)}
-                  </GT>
-                </View>
-              ) : null}
-            </View>
-          </View>
-          <View style={{ alignItems: "center", gap: 6 }}>
-            <GT size={46} w="heavy" style={{ lineHeight: 54, fontVariant: ["tabular-nums"] }}>
+        <Animated.View entering={enter(1)} style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 16 }}>
+          <Arch width={210} height={264}>
+            {shot ? (
+              <Image source={{ uri: shot.uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" accessibilityLabel="Your selfie" />
+            ) : (
+              <View style={{ alignItems: "center", gap: 12, paddingHorizontal: 26, paddingTop: 26 }}>
+                <Icon name="person" color={glass.cream} size={46} strokeWidth={1.3} />
+                <GT size={14.5} c={glass.soft} style={{ textAlign: "center" }}>
+                  Take a selfie at the counter to mark today's attendance
+                </GT>
+              </View>
+            )}
+            {shot ? <Tag style={{ position: "absolute", bottom: 14, alignSelf: "center" }}>{`${istTime(shot.at)} · ${istDate(shot.at)}`}</Tag> : null}
+          </Arch>
+          <View style={{ alignItems: "center", gap: 8 }}>
+            <GT size={47} style={{ lineHeight: 54, fontVariant: ["tabular-nums"] }}>
               {istTime(shot?.at ?? now)}
             </GT>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: late ? "rgba(240,160,138,0.16)" : "rgba(143,214,164,0.14)", borderWidth: 1, borderColor: late ? "rgba(240,160,138,0.45)" : "rgba(143,214,164,0.4)" }}>
-              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: late ? glass.late : glass.ok }} />
-              <GT size={13} w="bold" c={late ? glass.late : glass.ok}>
-                {late ? "Late" : "On time"} · shift starts {staff.shiftStart ?? config.shift.start}
-              </GT>
-            </View>
+            <Tag dot={late ? glass.dotLate : glass.dotOk} style={{ alignSelf: "center", height: 32, borderRadius: 16, paddingHorizontal: 14 }}>
+              {`${late ? "Late" : "On time"} · shift starts ${staff.shiftStart ?? config.shift.start}`}
+            </Tag>
           </View>
         </Animated.View>
 

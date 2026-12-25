@@ -1,17 +1,19 @@
 /**
- * The bill and the receipt (BUILD-SPEC 4.6, 4.7), brown glass, as approved.
- * Bill: who is in the chair since when, the services (anything added after the start is
- * marked "added"), pay from wallet, Cash / UPI / Card, Collect. "Customer left without a
+ * The bill and the receipt (BUILD-SPEC 4.6, 4.7).
+ * Bill: the red card is what to collect now; under it the services (anything added after the
+ * start is marked "added"), pay from wallet, Cash / UPI / Card, Collect. "Customer left without a
  * service" cancels the visit (two taps).
- * Receipt: the bill with the PAID stamp landing (motion P5), the WhatsApp thank-you, Next
- * customer, and Undo for the first 2 minutes.
+ * Receipt: the red ticket with the PAID stamp landing (motion P5), the wallet left, the
+ * WhatsApp thank-you, Next customer, and Undo for the first 2 minutes.
  */
 import { useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from "react-native-reanimated";
-import { GhostButton, GlassCard, GlassScreen, GlassSheet, GlassSwitch, GoldButton, GT, WalletBadge } from "../components/glass";
+import { GhostButton, GlassCard, GlassScreen, GlassSheet, GlassSwitch, GoldButton, GT } from "../components/glass";
 import { OwnerApproval, WhatsAppCode } from "../components/Guards";
+import { BillLines, payWords } from "../components/History";
 import { Icon } from "../components/Icon";
+import { BigCard, Chip, Knob, Line, Money, Strip } from "../components/parts";
 import { ServicePicker } from "../components/ServicePicker";
 import { Stamp } from "../components/Stamp";
 import { useToast } from "../components/Toast";
@@ -23,7 +25,7 @@ import { commit, useData, useSession } from "../domain/store";
 import type { PaymentMethod } from "../domain/types";
 import { inr } from "../format";
 import { useNav } from "../nav/Navigator";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 import { istTime, useCurrentStaff } from "./Attendance";
 
 const itemsOf = (serviceIds: string[], addOnIds: string[]) => [
@@ -91,22 +93,20 @@ export function VisitScreen({ id }: { id: string }) {
   };
 
   return (
-    <GlassScreen title={customer.name.split(" ")[0]} back="Home" onBack={nav.pop} after={<TopUpSheet customer={customer} visible={topUpOpen} onClose={() => setTopUpOpen(false)} onDone={() => setUseWallet(null)} />}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: -6 }}>
-        <GT size={13} c={glass.soft} style={{ flex: 1 }}>
-          In the chair since {istTime(visit.createdAt)} · {customer.name}
-        </GT>
-        <WalletBadge amount={customer.walletBalance} size={70} />
-      </View>
+    <GlassScreen title={customer.name} sub={`In the chair since ${istTime(visit.createdAt)} · wallet ${inr(customer.walletBalance)}`} back="Home" onBack={nav.pop} after={<>
+        <TopUpSheet customer={customer} visible={topUpOpen} onClose={() => setTopUpOpen(false)} onDone={() => setUseWallet(null)} />
+        <OtherSheet open={otherOpen} onClose={() => setOtherOpen(false)} onAdd={(name, price) => run(() => (commit((d) => E.addVisitExtra(d, { visitId: visit.id, name, price })), setOtherOpen(false)))} />
+      </>}>
+      <BigCard tone="hot" icon="rupee" height={176} label={due > 0 || !total ? `To collect ${method === "CASH" ? "in cash" : `by ${methodText}`}` : "Nothing to collect"} note={walletAmount > 0 ? `${inr(walletAmount)} comes from the wallet` : `Bill of ${inr(total)}`} amount={due} />
 
       <GlassCard style={{ padding: 16, gap: 8 }}>
         {items.map((it) => (
           <View key={it.id} style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <GT size={14.5} c={glass.soft}>
+            <GT size={15.5}>
               {it.name}
-              {!startIds.has(it.id) ? <GT size={13} c={glass.gold2}> · added</GT> : null}
+              {!startIds.has(it.id) ? <GT size={14} c={glass.soft}>{"  added"}</GT> : null}
             </GT>
-            <GT size={14.5} w="bold" style={{ fontVariant: ["tabular-nums"] }}>
+            <GT size={15.5} style={{ fontVariant: ["tabular-nums"] }}>
               {inr(it.price)}
             </GT>
           </View>
@@ -114,11 +114,11 @@ export function VisitScreen({ id }: { id: string }) {
         {extras.map((x, i) => (
           <View key={`x${i}`} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
             <View style={{ flex: 1 }}>
-              <GT size={14.5} c={glass.soft}>
-                {x.name} <GT size={12} c={x.approvedAt ? glass.ok : glass.late}>· {x.approvedAt ? "owner approved" : "waiting for owner"}</GT>
+              <GT size={15.5}>
+                {x.name} <GT size={14} c={glass.soft}>{x.approvedAt ? " owner approved" : " waiting for owner"}</GT>
               </GT>
             </View>
-            <GT size={14.5} w="bold" style={{ fontVariant: ["tabular-nums"] }}>
+            <GT size={15.5} style={{ fontVariant: ["tabular-nums"] }}>
               {inr(x.price)}
             </GT>
             {!x.approvedAt ? (
@@ -128,31 +128,27 @@ export function VisitScreen({ id }: { id: string }) {
             ) : null}
           </View>
         ))}
-        <View style={{ height: 1, backgroundColor: glass.line, marginVertical: 4 }} />
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-          <GT size={16} w="heavy">
-            Total
-          </GT>
-          <GT size={22} w="heavy" style={{ fontVariant: ["tabular-nums"] }}>
-            {inr(total)}
-          </GT>
+        <Line style={{ marginVertical: 4 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <GT size={16}>Total</GT>
+          <Money value={total} size={30} />
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <Pressable onPress={() => setEditing((x) => !x)} accessibilityRole="button" accessibilityState={{ expanded: editing }} hitSlop={6}>
-            <GT size={13} w="bold" c={glass.gold2}>
+            <GT size={15} w="bold" c={glass.gold2}>
               {editing ? "Done adding" : "+ Add or change services"}
             </GT>
           </Pressable>
           <Pressable onPress={() => setOtherOpen(true)} accessibilityRole="button" hitSlop={6}>
-            <GT size={13} w="bold" c={glass.soft}>
+            <GT size={15} c={glass.soft}>
               Not in the list?
             </GT>
           </Pressable>
         </View>
       </GlassCard>
       {waiting.length ? (
-        <View style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: "rgba(240,160,138,0.12)", borderWidth: 1, borderColor: "rgba(240,160,138,0.45)" }}>
-          <GT size={13} c={glass.cream}>
+        <View style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: glass.dangerWash, borderWidth: 1, borderColor: glass.dotWarn }}>
+          <GT size={14} c={glass.cream}>
             {waiting.map((x) => x.name).join(", ")} isn't in the salon's list, so the owner must approve it before payment.
           </GT>
           {isOwner ? <GoldButton label="Approve" onPress={() => run(() => commit((d) => E.approveVisitExtras(d, visit.id)))} /> : <GhostButton label="Owner approves here" tone={glass.gold2} onPress={() => setApproveOpen(true)} />}
@@ -165,24 +161,23 @@ export function VisitScreen({ id }: { id: string }) {
       ) : null}
 
       {customer.walletBalance > 0 ? (
-        <Pressable onPress={() => setUseWallet(!walletOn)} accessibilityRole="switch" accessibilityState={{ checked: walletOn }} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 18, backgroundColor: glass.card, borderWidth: 1, borderColor: walletOn ? glass.gold : glass.line }}>
-          <View style={{ flex: 1 }}>
-            <GT size={15} w="bold">
-              Pay from wallet
-            </GT>
-            <GT size={12.5} c={glass.soft}>
-              {walletOn && total ? `${inr(walletAmount)} of ${inr(customer.walletBalance)}` : `${inr(customer.walletBalance)} available`}
-            </GT>
-          </View>
-          <View style={{ width: 46, height: 28, borderRadius: 14, padding: 3, backgroundColor: walletOn ? glass.gold : "rgba(255,244,236,0.18)", alignItems: walletOn ? "flex-end" : "flex-start" }}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: glass.cream }} />
-          </View>
+        <Pressable onPress={() => setUseWallet(!walletOn)} accessibilityRole="switch" accessibilityState={{ checked: walletOn }} accessibilityLabel={`Pay from wallet, ${inr(customer.walletBalance)} available`}>
+          <Strip>
+            <Icon name="wallet" color={glass.cream} size={23} />
+            <View style={{ flex: 1 }}>
+              <GT size={16}>Pay from wallet</GT>
+              <GT size={14} c={glass.soft}>
+                {walletOn && total ? `${inr(walletAmount)} of ${inr(customer.walletBalance)}` : `${inr(customer.walletBalance)} available`}
+              </GT>
+            </View>
+            <Knob on={walletOn} />
+          </Strip>
         </Pressable>
       ) : null}
       <View style={{ flexDirection: "row", justifyContent: "flex-end", display: isOwner ? "flex" : "none" }}>
         <Pressable onPress={() => setTopUpOpen(true)} accessibilityRole="button" accessibilityLabel="Top up wallet" hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Icon name="wallet" color={glass.gold2} size={17} />
-          <GT size={13} w="bold" c={glass.gold2}>
+          <Icon name="wallet" color={glass.gold2} size={18} />
+          <GT size={15} c={glass.gold2}>
             Top up wallet
           </GT>
         </Pressable>
@@ -199,7 +194,7 @@ export function VisitScreen({ id }: { id: string }) {
         />
       ) : null}
 
-      <GT size={12.5} c={glass.soft} style={{ textAlign: "center", marginTop: 6 }}>
+      <GT size={14} c={glass.soft} style={{ textAlign: "center", marginTop: 2 }}>
         {walletAmount > 0 ? `${inr(walletAmount)} from wallet${due > 0 ? ` · ${inr(due)} by ${methodText}` : ""}` : `${inr(due)} by ${methodText}`}
       </GT>
       {needsCode ? <WhatsAppCode phone={customer.phone} purpose={`pay ${inr(walletAmount)} from your wallet`} verified={walletOk} onVerified={setWalletOk} /> : null}
@@ -207,21 +202,20 @@ export function VisitScreen({ id }: { id: string }) {
       {confirmCancel ? (
         <View style={{ flexDirection: "row", gap: 8 }}>
           <GhostButton label="Keep visit" style={{ flex: 1 }} onPress={() => setConfirmCancel(false)} />
-          <GhostButton label="They left" tone="#F08C6A" style={{ flex: 1 }} onPress={cancel} />
+          <GhostButton label="They left" tone={glass.warn} style={{ flex: 1 }} onPress={cancel} />
         </View>
       ) : (
         <Pressable onPress={() => setConfirmCancel(true)} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 8 }}>
-          <GT size={13.5} c={glass.soft}>
+          <GT size={15} c={glass.soft} style={{ textDecorationLine: "underline" }}>
             Customer left without a service
           </GT>
         </Pressable>
       )}
       {confirmCancel ? (
-        <GT size={12} c={glass.faint} style={{ textAlign: "center" }}>
+        <GT size={13} c={glass.faint} style={{ textAlign: "center" }}>
           This is recorded with your name and the time, and the owner sees it.
         </GT>
       ) : null}
-      <OtherSheet open={otherOpen} onClose={() => setOtherOpen(false)} onAdd={(name, price) => run(() => (commit((d) => E.addVisitExtra(d, { visitId: visit.id, name, price })), setOtherOpen(false)))} />
       <OwnerApproval
         open={approveOpen}
         onClose={() => setApproveOpen(false)}
@@ -248,14 +242,14 @@ function OtherSheet({ open, onClose, onAdd }: { open: boolean; onClose: () => vo
   useEffect(() => {
     if (open) (setName(""), setPrice(""));
   }, [open]);
-  const input = { minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: urbanist.medium, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: glass.line } as const;
+  const input = { minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: type.medium, fontSize: 16, color: glass.cream, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine } as const;
   return (
     <GlassSheet open={open} onClose={onClose} label="Service not in the list">
       <View style={{ gap: 12, paddingHorizontal: 20, paddingBottom: 20 }}>
         <GT size={20} w="heavy">
           Not in the list
         </GT>
-        <GT size={13} c={glass.soft}>
+        <GT size={14} c={glass.soft}>
           Type what was done and its price. The owner must approve it before the customer pays.
         </GT>
         <TextInput value={name} onChangeText={setName} placeholder="e.g. Keratin touch-up" placeholderTextColor={glass.faint} accessibilityLabel="Service name" style={input} />
@@ -294,7 +288,6 @@ export function Receipt({ visitId }: { visitId: string }) {
   const voided = visit.status === "VOID";
   // Same rule as the engine: a clock set back before the payment shows no Undo (SECURITY-LESSONS R1-3).
   const undoLeft = visit.paidAt && E.canStaffUndo(visit, now) ? Math.max(0, config.undoWindowMinutes * 60 - Math.floor((now.getTime() - new Date(visit.paidAt).getTime()) / 1000)) : 0;
-  const items = E.billLines(visit).map((l, i) => ({ id: `${i}`, ...l }));
   const referrerPaid = referral.find((t) => t.customerId !== customer.id)?.amount ?? 0;
   const sendThanks = async () => {
     try {
@@ -313,41 +306,37 @@ export function Receipt({ visitId }: { visitId: string }) {
       toast(e instanceof UserError ? e.message : "Couldn't undo.", "error");
     }
   };
-  const line = (label: string, value: string, opts: { strong?: boolean; tone?: string } = {}) => (
-    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-      <GT size={opts.strong ? 16 : 14.5} w={opts.strong ? "heavy" : "medium"} c={opts.strong ? glass.cream : glass.soft}>
-        {label}
-      </GT>
-      <GT size={opts.strong ? 22 : 14.5} w={opts.strong ? "heavy" : "bold"} c={opts.tone ?? glass.cream} style={{ fontVariant: ["tabular-nums"] }}>
-        {value}
-      </GT>
-    </View>
-  );
+  const by = [staff?.name.split(" ")[0], staff?.chair].filter(Boolean).join(" · ");
   return (
-    <GlassScreen title={voided ? "Visit undone" : customer.name} back="Home" onBack={nav.popToRoot}>
-      <GT size={13} c={glass.soft} style={{ marginTop: -8 }}>
-        {voided ? "Money returned to the wallet" : `Paid · ${istTime(visit.paidAt ?? visit.createdAt)}`} · {staff?.name.split(" ")[0] ?? ""} · {staff?.chair ?? ""}
-      </GT>
+    <GlassScreen title={voided ? "Bill undone" : customer.name} sub={`${voided ? "Any wallet money was returned" : `Paid ${istTime(visit.paidAt ?? visit.createdAt)}`} · ${by}`} back="Home" onBack={nav.popToRoot} after={<UndoSheet open={undoOpen} onClose={() => setUndoOpen(false)} onUndo={(r) => (setUndoOpen(false), undo(r))} />}>
       <Animated.View entering={reduced ? undefined : FadeInDown.duration(500)}>
-        <GlassCard style={{ padding: 18, gap: 8, overflow: "hidden" }}>
-          {items.map((it) => (
-            <View key={it.id}>{line(it.name, inr(it.price))}</View>
-          ))}
-          <View style={{ height: 1, backgroundColor: glass.line, marginVertical: 4 }} />
-          {line("Total", inr(visit.total), { strong: true })}
-          {visit.walletPaid ? line("From wallet", inr(visit.walletPaid)) : null}
-          {visit.directPaid ? line(`By ${visit.paymentMethod === "UPI" ? "UPI" : (visit.paymentMethod ?? "cash").toLowerCase()}`, inr(visit.directPaid)) : null}
-          {line("Wallet now", inr(customer.walletBalance), { tone: glass.gold2 })}
-          {voided ? null : (
-            <View style={{ alignItems: "flex-end", marginTop: -8, marginRight: -6 }}>
-              <Stamp />
-            </View>
-          )}
-        </GlassCard>
+        <BigCard tone={voided ? "third" : "hot"} icon={voided ? "undo" : "check"} height={voided ? 190 : 214} label={voided ? "This bill was undone" : `Paid by ${payWords(visit).replace("Card", "card").replace("Cash", "cash").replace("Wallet", "wallet")}`} note={visit.walletPaid && visit.directPaid ? `${inr(visit.walletPaid)} wallet · ${inr(visit.directPaid)} ${visit.paymentMethod === "UPI" ? "UPI" : (visit.paymentMethod ?? "cash").toLowerCase()}` : undefined} amount={visit.total} />
+        {voided ? null : (
+          <View style={{ position: "absolute", right: 8, bottom: 8 }}>
+            <Stamp />
+          </View>
+        )}
       </Animated.View>
+      <GlassCard style={{ padding: 16, gap: 9 }}>
+        <BillLines lines={E.billLines(visit)} size={15.5} />
+        <Line style={{ marginVertical: 2 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          <GT size={15.5}>Total</GT>
+          <GT size={15.5} style={{ fontVariant: ["tabular-nums"] }}>
+            {inr(visit.total)}
+          </GT>
+        </View>
+      </GlassCard>
+      <Strip>
+        <Icon name="wallet" color={glass.cream} size={23} />
+        <GT size={16} style={{ flex: 1 }}>
+          Wallet now
+        </GT>
+        <Money value={customer.walletBalance} size={30} />
+      </Strip>
       {referral.length && !voided ? (
-        <View style={{ padding: 14, borderRadius: 18, backgroundColor: "rgba(228,166,123,0.16)", borderWidth: 1, borderColor: "rgba(228,166,123,0.45)" }}>
-          <GT size={13.5} c={glass.cream}>
+        <View style={{ padding: 14, borderRadius: 20, backgroundColor: glass.tint(0.16), borderWidth: 1, borderColor: glass.goldA(0.45) }}>
+          <GT size={15} c={glass.cream}>
             {referrerPaid
               ? `Referral reward paid: ${inr(config.referral.newCustomerReward)} to ${customer.name.split(" ")[0]} and ${inr(referrerPaid)} to their friend. Tell them!`
               : `Welcome reward paid: ${inr(config.referral.newCustomerReward)} to ${customer.name.split(" ")[0]}. Their friend has had this month's referral rewards already.`}
@@ -358,12 +347,11 @@ export function Receipt({ visitId }: { visitId: string }) {
       <GhostButton label="Next customer" onPress={() => nav.replace({ name: "counter" })} />
       {!voided && undoLeft > 0 ? (
         <Pressable onPress={() => setUndoOpen(true)} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 8 }}>
-          <GT size={13.5} c={glass.soft}>
-            Undo this visit · {Math.floor(undoLeft / 60)}:{String(undoLeft % 60).padStart(2, "0")}
+          <GT size={15} c={glass.soft} style={{ textDecorationLine: "underline" }}>
+            Undo this bill · {Math.floor(undoLeft / 60)}:{String(undoLeft % 60).padStart(2, "0")}
           </GT>
         </Pressable>
       ) : null}
-      <UndoSheet open={undoOpen} onClose={() => setUndoOpen(false)} onUndo={(r) => (setUndoOpen(false), undo(r))} />
     </GlassScreen>
   );
 }
@@ -386,17 +374,13 @@ function UndoSheet({ open, onClose, onUndo }: { open: boolean; onClose: () => vo
         </GT>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {[...UNDO_REASONS, "Other"].map((r) => (
-            <Pressable key={r} onPress={() => setPick(r)} accessibilityRole="radio" accessibilityState={{ checked: pick === r }} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: pick === r ? glass.gold : glass.card, borderWidth: 1, borderColor: pick === r ? glass.gold : glass.line }}>
-              <GT size={13.5} w="bold" c={pick === r ? glass.ink : glass.soft}>
-                {r}
-              </GT>
-            </Pressable>
+            <Chip key={r} label={r} on={pick === r} onPress={() => setPick(r)} />
           ))}
         </View>
         {pick === "Other" ? (
-          <TextInput value={other} onChangeText={setOther} placeholder="What happened?" placeholderTextColor={glass.faint} accessibilityLabel="Reason" style={{ minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: urbanist.medium, fontSize: 16, color: glass.cream, backgroundColor: "rgba(26,18,16,0.5)", borderWidth: 1, borderColor: glass.line }} />
+          <TextInput value={other} onChangeText={setOther} placeholder="What happened?" placeholderTextColor={glass.faint} accessibilityLabel="Reason" style={{ minHeight: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: type.medium, fontSize: 16, color: glass.cream, backgroundColor: glass.field, borderWidth: 1, borderColor: glass.fieldLine }} />
         ) : null}
-        <GT size={12.5} c={glass.soft}>
+        <GT size={13.5} c={glass.soft}>
           The bill stays on record as cancelled, with your name and this reason. The owner sees it.
         </GT>
         <GoldButton label="Undo the bill" disabled={!reason} onPress={() => onUndo(reason)} />

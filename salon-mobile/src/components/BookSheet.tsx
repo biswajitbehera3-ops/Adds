@@ -17,8 +17,10 @@ import { commit, getData, useData } from "../domain/store";
 import type { Appointment } from "../domain/types";
 import { inr } from "../format";
 import { useCurrentStaff } from "../screens/Attendance";
-import { glass, urbanist } from "../theme/tokens";
+import { glass, type } from "../theme/tokens";
 import { easeOut, GlassSheet, GoldButton, GT } from "./glass";
+import { Icon } from "./Icon";
+import { Chip, Initials, Knob, pickBox, Round, Tag } from "./parts";
 import { useToast } from "./Toast";
 
 type Found = NonNullable<ReturnType<typeof E.findByPhone>["customer"]>;
@@ -152,11 +154,7 @@ export function BookSheet({
         <GT size={22} w="heavy" accessibilityRole="header">
           New booking
         </GT>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line }}>
-          <GT size={15} w="bold">
-            ✕
-          </GT>
-        </Pressable>
+        <Round icon="close" label="Close" onPress={onClose} />
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Section n={1} title="Customer" done={custOk} locked={false}>
@@ -175,13 +173,13 @@ export function BookSheet({
               <GT size={16} w="heavy">
                 {found.name}
               </GT>
-              <GT size={12.5} c={glass.soft}>
+              <GT size={13.5} c={glass.soft}>
                 {found.visitCount ? `${ordinal(found.visitCount + 1)} visit` : "First visit"}
                 {found.lastVisit ? ` · last: ${found.lastVisit.serviceIds.map((id) => config.services.find((s) => s.id === id)?.name ?? id).join(" + ")}, ${C.shortDay(istDate(new Date(found.lastVisit.paidAt ?? found.lastVisit.createdAt)))}` : ""}
               </GT>
               <View style={{ flexDirection: "row", gap: 6, marginTop: 4 }}>
-                {found.walletBalance ? <Tag text={`Wallet ${inr(found.walletBalance)}`} /> : null}
-                <Tag text={found.marketingConsentAt ? "Reminders on" : "No reminders"} />
+                {found.walletBalance ? <Tag>{`Wallet ${inr(found.walletBalance)}`}</Tag> : null}
+                <Tag>{found.marketingConsentAt ? "Reminders on" : "No reminders"}</Tag>
               </View>
             </Animated.View>
           ) : valid ? (
@@ -194,7 +192,7 @@ export function BookSheet({
               <Tick on={marketing} onPress={() => setMarketing((v) => !v)} label="Customer wants visit reminders and offers on WhatsApp (optional; reply STOP any time)" />
             </Animated.View>
           ) : digits.length === 10 ? (
-            <GT size={12} c={glass.late}>
+            <GT size={13} c={glass.late}>
               That isn't an Indian mobile number.
             </GT>
           ) : null}
@@ -211,47 +209,46 @@ export function BookSheet({
                   onPress={() => setSvcs((v) => (on ? v.filter((x) => x !== s.id) : [...v, s.id]))}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}
-                  style={{ width: "48.5%", padding: 10, borderRadius: 14, backgroundColor: on ? glass.gold : glass.card, borderWidth: 1, borderColor: on ? glass.gold : glass.line }}
+                  style={{ width: "48.5%", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 18, ...pickBox(on) }}
                 >
-                  <GT size={14} w="bold" c={on ? glass.ink : glass.cream}>
-                    {s.name}
-                  </GT>
-                  <GT size={11.5} c={on ? "rgba(42,26,18,0.75)" : glass.soft}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <GT size={15} numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {s.name}
+                    </GT>
+                    {on ? <Icon name="check" color={glass.cream} size={15} /> : null}
+                  </View>
+                  <GT size={13} c={glass.soft}>
                     {s.minutes} min · {inr(s.price)}
                   </GT>
                   {last ? (
-                    <GT size={9.5} w="heavy" c={on ? glass.ink : glass.gold2} style={{ position: "absolute", right: 8, top: 8 }}>
-                      LAST TIME
+                    <GT size={13} c={glass.soft}>
+                      Last time
                     </GT>
                   ) : null}
                 </Pressable>
               );
             })}
           </View>
-          <GT size={12.5} c={glass.soft} style={{ marginTop: 8 }}>
+          <GT size={13.5} c={glass.soft} style={{ marginTop: 8 }}>
             {svcs.length ? `Total ${minutes} min · ${inr(price)}` : "Pick one or more."}
           </GT>
         </Section>
 
         <Section n={3} title="Stylist" done={svcs.length > 0} locked={!unlocked(2)}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, padding: 2 }}>
-            {[...data.staff.filter((s) => s.active).map((s, i) => ({ id: s.id as string | null, label: s.id === me?.id ? "You" : s.name.split(" ")[0], initial: s.name[0], color: glass.stylists[i % glass.stylists.length] })), { id: null, label: "Any free", initial: "★", color: "rgba(255,244,236,0.18)" }].map((s) => {
+            {[...data.staff.filter((s) => s.active).map((s) => ({ id: s.id as string | null, label: s.id === me?.id ? "You" : s.name.split(" ")[0], name: s.name })), { id: null, label: "Any free", name: "★" }].map((s) => {
               const on = staffId === s.id;
               return (
                 <Pressable key={s.id ?? "any"} onPress={() => setStaffId(s.id)} accessibilityRole="radio" accessibilityState={{ selected: on }} style={{ width: 60, alignItems: "center", gap: 5 }}>
-                  <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: on ? glass.gold : "transparent" }}>
-                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: s.color, alignItems: "center", justifyContent: "center" }}>
-                      <GT size={15} w="heavy" c={s.id ? glass.ink : glass.cream}>
-                        {s.initial}
-                      </GT>
-                    </View>
+                  <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", borderWidth: 1.8, borderColor: on ? glass.chosenLine : "transparent" }}>
+                    <Initials name={s.name} size={42} />
                   </View>
-                  <GT size={11.5} w="bold" c={on ? glass.cream : glass.soft} numberOfLines={1}>
+                  <GT size={13.5} w={on ? "bold" : "medium"} numberOfLines={1}>
                     {s.label}
                   </GT>
                   {s.id && E.leaveOn(data, s.id, pickDay) ? (
-                    <GT size={9.5} w="heavy" c="#9FB8E6">
-                      ON LEAVE
+                    <GT size={12} c={glass.leave}>
+                      On leave
                     </GT>
                   ) : null}
                 </Pressable>
@@ -273,12 +270,12 @@ export function BookSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on, disabled: closed }}
                   accessibilityLabel={`${C.shortDay(d)}${closed ? ", closed" : ""}`}
-                  style={{ width: 48, paddingVertical: 7, borderRadius: 14, alignItems: "center", backgroundColor: on ? glass.gold : glass.card, borderWidth: 1, borderColor: on ? glass.gold : glass.line, opacity: closed ? 0.3 : 1 }}
+                  style={{ width: 48, paddingVertical: 7, borderRadius: 17, alignItems: "center", ...pickBox(on), opacity: closed ? 0.35 : 1 }}
                 >
-                  <GT size={10.5} w="bold" c={on ? glass.ink : glass.faint}>
+                  <GT size={12.5} c={glass.soft}>
                     {i === 0 ? "Today" : C.WEEKDAYS[C.dayOfWeek(d)].slice(0, 3)}
                   </GT>
-                  <GT size={16} w="bold" c={on ? glass.ink : glass.cream}>
+                  <GT size={17} w={on ? "bold" : "medium"}>
                     {C.dayNum(d)}
                   </GT>
                 </Pressable>
@@ -296,16 +293,16 @@ export function BookSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on, disabled: !s.free }}
                   accessibilityLabel={`${C.clock(s.time).time} ${C.clock(s.time).ampm}${s.free ? "" : ", taken"}`}
-                  style={{ width: "23%", paddingVertical: 9, borderRadius: 12, alignItems: "center", backgroundColor: on ? glass.gold : s.free ? glass.card : "transparent", borderWidth: 1, borderColor: on ? glass.gold : glass.line, opacity: s.free ? 1 : 0.3 }}
+                  style={{ width: "23%", paddingVertical: 9, borderRadius: 16, alignItems: "center", ...pickBox(on), opacity: s.free ? 1 : 0.35 }}
                 >
-                  <GT size={13.5} w="bold" c={on ? glass.ink : glass.cream} style={{ fontVariant: ["tabular-nums"], textDecorationLine: s.free ? "none" : "line-through" }}>
+                  <GT size={15} w={on ? "bold" : "medium"} style={{ fontVariant: ["tabular-nums"], textDecorationLine: s.free ? "none" : "line-through" }}>
                     {C.clock(s.time).time}
                   </GT>
                 </Pressable>
               );
             })}
           </Animated.View>
-          <GT size={12} c={noRoom ? glass.gold2 : glass.faint} w={noRoom ? "bold" : "medium"} style={{ marginTop: 8 }}>
+          <GT size={13.5} c={noRoom ? glass.cream : glass.soft} w={noRoom ? "bold" : "medium"} style={{ marginTop: 8 }}>
             {C.isClosed(pickDay)
               ? "The salon is closed that day."
               : noRoom
@@ -324,22 +321,18 @@ export function BookSheet({
                 ["COUNTER", "In person"],
               ] as const
             ).map(([k, label]) => (
-              <Pressable key={k} onPress={() => setSource(k)} accessibilityRole="radio" accessibilityState={{ selected: source === k }} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: source === k ? glass.card2 : "transparent", borderWidth: 1, borderColor: source === k ? glass.gold2 : glass.line }}>
-                <GT size={12.5} w="bold" c={source === k ? glass.cream : glass.soft}>
-                  {label}
-                </GT>
-              </Pressable>
+              <Chip key={k} label={label} on={source === k} onPress={() => setSource(k)} />
             ))}
           </View>
           <Pressable onPress={() => setWhatsapp((v) => !v)} accessibilityRole="switch" accessibilityState={{ checked: whatsapp }} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
-            <GT size={13.5} c={glass.soft}>
+            <GT size={14.5} c={glass.soft}>
               Send WhatsApp confirmation
             </GT>
-            <Toggle on={whatsapp} />
+            <Knob on={whatsapp} />
           </Pressable>
           {whatsapp ? (
-            <View style={{ marginTop: 8, padding: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: "rgba(37,77,52,0.55)" }}>
-              <GT size={12.5} c="#DFF3E4">
+            <View style={{ marginTop: 8, padding: 10, borderRadius: 14, borderBottomLeftRadius: 4, backgroundColor: glass.bubble }}>
+              <GT size={13.5} c={glass.bubbleInk}>
                 {preview ?? "The message preview appears once a time is picked."}
               </GT>
             </View>
@@ -347,7 +340,7 @@ export function BookSheet({
         </Section>
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, borderTopWidth: 1, borderColor: glass.line, backgroundColor: glass.sheetDeep, gap: 10 }}>
-        <GT size={13} c={glass.soft} numberOfLines={2}>
+        <GT size={14} c={glass.soft} numberOfLines={2}>
           {!valid
             ? "Fill in the customer's number to start."
             : !custOk
@@ -375,11 +368,11 @@ const card = { marginTop: 10, padding: 12, borderRadius: 16, backgroundColor: gl
 
 function field(size: number, spacing = 0) {
   return {
-    fontFamily: urbanist.semibold,
+    fontFamily: type.semibold,
     fontSize: size,
     letterSpacing: spacing,
     color: glass.cream,
-    backgroundColor: "rgba(26,18,16,0.55)",
+    backgroundColor: glass.shade(0.55),
     borderWidth: 1,
     borderColor: glass.line,
     borderRadius: 14,
@@ -398,12 +391,10 @@ function Section({ n, title, done, locked, children }: { n: number; title: strin
   return (
     <Animated.View style={st} pointerEvents={locked ? "none" : "auto"} accessibilityElementsHidden={locked} importantForAccessibility={locked ? "no-hide-descendants" : "auto"}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 9 }}>
-        <View style={{ width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: done ? glass.gold : "rgba(228,166,123,0.2)" }}>
-          <GT size={11} w="heavy" c={done ? glass.ink : glass.gold2}>
-            {n}
-          </GT>
+        <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1.2, borderColor: glass.veil(done ? 0.9 : 0.5) }}>
+          {done ? <Icon name="check" color={glass.cream} size={13} /> : <GT size={13}>{n}</GT>}
         </View>
-        <GT size={12} w="heavy" c={glass.gold2} style={{ letterSpacing: 0.8, textTransform: "uppercase" }} accessibilityRole="header">
+        <GT size={17} accessibilityRole="header">
           {title}
         </GT>
       </View>
@@ -412,43 +403,19 @@ function Section({ n, title, done, locked, children }: { n: number; title: strin
   );
 }
 
-function Tag({ text }: { text: string }) {
-  return (
-    <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(228,166,123,0.18)" }}>
-      <GT size={11} w="heavy" c={glass.gold2}>
-        {text}
-      </GT>
-    </View>
-  );
-}
-
 function Tick({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", marginTop: 8 }}>
       <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: on ? glass.gold : glass.soft, backgroundColor: on ? glass.gold : "transparent", alignItems: "center", justifyContent: "center", marginTop: 1 }}>
         {on ? (
-          <GT size={12} w="heavy" c={glass.ink}>
+          <GT size={13} w="heavy" c={glass.ink}>
             ✓
           </GT>
         ) : null}
       </View>
-      <GT size={12.5} c={glass.soft} style={{ flex: 1 }}>
+      <GT size={14} c={glass.soft} style={{ flex: 1 }}>
         {label}
       </GT>
     </Pressable>
-  );
-}
-
-function Toggle({ on }: { on: boolean }) {
-  const reduced = useReducedMotion();
-  const x = useSharedValue(on ? 18 : 0);
-  useEffect(() => {
-    x.value = reduced ? (on ? 18 : 0) : withTiming(on ? 18 : 0, { duration: 220, easing: easeOut });
-  }, [on, reduced, x]);
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-  return (
-    <View style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: on ? glass.gold : "rgba(255,244,236,0.18)", padding: 3 }}>
-      <Animated.View style={[{ width: 20, height: 20, borderRadius: 10, backgroundColor: glass.cream }, knob]} />
-    </View>
   );
 }

@@ -1,67 +1,43 @@
 /**
- * Owner Earnings tab (BUILD-SPEC 6.3, approved design `design-studies/owner-earnings-final.html`):
- * three comparison cards (Today / 7 days / Month) that switch the period, the total against
- * the period before with a bar chart, and the stylists ranked. A stylist opens their own page
- * with a Day / Week / Month line graph and the customers or day-by-day sums behind it.
+ * Owner Earnings tab (BUILD-SPEC 6.3; look: design-studies/mirror/BUILD-PLAN.md): three cards
+ * (Today / 7 days / Month) that switch the period, the total against the period before in dots,
+ * and the stylists ranked. Below them, everything the Live tab used to say in words (user, 25 Dec):
+ * today's checks, the cash drawer, and who is in each chair. A stylist opens their own page
+ * with their days, weeks or months in dots and the customers or day-by-day sums behind it.
  */
-import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
-import Animated, { Easing, FadeIn, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ScrollView, View } from "react-native";
+import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, G, Line, Path, Polyline, Rect, Stop, LinearGradient as SvgGradient, Text as SvgText } from "react-native-svg";
-import { Backdrop, easeOut, GlassCard, GlassSwitch, GT } from "../../components/glass";
-import { Icon } from "../../components/Icon";
-import { NumberRoll } from "../../components/NumberRoll";
+import Svg, { Circle, G } from "react-native-svg";
+import { Backdrop, easeOut, GlassCard, GlassScreen, GlassSwitch, GT } from "../../components/glass";
+import { Icon, type IconName } from "../../components/Icon";
+import { BigCard, CardRail, DotBars, DotChart, Head, Initials, Line, Money, Round, Tag, Title, TopBar } from "../../components/parts";
 import { Press } from "../../components/Press";
 import * as C from "../../domain/calendar";
-import { change, earningsOverview, shortInr, stylistPeriod, stylistSeries, type LineSeries, type Period, type Trend } from "../../domain/earnings";
-import { istDate } from "../../domain/rules";
+import * as K from "../../domain/checks";
+import { change, earningsOverview, type LineSeries, type Period, type PeriodSummary, shortInr, stylistPeriod, stylistSeries, weekPair } from "../../domain/earnings";
+import { liveFloor } from "../../domain/live";
 import { useData } from "../../domain/store";
+import type { Data } from "../../domain/types";
 import { inr } from "../../format";
 import { useNav } from "../../nav/Navigator";
 import { OwnerDock } from "../../nav/OwnerTabs";
 import { DOCK_SPACE } from "../../nav/StaffTabs";
-import { glass, urbanist } from "../../theme/tokens";
+import { glass, GUTTER } from "../../theme/tokens";
+import { ChairLine } from "./Chairs";
+import { CashCountSheet, ConfirmDateSheet, TodayChecks } from "./Guard";
+import { OwnerMenu } from "./OwnerMenu";
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const SHORT: Record<Period, string> = { day: "Today", week: "7 days", month: "Month" };
-const FONT = urbanist.semibold;
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-const avatarColour = (i: number) => glass.stylists[i % glass.stylists.length];
-
-function Avatar({ name, index, size = 38 }: { name: string; index: number; size?: number }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: avatarColour(index), alignItems: "center", justifyContent: "center" }}>
-      <GT size={size * 0.33} w="heavy" c={glass.ink}>
-        {initials(name)}
-      </GT>
-    </View>
-  );
-}
-
-function Delta({ now, before, word, small }: { now: number; before: number; word?: string; small?: boolean }) {
+/** ▲ 6% against the period before, as a small outlined note. */
+function Delta({ now, before, word }: { now: number; before: number; word?: string }) {
   const d = change(now, before);
   if (d === null) return null;
-  const up = d >= 0;
-  return (
-    <View style={{ alignSelf: "flex-start", flexDirection: "row", borderRadius: 999, paddingHorizontal: small ? 6 : 9, paddingVertical: small ? 2 : 4, backgroundColor: up ? "rgba(156,203,143,0.14)" : "rgba(240,140,106,0.14)" }}>
-      <GT size={small ? 10.5 : 12} w="bold" c={up ? "#9CCB8F" : "#F08C6A"} numberOfLines={1}>
-        {up ? "▲" : "▼"} {Math.abs(d)}%{word ? ` ${word}` : ""}
-      </GT>
-    </View>
-  );
+  return <Tag>{`${d >= 0 ? "▲" : "▼"} ${Math.abs(d)}%${word ? ` ${word}` : ""}`}</Tag>;
 }
 
 const Label = ({ children, style }: { children: string; style?: object }) => (
-  <GT size={11} w="semibold" c={glass.soft} style={[{ letterSpacing: 1.3, textTransform: "uppercase" }, style]}>
+  <GT size={14} c={glass.soft} style={style}>
     {children}
   </GT>
 );
@@ -72,81 +48,97 @@ function useWidth() {
   return { w, onLayout: (e: { nativeEvent: { layout: { width: number } } }) => setW(Math.round(e.nativeEvent.layout.width)) };
 }
 
+const CARD: Record<Period, { tone: "hot" | "money" | "third"; icon: IconName; label: string }> = {
+  day: { tone: "hot", icon: "rupee", label: "Today so far" },
+  week: { tone: "money", icon: "calendar", label: "7 days" },
+  month: { tone: "third", icon: "calendar", label: "This month" },
+};
+
 export function Earnings() {
   const data = useData();
   const insets = useSafeAreaInsets();
   const nav = useNav();
-  const reduced = useReducedMotion();
   const [p, setP] = useState<Period>("day");
-  const all = useMemo(() => earningsOverview(data), [data]);
+  const [menu, setMenu] = useState(false);
+  const [cashFor, setCashFor] = useState<number | null>(null);
+  const [confirmingDate, setConfirmingDate] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  const all = useMemo(() => earningsOverview(data, now), [data, now]);
+  const floor = useMemo(() => liveFloor(data, now), [data, now]);
+  const checks = useMemo(() => K.ownerChecks(data, now), [data, now]);
   const d = all[p];
   const best = Math.max(1, ...d.staff.map((s) => s.earned));
-  const today = istDate();
+  const scroll = useRef<ScrollView>(null);
+  const checksAt = useRef(0);
 
   return (
     <Backdrop>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: insets.bottom + DOCK_SPACE + 28, gap: 12 }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: GUTTER, paddingBottom: insets.bottom + DOCK_SPACE + 28, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <TopBar role="Owner" right={<Round icon="menu" label="Owner menu" onPress={() => setMenu(true)} />} />
+        <Title
+          sub={`All stylists · ${floor.visits} paid today · ${C.shortDay(floor.today)}`}
+          right={
+            checks.items.length ? (
+              <Press onPress={() => scroll.current?.scrollTo({ y: checksAt.current - insets.top - 12, animated: true })} accessibilityLabel={`${checks.items.length} to look at today. Show them`} hitSlop={10}>
+                <Tag dot={glass.dotWarn}>{`${checks.items.length} to check`}</Tag>
+              </Press>
+            ) : null
+          }
+        >
+          Earnings
+        </Title>
+
+        <View accessibilityRole="tablist" style={{ marginTop: 4 }}>
+          <CardRail>
+            {(["day", "week", "month"] as const).map((k) => {
+              const x = all[k];
+              const c = change(x.total, x.prev);
+              return (
+                <BigCard
+                  key={k}
+                  tone={CARD[k].tone}
+                  icon={CARD[k].icon}
+                  label={CARD[k].label}
+                  note={k === "day" ? `${x.prevLabel}: ${inr(x.prev)}` : c === null ? x.label : `${c >= 0 ? "Up" : "Down"} ${Math.abs(c)}% · ${x.prevLabel}: ${shortInr(x.prev)}`}
+                  amount={x.total}
+                  short={x.total >= 100000}
+                  chosen={k === p}
+                  onPress={() => setP(k)}
+                  a11y={`${CARD[k].label}: ${inr(x.total)}. ${x.prevLabel}: ${inr(x.prev)}`}
+                />
+              );
+            })}
+          </CardRail>
+        </View>
+
+        {p === "day" ? <WeekDots data={data} now={now} total={all.week.total} prev={all.week.prev} onMore={() => setP("week")} /> : <PeriodDots d={d} />}
+
+        <Line style={{ marginTop: 6 }} />
         <View>
-          <GT size={13} c={glass.soft}>
-            Owner · {C.shortDay(today)}
-          </GT>
-          <GT size={28} w="heavy" accessibilityRole="header" style={{ lineHeight: 34 }}>
-            Earnings
-          </GT>
-        </View>
-
-        <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="tablist">
-          {(["day", "week", "month"] as const).map((k) => (
-            <KpiCard key={k} k={k} on={k === p} total={all[k].total} prev={all[k].prev} vals={all[k].trend.vals} onPress={() => setP(k)} />
-          ))}
-        </View>
-
-        <GlassCard style={{ padding: 16, gap: 10 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
-            <View style={{ flexShrink: 1 }}>
-              <Label>{d.label}</Label>
-              <NumberRoll value={d.total} duration={900} style={{ fontFamily: urbanist.heavy, fontSize: 38, lineHeight: 44, color: glass.cream, marginTop: 4 }} />
-            </View>
-            <View style={{ alignItems: "flex-end", gap: 4, flexShrink: 1 }}>
-              <View style={{ alignSelf: "flex-end" }}>
-                <Delta now={d.total} before={d.prev} />
-              </View>
-              <GT size={12} c={glass.soft} style={{ textAlign: "right" }}>
-                {d.prevLabel}: {inr(d.prev)}
-              </GT>
-            </View>
-          </View>
-          <BarChart key={p} trend={d.trend} animate={!reduced} />
-          <GT size={12} c={glass.soft} style={{ textAlign: "center" }}>
-            {d.trend.note}
-          </GT>
-        </GlassCard>
-
-        <GlassCard style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 2 }}>
-            <Label>Stylists</Label>
-            <GT size={12} c={glass.soft}>
-              tap for customers
-            </GT>
-          </View>
+          <Head note={d.label}>Stylists</Head>
           {d.staff.map((s, i) => (
             <Press
               key={s.staffId}
               onPress={() => nav.push({ name: "ownerStylist", id: s.staffId })}
               accessibilityLabel={`${s.name}: ${inr(s.earned)} from ${s.customers} customers. Open`}
               scaleTo={0.985}
-              style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: "rgba(255,244,236,0.1)" }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderColor: glass.hair }}
             >
-              <Avatar name={s.name} index={s.index} />
+              <Initials name={s.name} size={42} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-                  <GT size={15} w="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
-                    {s.name.split(" ")[0]}{" "}
-                    <GT size={12.5} c={glass.soft}>
-                      · {s.customers}
+                  <GT size={16} numberOfLines={1} style={{ flexShrink: 1 }}>
+                    {s.name.split(" ")[0]}
+                    <GT size={14} c={glass.soft}>
+                      {"  "}
+                      {s.customers} customer{s.customers === 1 ? "" : "s"}
                     </GT>
                   </GT>
-                  <GT size={15} w="bold" style={{ fontVariant: ["tabular-nums"] }}>
+                  <GT size={16} style={{ fontVariant: ["tabular-nums"] }}>
                     {inr(s.earned)}
                   </GT>
                 </View>
@@ -156,48 +148,88 @@ export function Earnings() {
             </Press>
           ))}
           {d.staff.length === 0 ? (
-            <GT size={14} c={glass.soft} style={{ paddingVertical: 10 }}>
+            <GT size={14.5} c={glass.soft} style={{ paddingVertical: 10 }}>
               No stylists yet. Add them in the Staff tab.
             </GT>
           ) : null}
-        </GlassCard>
+        </View>
+
+        <Line style={{ marginTop: 2 }} />
+        <View onLayout={(e) => (checksAt.current = e.nativeEvent.layout.y)}>
+          <TodayChecks checks={checks} onCount={setCashFor} onConfirmDate={() => setConfirmingDate(true)} />
+        </View>
+
+        <Line style={{ marginTop: 2 }} />
+        <View>
+          <Head note={floor.closed ? "Closed today" : `${floor.busy} of ${floor.working} busy`}>Chairs now</Head>
+          {floor.chairs.map((c, i) => (
+            <ChairLine key={c.staff.id} chair={c} n={i + 1} divide={i > 0} />
+          ))}
+          <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: 12, borderTopWidth: floor.chairs.length ? 1 : 0, borderColor: glass.hair }}>
+            <GT size={16}>Front desk</GT>
+            <GT size={16}>{floor.visits} paid today</GT>
+          </View>
+          {floor.chairs.length > 3 ? (
+            <GT size={14} c={glass.soft} style={{ paddingTop: 10 }}>
+              The Live picture shows the first 3 chairs; every chair is in this list.
+            </GT>
+          ) : null}
+        </View>
       </ScrollView>
       <OwnerDock />
+      <OwnerMenu open={menu} onClose={() => setMenu(false)} demo={data.demo} />
+      <CashCountSheet open={cashFor !== null} onClose={() => setCashFor(null)} expected={cashFor ?? 0} />
+      <ConfirmDateSheet open={confirmingDate} onClose={() => setConfirmingDate(false)} day={checks.day} />
     </Backdrop>
   );
 }
 
-function KpiCard({ k, on, total, prev, vals, onPress }: { k: Period; on: boolean; total: number; prev: number; vals: number[]; onPress: () => void }) {
-  const { w, onLayout } = useWidth();
-  const mx = Math.max(1, ...vals);
-  const pts = vals.map((x, i) => `${((i / Math.max(1, vals.length - 1)) * w).toFixed(1)},${(25 - (x / mx) * 21).toFixed(1)}`).join(" ");
+/** The last 7 days beside the 7 before, in dots; tap a column to read that day. */
+function WeekDots({ data, now, total, prev, onMore }: { data: Data; now: Date; total: number; prev: number; onMore: () => void }) {
+  const w = useMemo(() => weekPair(data, now), [data, now]);
+  const [picked, setPicked] = useState<{ s: "a" | "b"; i: number } | null>(null);
+  const c = change(total, prev);
+  const read = picked ? (picked.s === "a" ? { label: w.labels[picked.i], v: w.before[picked.i] } : { label: w.labels[7 + picked.i], v: w.now[picked.i] }) : null;
   return (
-    <Press
-      onPress={onPress}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: on }}
-      accessibilityLabel={`${SHORT[k]}: ${inr(total)}`}
-      scaleTo={0.96}
-      style={{ flex: 1, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: on ? "rgba(228,166,123,0.7)" : glass.line, backgroundColor: on ? undefined : glass.card }}
-    >
-      {on ? <LinearGradient colors={["rgba(228,166,123,0.32)", "rgba(228,166,123,0.1)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 1 }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
-      <View style={{ padding: 10, gap: 4 }}>
-        <GT size={10.5} w="semibold" c={glass.soft} style={{ letterSpacing: 0.6, textTransform: "uppercase" }}>
-          {SHORT[k]}
+    <View style={{ gap: 4 }}>
+      <Head onMore={onMore} a11y="Last 7 days. Show the last 8 weeks">
+        Last 7 days
+      </Head>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <Money value={read ? read.v : total} />
+        <GT size={14} c={glass.soft} style={{ marginTop: 9 }}>
+          {read ? read.label : w.closed.length ? `${w.closed.join(", ")} closed` : "All stylists"}
         </GT>
-        <GT size={18} w="heavy" style={{ fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-          {shortInr(total)}
-        </GT>
-        <Delta now={total} before={prev} small />
-        <View onLayout={onLayout} style={{ height: 28 }}>
-          {w ? (
-            <Svg width={w} height={28}>
-              <Polyline points={pts} fill="none" stroke={on ? glass.gold2 : "rgba(255,248,241,0.5)"} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-            </Svg>
-          ) : null}
-        </View>
       </View>
-    </Press>
+      <DotChart
+        a={w.before}
+        b={w.now}
+        aLabel="7 days before"
+        bLabel="Last 7 days"
+        pill={c === null ? undefined : `${c >= 0 ? "▲" : "▼"} ${Math.abs(c)}%`}
+        picked={picked}
+        onPick={(s, i) => setPicked((x) => (x && x.s === s && x.i === i ? null : { s, i }))}
+        a11y={`Last 7 days: ${w.labels.slice(7).map((l, i) => `${l} ${inr(w.now[i])}`).join(", ")}. The 7 days before: ${w.labels.slice(0, 7).map((l, i) => `${l} ${inr(w.before[i])}`).join(", ")}`}
+      />
+    </View>
+  );
+}
+
+/** The last 8 weeks or 6 months, in dots. */
+function PeriodDots({ d }: { d: PeriodSummary }) {
+  const t = d.trend;
+  return (
+    <View style={{ gap: 4 }}>
+      <Head>{t.note}</Head>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <Money value={d.total} />
+        <Delta now={d.total} before={d.prev} />
+      </View>
+      <GT size={14} c={glass.soft} style={{ marginBottom: 10 }}>
+        {d.label} · {d.prevLabel}: {inr(d.prev)}
+      </GT>
+      <DotBars vals={t.vals} labels={t.labels} texts={t.vals.map(shortInr)} mark={t.prevIdx} a11y={`${t.note}: ${t.labels.map((l, i) => `${l} ${inr(t.vals[i])}`).join(", ")}`} />
+    </View>
   );
 }
 
@@ -209,68 +241,8 @@ function ShareBar({ share, gold, delay }: { share: number; gold: boolean; delay:
   }, [share, reduced, delay, p]);
   const s = useAnimatedStyle(() => ({ width: `${Math.max(0, p.value) * 100}%` }));
   return (
-    <View style={{ height: 6, borderRadius: 999, backgroundColor: "rgba(255,244,236,0.1)", overflow: "hidden", marginTop: 6 }}>
+    <View style={{ height: 6, borderRadius: 999, backgroundColor: glass.veil(0.1), overflow: "hidden", marginTop: 6 }}>
       <Animated.View style={[{ height: "100%", borderRadius: 999, backgroundColor: gold ? glass.gold : glass.cream }, s]} />
-    </View>
-  );
-}
-
-/** Bars for the last 7 days / 8 weeks / 6 months: now in gold, the one before marked. */
-function BarChart({ trend, animate }: { trend: Trend; animate: boolean }) {
-  const { w, onLayout } = useWidth();
-  const g = useSharedValue(animate ? 0 : 1);
-  useEffect(() => {
-    if (animate) g.value = withDelay(120, withTiming(1, { duration: 700, easing: Easing.out(Easing.exp) }));
-  }, [animate, g]);
-  const grow = useAnimatedStyle(() => ({ transform: [{ scaleY: Math.max(0.001, g.value) }] }));
-  const H = 120;
-  const n = trend.vals.length;
-  const max = Math.max(1, ...trend.vals, trend.outline ?? 0) * 1.14;
-  const slot = w / n;
-  const bw = slot * 0.56;
-  return (
-    <View onLayout={onLayout} style={{ height: H + 20 }} accessible accessibilityLabel={`${trend.note}: ${trend.labels.map((l, i) => `${l} ${inr(trend.vals[i])}`).join(", ")}`}>
-      {w ? (
-        <>
-          <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: w, height: H, transformOrigin: "bottom" }, grow]}>
-            <Svg width={w} height={H}>
-              {[0.25, 0.5, 0.75, 1].map((f) => (
-                <Line key={f} x1={0} x2={w} y1={H - H * f} y2={H - H * f} stroke="rgba(255,244,236,0.07)" />
-              ))}
-              {trend.vals.map((v, i) => {
-                const h = Math.max(v ? 3 : 1.5, (v / max) * H);
-                const cur = i === n - 1;
-                const prev = i === trend.prevIdx;
-                return <Rect key={i} x={i * slot + (slot - bw) / 2} y={H - h} width={bw} height={h} rx={Math.min(5, bw / 2)} fill={cur ? glass.gold : prev ? "rgba(255,244,236,0.55)" : "rgba(255,244,236,0.2)"} />;
-              })}
-              {trend.outline ? (
-                <Rect x={(n - 1) * slot + (slot - bw) / 2} y={H - (trend.outline / max) * H} width={bw} height={(trend.outline / max) * H} rx={5} fill="none" stroke="rgba(228,166,123,0.6)" strokeDasharray="3 3" />
-              ) : null}
-            </Svg>
-          </Animated.View>
-          <Svg width={w} height={H + 20} style={{ position: "absolute" }} pointerEvents="none">
-            {trend.vals.map((_, i) => {
-              const cur = i === n - 1;
-              return (
-                <SvgText key={`l${i}`} x={i * slot + slot / 2} y={H + 14} textAnchor="middle" fontSize={10} fontFamily={FONT} fill={cur ? glass.gold2 : "rgba(255,248,241,0.5)"}>
-                  {trend.labels[i]}
-                </SvgText>
-              );
-            })}
-            {trend.vals.map((v, i) => {
-              const cur = i === n - 1;
-              const prev = i === trend.prevIdx;
-              if (!cur && !prev) return null;
-              const h = Math.max(v ? 3 : 1.5, (v / max) * H);
-              return (
-                <SvgText key={`v${i}`} x={i * slot + slot / 2} y={H - h - 5} textAnchor="middle" fontSize={10} fontFamily={urbanist.bold} fill={cur ? glass.gold2 : "rgba(255,248,241,0.75)"}>
-                  {shortInr(v)}
-                </SvgText>
-              );
-            })}
-          </Svg>
-        </>
-      ) : null}
     </View>
   );
 }
@@ -281,27 +253,20 @@ export function StylistEarnings({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const [p, setP] = useState<Period>("day");
-  const index = data.staff.findIndex((s) => s.id === id);
-  const staff = data.staff[index];
+  const staff = data.staff.find((s) => s.id === id);
   const series = useMemo(() => stylistSeries(data, id, p), [data, id, p]);
   const d = useMemo(() => stylistPeriod(data, id, p), [data, id, p]);
   if (!staff) return null;
 
   return (
-    <Backdrop>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: insets.bottom + 40, gap: 12 }} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={nav.pop} accessibilityRole="button" accessibilityLabel="Back to Earnings" hitSlop={10}>
-          <GT size={13.5} w="bold" c={glass.gold2}>
-            ‹ Earnings
-          </GT>
-        </Pressable>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Avatar name={staff.name} index={index} size={50} />
+    <GlassScreen title="" back="Earnings" onBack={nav.pop}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6 }}>
+          <Initials name={staff.name} size={58} />
           <View style={{ flex: 1 }}>
-            <GT size={24} w="heavy" accessibilityRole="header" style={{ lineHeight: 30 }}>
+            <GT size={29} accessibilityRole="header" numberOfLines={1} style={{ lineHeight: 35 }}>
               {staff.name}
             </GT>
-            <GT size={12.5} c={glass.soft}>
+            <GT size={14} c={glass.soft}>
               {d.label} · {d.customers} customer{d.customers === 1 ? "" : "s"}
             </GT>
           </View>
@@ -315,20 +280,18 @@ export function StylistEarnings({ id }: { id: string }) {
           value={p}
           onChange={setP}
         />
-        <GlassCard style={{ padding: 16, gap: 6 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
-            <NumberRoll value={d.total} duration={800} style={{ fontFamily: urbanist.heavy, fontSize: 34, lineHeight: 40, color: glass.cream }} />
-            <View style={{ flexShrink: 1, alignItems: "flex-end" }}>
-              <Delta now={d.total} before={d.prev} word={d.cmpWord} />
-            </View>
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <Money value={d.total} size={52} roll />
+            <Delta now={d.total} before={d.prev} word={d.cmpWord} />
           </View>
           {d.note ? (
-            <GT size={12} c={glass.soft}>
+            <GT size={13} c={glass.soft}>
               {d.note}
             </GT>
           ) : null}
-          <LineChart key={p} s={series} animate={!reduced} />
-        </GlassCard>
+          <StylistDots s={series} />
+        </View>
 
         <Animated.View key={`list-${p}`} entering={reduced ? undefined : FadeIn.duration(260)}>
           <GlassCard style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
@@ -336,15 +299,15 @@ export function StylistEarnings({ id }: { id: string }) {
             {d.list.kind === "customers" ? (
               d.list.rows.length ? (
                 d.list.rows.map((r, i) => (
-                  <View key={r.visitId} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderColor: "rgba(255,244,236,0.1)" }}>
-                    <GT size={13} c={glass.soft} style={{ width: 42, fontVariant: ["tabular-nums"] }}>
+                  <View key={r.visitId} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderColor: glass.veil(0.1) }}>
+                    <GT size={14} c={glass.soft} style={{ width: 42, fontVariant: ["tabular-nums"] }}>
                       {r.time}
                     </GT>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <GT size={14} w="semibold" numberOfLines={1}>
                         {r.name}
                       </GT>
-                      <GT size={12} c={glass.soft} numberOfLines={1}>
+                      <GT size={13} c={glass.soft} numberOfLines={1}>
                         {r.services}
                       </GT>
                     </View>
@@ -352,7 +315,7 @@ export function StylistEarnings({ id }: { id: string }) {
                       <GT size={14} w="bold" style={{ fontVariant: ["tabular-nums"] }}>
                         {inr(r.amount)}
                       </GT>
-                      <GT size={10} w="semibold" c={glass.soft} style={{ letterSpacing: 0.6, textTransform: "uppercase" }}>
+                      <GT size={11} w="semibold" c={glass.soft} style={{ letterSpacing: 0.6, textTransform: "uppercase" }}>
                         {r.method}
                       </GT>
                     </View>
@@ -366,12 +329,12 @@ export function StylistEarnings({ id }: { id: string }) {
             ) : (
               <>
                 {d.list.rows.map((r, i) => (
-                  <View key={r.label} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderColor: "rgba(255,244,236,0.1)" }}>
+                  <View key={r.label} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderColor: glass.veil(0.1) }}>
                     <View style={{ flex: 1 }}>
                       <GT size={14} w="semibold">
                         {r.label}
                       </GT>
-                      <GT size={12} c={glass.soft}>
+                      <GT size={13} c={glass.soft}>
                         {r.closed ? "Closed" : `${r.customers} customer${r.customers === 1 ? "" : "s"}`}
                       </GT>
                     </View>
@@ -386,7 +349,7 @@ export function StylistEarnings({ id }: { id: string }) {
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                       {d.topServices.map((t) => (
                         <View key={t} style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: glass.card2 }}>
-                          <GT size={11.5} c={glass.soft}>
+                          <GT size={12.5} c={glass.soft}>
                             {t}
                           </GT>
                         </View>
@@ -398,134 +361,73 @@ export function StylistEarnings({ id }: { id: string }) {
             )}
           </GlassCard>
         </Animated.View>
-      </ScrollView>
-    </Backdrop>
+    </GlassScreen>
   );
 }
 
-/** The stylist's line: gold, drawn left to right; closed days, upcoming weeks, last month and averages marked. */
-function LineChart({ s, animate }: { s: LineSeries; animate: boolean }) {
+/**
+ * One stylist's days, weeks or months in dots, on the same scale: this one bright, the others at half
+ * strength, and last month beside each week. Every amount is written over its dots; with 12 months
+ * only the best one and this one are.
+ */
+function StylistDots({ s }: { s: LineSeries }) {
   const { w, onLayout } = useWidth();
-  const draw = useSharedValue(animate ? 0 : 1);
-  useEffect(() => {
-    if (animate) draw.value = withDelay(120, withTiming(1, { duration: 1200, easing: Easing.bezier(0.16, 1, 0.3, 1) }));
-  }, [animate, draw]);
-  const H = 150;
-  const padL = 10;
-  const padR = 12;
-  const top = 26;
-  const bot = 120;
+  const ROWS = 11;
   const n = s.vals.length;
-  const nums = [...s.vals, ...(s.ghost ?? [])].filter((x): x is number => x !== null);
-  const hi = Math.max(1, ...nums) * 1.14;
-  const X = (i: number) => padL + (i * (w - padL - padR)) / Math.max(1, n - 1);
-  const Y = (x: number) => bot - (x / hi) * (bot - top);
-  const runs: number[][] = [];
-  let cur: number[] = [];
-  s.vals.forEach((x, i) => {
-    if (x === null) {
-      if (cur.length) runs.push(cur);
-      cur = [];
-    } else cur.push(i);
-  });
-  if (cur.length) runs.push(cur);
-  const pathOf = (r: number[]) => r.map((i, k) => `${k ? "L" : "M"}${X(i).toFixed(1)} ${Y(s.vals[i]!).toFixed(1)}`).join(" ");
-  const lenOf = (r: number[]) => r.slice(1).reduce((acc, i, k) => acc + Math.hypot(X(i) - X(r[k]), Y(s.vals[i]!) - Y(s.vals[r[k]]!)), 0) + 1;
-  const total = runs.reduce((a, r) => a + lenOf(r), 0);
-  const dense = n > 8;
-  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: total * (1 - draw.value) }));
-  const head = s.ghost ? null : s.avg !== null ? `avg ${shortInr(Math.round(s.avg / 50) * 50)} / ${s.unit}` : null;
-  // A point's value label is dropped when it would sit on the "so far" label next to it.
-  const crowded = (i: number) => {
-    const xi = s.vals[i];
-    const xj = s.vals[s.partial];
-    return Math.abs(i - s.partial) === 1 && xi !== null && xj != null && Math.abs(Y(xi) - Y(xj)) < 22;
-  };
-  const lastLabel = (i: number) => (i === n - 1 ? "end" : i === 0 ? "start" : "middle");
-
+  const slot = w / n;
+  const pair = !!s.ghost;
+  const cols = Math.max(1, Math.min(pair ? 2 : 4, Math.floor((slot - 12) / (pair ? 18 : 9))));
+  const top = Math.max(1, ...[...s.vals, ...(s.ghost ?? [])].map((x) => x ?? 0));
+  const h = ROWS * 9 + 6;
+  const rows = (v: number) => (v > 0 ? Math.max(1, Math.round((v / top) * ROWS)) : 0);
+  const say = (v: number | null, i: number) => (v === null ? (s.closed.includes(i) ? "closed" : "to come") : inr(v));
+  const block = (key: string, v: number, x0: number, strong: boolean) => (
+    <G key={key} opacity={strong ? 1 : 0.5}>
+      {Array.from({ length: Math.max(1, rows(v)) * cols }, (_, d) => (
+        <Circle key={d} cx={x0 + (d % cols) * 9} cy={h - 4 - Math.floor(d / cols) * 9} r={rows(v) ? (strong ? 2.5 : 2.2) : 1.1} fill={glass.cream} />
+      ))}
+    </G>
+  );
   return (
-    <View style={{ marginTop: 8 }}>
+    <View style={{ marginTop: 10, gap: 8 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-        <Label>{s.title}</Label>
-        {s.ghost ? (
-          <GT size={12} c={glass.soft}>
-            <GT size={12} c={glass.gold2}>
-              ━
-            </GT>{" "}
-            This month{"  "}
-            <GT size={12} c="rgba(255,248,241,0.5)">
-              ┅
-            </GT>{" "}
-            {s.ghostName}
-          </GT>
-        ) : head ? (
-          <GT size={12} c={glass.soft}>
-            {head}
-          </GT>
-        ) : null}
+        <GT size={18.5}>{s.title}</GT>
+        <GT size={14} c={glass.soft}>
+          {pair ? `${s.ghostName} beside it, paler` : s.avg !== null ? `avg ${shortInr(Math.round(s.avg / 50) * 50)} / ${s.unit}` : ""}
+        </GT>
       </View>
-      <View onLayout={onLayout} style={{ height: H, marginTop: 4 }} accessible accessibilityLabel={`${s.title}: ${s.labels.map((l, i) => `${l} ${s.vals[i] === null ? (s.closed.includes(i) ? "closed" : "to come") : inr(s.vals[i]!)}`).join(", ")}`}>
+      <View onLayout={onLayout} style={{ height: h + 50 }} accessible accessibilityLabel={`${s.title}: ${s.labels.map((l, i) => `${l} ${say(s.vals[i], i)}${pair ? `, ${s.ghostName} ${say(s.ghost![i], -1)}` : ""}`).join("; ")}`}>
         {w ? (
-          <Svg width={w} height={H}>
-            <Defs>
-              <SvgGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={glass.gold} stopOpacity={0.38} />
-                <Stop offset="1" stopColor={glass.gold} stopOpacity={0} />
-              </SvgGradient>
-            </Defs>
-            <Line x1={padL} x2={w - padR} y1={bot} y2={bot} stroke="rgba(255,244,236,0.12)" />
-            {s.avg !== null && !s.ghost ? <Line x1={padL} x2={w - padR} y1={Y(s.avg)} y2={Y(s.avg)} stroke="rgba(255,248,241,0.35)" strokeDasharray="3 4" /> : null}
-            {s.ghost ? (
-              <>
-                <Path d={s.ghost.map((x, i) => (x === null ? "" : `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(x).toFixed(1)}`)).join(" ")} fill="none" stroke="rgba(255,248,241,0.45)" strokeWidth={1.5} strokeDasharray="3 4" />
-                {s.ghost.map((x, i) => (x === null ? null : <Circle key={`g${i}`} cx={X(i)} cy={Y(x)} r={2} fill="rgba(255,248,241,0.5)" />))}
-              </>
-            ) : null}
-            {runs.map((r) => (r.length > 1 ? <Path key={`a${r[0]}`} d={`${pathOf(r)} L${X(r[r.length - 1])} ${bot} L${X(r[0])} ${bot} Z`} fill="url(#fill)" /> : null))}
-            {runs.map((r) => (
-              <AnimatedPath key={`p${r[0]}`} d={pathOf(r)} fill="none" stroke={glass.gold2} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={`${total} ${total}`} animatedProps={lineProps} />
-            ))}
-            {s.closed.map((ci) =>
-              ci > 0 && ci < n - 1 && s.vals[ci - 1] !== null && s.vals[ci + 1] !== null ? <Path key={`c${ci}`} d={`M${X(ci - 1)} ${Y(s.vals[ci - 1]!)} L${X(ci + 1)} ${Y(s.vals[ci + 1]!)}`} stroke="rgba(245,201,160,0.35)" strokeWidth={1.4} strokeDasharray="2 4" fill="none" /> : null,
-            )}
-            {s.vals.map((x, i) => {
-              const last = i === s.partial;
-              const isClosed = s.closed.includes(i);
-              const future = x === null && !isClosed;
-              const labelFill = last ? glass.gold2 : future ? "rgba(255,248,241,0.3)" : "rgba(255,248,241,0.5)";
+          <>
+            <Svg width={w} height={h} style={{ position: "absolute", top: 24 }}>
+              {s.vals.map((v, i) => {
+                const span = (cols - 1) * 9;
+                const mid = i * slot + slot / 2;
+                const g = s.ghost?.[i];
+                return (
+                  <G key={i}>
+                    {g != null ? block(`g${i}`, g, mid - span - 6, false) : null}
+                    {v !== null ? block(`v${i}`, v, pair ? mid + 6 : mid - span / 2, i === s.partial) : null}
+                  </G>
+                );
+              })}
+            </Svg>
+            {s.vals.map((v, i) => {
+              const now = i === s.partial;
+              const text = v === null ? (s.closed.includes(i) ? "Closed" : "") : n <= 8 || now || i === s.best ? shortInr(v) : "";
+              const up = Math.max(v ? rows(v) : 1, s.ghost?.[i] ? rows(s.ghost[i]!) : 0);
               return (
-                <G key={`d${i}`}>
-                  {isClosed ? (
-                    <>
-                      <Circle cx={X(i)} cy={bot} r={3} fill="none" stroke="rgba(255,248,241,0.45)" />
-                      <SvgText x={X(i)} y={bot - 8} textAnchor="middle" fontSize={9} fontFamily={FONT} fill="rgba(255,248,241,0.5)">
-                        Closed
-                      </SvgText>
-                    </>
-                  ) : future ? (
-                    <Circle cx={X(i)} cy={bot} r={2.4} fill="none" stroke="rgba(255,248,241,0.25)" strokeDasharray="1.5 1.5" />
-                  ) : (
-                    <>
-                      <Circle cx={X(i)} cy={Y(x!)} r={last ? 4.6 : dense ? 2.2 : 2.8} fill={last ? glass.cream : glass.gold} stroke="#3a2620" strokeWidth={1.2} />
-                      {(!dense && !crowded(i)) || last ? (
-                        <SvgText x={X(i)} y={Math.max(10, Y(x!) - (last ? 10 : 7))} textAnchor={lastLabel(i)} fontSize={last ? 10.5 : 9} fontFamily={last ? urbanist.bold : FONT} fill={last ? glass.gold2 : "rgba(255,248,241,0.7)"}>
-                          {`${shortInr(x!)}${last ? " so far" : ""}`}
-                        </SvgText>
-                      ) : null}
-                    </>
-                  )}
-                  <SvgText x={X(i)} y={H - 6} textAnchor={lastLabel(i)} fontSize={9.5} fontFamily={FONT} fill={labelFill}>
+                <View key={i} style={{ position: "absolute", left: i * slot - 8, width: slot + 16, top: 0, height: h + 50, alignItems: "center" }} pointerEvents="none">
+                  <GT size={13} c={now ? glass.cream : glass.soft} style={{ position: "absolute", top: 24 + h - 4 - (v === null ? 1 : up) * 9 - 15 }} numberOfLines={1}>
+                    {text}
+                  </GT>
+                  <GT size={12.5} w={now ? "bold" : "medium"} c={now ? glass.cream : glass.soft} style={{ position: "absolute", bottom: 0 }} numberOfLines={1}>
                     {s.labels[i]}
-                  </SvgText>
-                </G>
+                  </GT>
+                </View>
               );
             })}
-            {dense && s.best !== null && s.best !== s.partial ? (
-              <SvgText x={X(s.best)} y={Y(s.vals[s.best]!) - 8} textAnchor="middle" fontSize={9.5} fontFamily={urbanist.bold} fill="rgba(255,248,241,0.85)">
-                {`best ${shortInr(s.vals[s.best]!)}`}
-              </SvgText>
-            ) : null}
-          </Svg>
+          </>
         ) : null}
       </View>
     </View>

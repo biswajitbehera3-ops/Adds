@@ -1,6 +1,7 @@
 {
   "_readme": "One file per salon. Fill every field before go-live: the app's Privacy & terms screen, the WhatsApp templates and the legal pack (npm run legal) all read from here. Values in [brackets] are placeholders and block a release.",
   "salonName": "Salon",
+  "look": "ember",
   "business": {
     "legalName": "[Salon legal name]",
     "address": "[Full shop address, city, PIN]",
@@ -8,7 +9,11 @@
     "gstin": "",
     "phone": "[Salon phone]",
     "email": "[Salon email]",
-    "grievance": { "name": "[Owner name]", "phone": "[Owner phone]", "email": "[Owner email]" }
+    "grievance": {
+      "name": "[Owner name]",
+      "phone": "[Owner phone]",
+      "email": "[Owner email]"
+    }
   },
   "legal": {
     "noticeVersion": "2026-10-15",

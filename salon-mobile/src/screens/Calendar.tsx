@@ -1,6 +1,6 @@
 /**
  * Calendar (BUILD-SPEC 4.10, 5.1, 5.8). Opens on the month: every day with bookings has a
- * gold ring filled to how booked it is, a warm glow and its count. Tapping a day folds the
+ * ring filled to how booked it is and its count. Tapping a day folds the
  * month into that week's strip and opens the day as a timeline (one column, or one per
  * stylist for the whole salon). "+ Book" opens the booking sheet; tapping a booking opens
  * its card with Arrived, No-show, Cancel, Call and WhatsApp.
@@ -13,7 +13,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   Easing,
   FadeIn,
@@ -32,7 +31,8 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 import { BookSheet } from "../components/BookSheet";
-import { drawer, easeOut, GhostButton, GlassCard, GlassSheet, GoldButton, GT, StatusChip } from "../components/glass";
+import { Backdrop, drawer, easeOut, GhostButton, GlassSheet, GoldButton, GT, StatusChip } from "../components/glass";
+import { BigCard, Figure, Title, TopBar } from "../components/parts";
 import { Press } from "../components/Press";
 import { useToast } from "../components/Toast";
 import config from "../config/salon";
@@ -43,7 +43,7 @@ import { istDate } from "../domain/rules";
 import { commit, sessionActor, useData } from "../domain/store";
 import { inr } from "../format";
 import { useNav } from "../nav/Navigator";
-import { glass } from "../theme/tokens";
+import { glass, GUTTER } from "../theme/tokens";
 import { DOCK_SPACE, StaffDock, useStaffTabs } from "../nav/StaffTabs";
 import { useCurrentStaff } from "./Attendance";
 
@@ -168,37 +168,22 @@ export function Calendar() {
   const dayTitle = (sel === today ? "Today, " : "") + C.WEEKDAYS[C.dayOfWeek(sel)].slice(0, 3) + " " + C.dayNum(sel);
 
   return (
-    <View style={{ flex: 1, backgroundColor: glass.deep }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <LinearGradient colors={[glass.glow, glass.mid, glass.deep]} locations={[0, 0.42, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.6, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={{ flex: 1, paddingTop: insets.top + 8, paddingHorizontal: 18, gap: 12 }}>
-        <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
-          <View style={{ flexShrink: 1 }}>
-            {view === "day" ? (
-              <Pressable onPress={closeDay} accessibilityRole="button" accessibilityLabel={`Back to ${C.monthName(sel.slice(0, 7))}`} hitSlop={10}>
-                <GT size={13.5} w="bold" c={glass.gold2}>
-                  ‹ {C.monthName(sel.slice(0, 7))}
+    <Backdrop>
+      <View style={{ flex: 1, paddingTop: insets.top + 8, paddingHorizontal: GUTTER, gap: 12 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {view === "day" ? <TopBar back={C.monthName(sel.slice(0, 7))} onBack={closeDay} /> : tabs ? <TopBar role={me?.chair} /> : <TopBar back="Back" onBack={nav.pop} />}
+        <Animated.View key={view === "day" ? sel : "cal"} entering={reduced ? undefined : FadeIn.duration(240)}>
+          <Title
+            right={
+              <Press onPress={() => setBooking({ day: view === "day" ? sel : today })} accessibilityLabel="Book an appointment" style={{ height: 44, borderRadius: 22, backgroundColor: glass.action, paddingHorizontal: 19, justifyContent: "center" }}>
+                <GT size={16} w="bold" c={glass.ink}>
+                  + Book
                 </GT>
-              </Pressable>
-            ) : (
-              <Pressable onPress={tabs ? undefined : nav.pop} disabled={!!tabs} accessibilityRole={tabs ? "text" : "button"} accessibilityLabel={tabs ? undefined : "Back"} hitSlop={10}>
-                <GT size={13.5} w="semibold" c={glass.soft}>
-                  {tabs ? "" : "‹ "}
-                  {C.WEEKDAYS[C.dayOfWeek(today)]} {C.dayNum(today)} {C.MONTHS[Number(today.slice(5, 7)) - 1].slice(0, 3)}
-                </GT>
-              </Pressable>
-            )}
-            <Animated.View key={view === "day" ? sel : "cal"} entering={reduced ? undefined : FadeIn.duration(240)}>
-              <GT size={28} w="heavy" accessibilityRole="header" style={{ lineHeight: 34, letterSpacing: -0.3 }}>
-                {view === "day" ? dayTitle : me ? "My calendar" : "Calendar"}
-              </GT>
-            </Animated.View>
-          </View>
-          <Press onPress={() => setBooking({ day: view === "day" ? sel : today })} accessibilityLabel="Book an appointment" style={{ backgroundColor: glass.gold, borderRadius: 999, paddingHorizontal: 15, paddingVertical: 9 }}>
-            <GT size={14} w="heavy" c={glass.ink}>
-              + Book
-            </GT>
-          </Press>
-        </View>
+              </Press>
+            }
+          >
+            {view === "day" ? dayTitle : me ? "My calendar" : "Calendar"}
+          </Title>
+        </Animated.View>
 
         <View style={{ flex: 1 }}>
           {view === "month" ? (
@@ -208,7 +193,7 @@ export function Calendar() {
               today={today}
               loads={loads}
               fold={fold}
-              width={width - 36}
+              width={width - GUTTER * 2}
               sweep={sweep && !reduced}
               dir={dir}
               mode={mode}
@@ -228,7 +213,7 @@ export function Calendar() {
               mode={mode}
               meId={me?.id ?? null}
               loads={weekLoads}
-              width={width - 36}
+              width={width - GUTTER * 2}
               fresh={fresh}
               onPick={goDay}
               onOpen={setOpenId}
@@ -242,7 +227,7 @@ export function Calendar() {
       <StaffDock />
       <BookingCard id={openId} meId={me?.id ?? null} onClose={() => setOpenId(null)} />
       <BookSheet open={!!booking} day={booking?.day ?? today} time={booking?.time} top={insets.top + 30} onClose={() => setBooking(null)} onBooked={onBooked} />
-    </View>
+    </Backdrop>
   );
 }
 
@@ -293,7 +278,7 @@ function MonthView({
   const selRow = selIn ? pos(sel).row : 0;
   const rowTop = GRID_TOP + selRow * (CELL + GAP);
 
-  // The gold pill glides between days.
+  // The chosen day's frame glides between days.
   const px = useSharedValue(selIn ? pos(sel).x : 0);
   const py = useSharedValue(selIn ? pos(sel).y : 0);
   const first = useRef(true);
@@ -324,18 +309,18 @@ function MonthView({
 
   return (
     <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 40 + bottom }} showsVerticalScrollIndicator={false} scrollEnabled>
-      <Animated.View style={[{ overflow: "hidden", borderRadius: 22, backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line }, card]}>
+      <Animated.View style={[{ overflow: "hidden", borderRadius: 24, backgroundColor: glass.card, borderWidth: 1, borderColor: glass.veil(0.14) }, card]}>
         <Animated.View style={[{ padding: PAD }, inner]}>
           <Animated.View style={[{ height: BAR, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }, fades]}>
             <RoundButton label="‹" a11y="Previous month" onPress={() => onMonth(-1)} />
-            <GT size={15.5} w="bold" style={{ marginTop: 6 }}>
+            <GT size={17} style={{ marginTop: 5 }}>
               {C.monthName(month)}
             </GT>
             <RoundButton label="›" a11y="Next month" onPress={() => onMonth(1)} />
           </Animated.View>
           <Animated.View style={[{ height: HEADS, flexDirection: "row", gap: GAP }, fades]}>
             {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-              <GT key={i} size={11} w="bold" c={glass.faint} style={{ width: cw, textAlign: "center" }}>
+              <GT key={i} size={13} c={glass.soft} style={{ width: cw, textAlign: "center" }}>
                 {d}
               </GT>
             ))}
@@ -345,7 +330,7 @@ function MonthView({
             entering={reduced || !dir ? undefined : (dir > 0 ? FadeInRight : FadeInLeft).duration(280)}
             style={{ height: grid.rows * CELL + (grid.rows - 1) * GAP }}
           >
-            {selIn ? <Animated.View pointerEvents="none" style={[{ position: "absolute", width: cw, height: CELL, borderRadius: 13, backgroundColor: glass.gold }, pill]} /> : null}
+            {selIn ? <Animated.View pointerEvents="none" style={[{ position: "absolute", width: cw, height: CELL, borderRadius: 14, backgroundColor: glass.veil(0.2), borderWidth: 1.5, borderColor: glass.chosenLine }, pill]} /> : null}
             {grid.days.map((day) => {
               const p = pos(day);
               const l = loads[day];
@@ -377,8 +362,8 @@ function MonthView({
       <Animated.View style={below}>
         <TodayCard data={data} today={today} staffId={staffId} mode={mode} onOpen={() => onPick(today)} />
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 16, marginTop: 12 }}>
-          <Legend swatch={<View style={{ width: 12, height: 12, borderRadius: 4, borderWidth: 1.5, borderColor: glass.gold2 }} />} label="Today" />
-          <Legend swatch={<View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: glass.gold }} />} label="Selected" />
+          <Legend swatch={<View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: glass.cream }} />} label="Today" />
+          <Legend swatch={<View style={{ width: 13, height: 13, borderRadius: 4, borderWidth: 1.5, borderColor: glass.chosenLine, backgroundColor: glass.veil(0.2) }} />} label="Chosen" />
           <Legend swatch={<MiniRing />} label="Ring = how booked" />
         </View>
       </Animated.View>
@@ -388,8 +373,8 @@ function MonthView({
 
 function RoundButton({ label, a11y, onPress }: { label: string; a11y: string; onPress: () => void }) {
   return (
-    <Press onPress={onPress} accessibilityLabel={a11y} hitSlop={6} style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line }}>
-      <GT size={17} w="bold" style={{ marginTop: -2 }}>
+    <Press onPress={onPress} accessibilityLabel={a11y} hitSlop={6} style={{ width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: glass.round }}>
+      <GT size={19} style={{ marginTop: -2 }}>
         {label}
       </GT>
     </Press>
@@ -400,7 +385,7 @@ function Legend({ swatch, label }: { swatch: React.ReactNode; label: string }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
       {swatch}
-      <GT size={11.5} c={glass.faint}>
+      <GT size={13} c={glass.soft}>
         {label}
       </GT>
     </View>
@@ -410,7 +395,7 @@ function Legend({ swatch, label }: { swatch: React.ReactNode; label: string }) {
 function MiniRing() {
   return (
     <Svg width={12} height={12} viewBox="0 0 12 12">
-      <Circle cx={6} cy={6} r={4.6} stroke="rgba(255,244,236,0.18)" strokeWidth={2} fill="none" />
+      <Circle cx={6} cy={6} r={4.6} stroke={glass.veil(0.18)} strokeWidth={2} fill="none" />
       <Circle cx={6} cy={6} r={4.6} stroke={glass.gold2} strokeWidth={2} fill="none" strokeDasharray={`${2 * Math.PI * 4.6}`} strokeDashoffset={2 * Math.PI * 4.6 * 0.35} transform="rotate(-90 6 6)" />
     </Svg>
   );
@@ -459,11 +444,9 @@ function DayCell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
   const ring = useAnimatedProps(() => ({ strokeDashoffset: CIRC * (1 - p.value) }));
-  const glow = useAnimatedStyle(() => ({ opacity: load ? Math.min(1, p.value / load) : 0, transform: [{ scale: 0.7 + 0.3 * Math.min(1, load ? p.value / load : 1) }] }));
   const hide = useAnimatedStyle(() => ({ opacity: inRow ? 1 : interpolate(fold.value, [0, 0.45], [1, 0], "clamp") }));
   const full = load >= 0.75;
-  const fg = isSel ? glass.ink : closed ? glass.faint : glass.cream;
-  const stroke = isSel ? glass.ink : full ? glass.gold : glass.gold2;
+  const fg = closed ? glass.faint : glass.cream;
 
   return (
     <Animated.View style={[{ position: "absolute", left: x, top: y, width: w, height: CELL }, hide]}>
@@ -472,37 +455,37 @@ function DayCell({
         accessibilityRole="button"
         accessibilityState={{ selected: isSel }}
         accessibilityLabel={`${C.shortDay(day)}${closed ? ", closed" : leave ? ", you're on leave" : `, ${count} booking${count === 1 ? "" : "s"}, ${Math.round(load * 100)}% booked`}`}
-        style={{ flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 13, borderWidth: isToday && !isSel ? 1.5 : 0, borderColor: glass.gold2, opacity: closed ? 0.45 : 1 }}
+        style={{ flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 14, opacity: closed ? 0.5 : 1 }}
       >
-        {leave && !isSel ? <View pointerEvents="none" style={{ position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 11, backgroundColor: "#9FB8E6" }} /> : null}
-        {count && !isSel ? (
-          <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 12, backgroundColor: `rgba(228,166,123,${(0.06 + load * 0.5).toFixed(3)})` }, glow]} />
-        ) : null}
+        {leave && !isSel ? <View pointerEvents="none" style={{ position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 11, backgroundColor: glass.dotLeave }} /> : null}
         {!closed && !leave ? (
           <Svg width={34} height={34} style={{ position: "absolute" }} pointerEvents="none">
-            <Circle cx={17} cy={17} r={R} stroke={isSel ? "rgba(42,26,18,0.22)" : "rgba(255,244,236,0.09)"} strokeWidth={2.4} fill="none" />
-            <AnimatedCircle cx={17} cy={17} r={R} stroke={stroke} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC}`} animatedProps={ring} transform="rotate(-90 17 17)" />
+            <Circle cx={17} cy={17} r={R} stroke={glass.veil(0.14)} strokeWidth={2.2} fill="none" />
+            <AnimatedCircle cx={17} cy={17} r={R} stroke={glass.gold2} strokeWidth={2.2} fill="none" strokeLinecap="round" strokeDasharray={`${CIRC}`} animatedProps={ring} transform="rotate(-90 17 17)" />
           </Svg>
         ) : null}
-        <GT size={15} w={isSel || leave ? "heavy" : "semibold"} c={leave && !isSel ? glass.ink : fg} style={{ fontVariant: ["tabular-nums"], marginTop: leave ? -6 : 0 }}>
+        <GT size={15} w={isSel || leave ? "bold" : "medium"} c={leave && !isSel ? glass.ink : fg} style={{ fontVariant: ["tabular-nums"], marginTop: leave ? -6 : 0 }}>
           {C.dayNum(day)}
         </GT>
         {leave ? (
-          <GT size={8.5} w="heavy" c={glass.ink} style={{ position: "absolute", bottom: 5, letterSpacing: 0.3 }}>
-            LEAVE
+          <GT size={10} w="bold" c={isSel ? glass.cream : glass.ink} style={{ position: "absolute", bottom: 4 }}>
+            Leave
           </GT>
         ) : null}
         {count && !leave ? (
-          <View style={{ position: "absolute", top: 0, right: 1, paddingHorizontal: 3, borderRadius: 999, backgroundColor: full && !isSel ? glass.gold : "transparent" }}>
-            <GT size={9.5} w="heavy" c={isSel || full ? glass.ink : glass.gold2} style={{ lineHeight: 13 }}>
+          <View style={{ position: "absolute", top: -1, right: 0, minWidth: 15, height: 15, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: full ? glass.badge : glass.sheet }}>
+            <GT size={10.5} w="bold" c={full ? glass.badgeInk : glass.cream} style={{ lineHeight: 14 }}>
               {count}
             </GT>
           </View>
         ) : null}
+        {isToday && !leave ? <View pointerEvents="none" style={{ position: "absolute", bottom: 8, width: 4, height: 4, borderRadius: 2, backgroundColor: glass.cream }} /> : null}
       </Pressable>
     </Animated.View>
   );
 }
+
+const STATE_NOTE: Record<C.BookingState, string> = { booked: "", late: " · late", inchair: " · in the chair", done: "", noshow: "" };
 
 function TodayCard({ data, today, staffId, mode, onOpen }: { data: ReturnType<typeof useData>; today: string; staffId: string | null; mode: Mode; onOpen: () => void }) {
   const reduced = useReducedMotion();
@@ -517,60 +500,36 @@ function TodayCard({ data, today, staffId, mode, onOpen }: { data: ReturnType<ty
   }, [load, reduced, bar]);
   const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: bar.value }] }));
   return (
-    <Press onPress={onOpen} accessibilityLabel={`Today: ${all.length} bookings, ${left.length} left. Open today's timeline`} scaleTo={0.985}>
-      <GlassCard style={{ padding: 14, gap: 10 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-          <GT size={16} w="heavy">
-            Today · {C.WEEKDAYS[C.dayOfWeek(today)].slice(0, 3)} {C.dayNum(today)}
-          </GT>
-          <GT size={12.5} c={glass.soft}>
-            {all.length} bookings · {left.length} left
-          </GT>
-        </View>
-        {next ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 10, borderRadius: 14, backgroundColor: "rgba(26,18,16,0.4)", borderWidth: 1, borderColor: glass.line }}>
-            <View>
-              <GT size={15} w="heavy" style={{ fontVariant: ["tabular-nums"] }}>
-                {C.clock(next.time).time}
-              </GT>
-              <GT size={11} w="bold" c={glass.faint}>
-                {C.clock(next.time).ampm}
-              </GT>
-            </View>
-            <View style={{ flex: 1 }}>
-              <GT size={14.5} w="bold" numberOfLines={1}>
-                {next.customerName}
-              </GT>
-              <GT size={12} c={glass.soft} numberOfLines={1}>
-                {next.serviceNames.join(" + ")}
-                {mode === "all" && next.stylistName ? ` · ${next.stylistName.split(" ")[0]}` : ""}
-              </GT>
-            </View>
-            <StatusChip state={C.bookingState(data, next, now)} />
-          </View>
-        ) : (
-          <GT size={13} c={glass.soft}>
-            {C.isClosed(today) ? "The salon is closed today." : "Nothing left today."}
-          </GT>
-        )}
-        <View style={{ height: 6, borderRadius: 6, backgroundColor: "rgba(255,244,236,0.1)", overflow: "hidden" }}>
-          <Animated.View style={[{ height: 6, borderRadius: 6, backgroundColor: glass.gold, transformOrigin: "left" }, fill]} />
-        </View>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: -4 }}>
-          <GT size={12} c={glass.soft}>
-            {mode === "all" ? "Salon" : "Your day"} is {Math.round(load * 100)}% booked
-          </GT>
-          <GT size={12} c={glass.soft}>
-            {C.clock(config.appointments.open).time}
-            {C.clock(config.appointments.open).ampm.toLowerCase()} – {C.clock(config.appointments.close).time}
-            {C.clock(config.appointments.close).ampm.toLowerCase()}
+    <BigCard
+      tone="hot"
+      icon="calendar"
+      onPress={onOpen}
+      a11y={`Today: ${all.length} bookings, ${left.length} left. ${next ? `Next: ${next.customerName} at ${C.clock(next.time).time}. ` : ""}Open today's timeline`}
+      label={next ? `Next: ${next.customerName}, ${C.clock(next.time).time} ${C.clock(next.time).ampm}` : C.isClosed(today) ? "The salon is closed today" : "Nothing left today"}
+      note={next ? `${next.serviceNames.join(" + ")}${mode === "all" && next.stylistName ? ` · ${next.stylistName.split(" ")[0]}` : ""}${STATE_NOTE[C.bookingState(data, next, now)]}` : "Tap to see the day"}
+      figure={
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+          <Figure value={left.length} size={52} />
+          <GT size={14} c={glass.soft} style={{ marginBottom: 9 }}>
+            left of {all.length} today
           </GT>
         </View>
-        <GT size={13} w="heavy" c={glass.gold2}>
-          Open today's timeline →
+      }
+    >
+      <View style={{ height: 6, borderRadius: 6, backgroundColor: glass.veil(0.2), overflow: "hidden", marginTop: 12 }}>
+        <Animated.View style={[{ height: 6, borderRadius: 6, backgroundColor: glass.gold, transformOrigin: "left" }, fill]} />
+      </View>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 5 }}>
+        <GT size={13.5} c={glass.soft}>
+          {mode === "all" ? "Salon" : "Your day"} is {Math.round(load * 100)}% booked
         </GT>
-      </GlassCard>
-    </Press>
+        <GT size={13.5} c={glass.soft}>
+          {C.clock(config.appointments.open).time}
+          {C.clock(config.appointments.open).ampm.toLowerCase()} to {C.clock(config.appointments.close).time}
+          {C.clock(config.appointments.close).ampm.toLowerCase()}
+        </GT>
+      </View>
+    </BigCard>
   );
 }
 
@@ -630,8 +589,8 @@ function DayView({
   return (
     <View style={{ flex: 1, gap: 12 }}>
       <GestureDetector gesture={stripPan}>
-        <View style={{ height: BAND, padding: 6, borderRadius: 22, backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line, flexDirection: "row" }}>
-          <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 6, left: 6, width: cell, bottom: 6, borderRadius: 14, backgroundColor: glass.gold }, pill]} />
+        <View style={{ height: BAND, padding: 6, borderRadius: 24, backgroundColor: glass.card, borderWidth: 1, borderColor: glass.veil(0.14), flexDirection: "row" }}>
+          <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 6, left: 6, width: cell, bottom: 6, borderRadius: 18, backgroundColor: glass.veil(0.2), borderWidth: 1.5, borderColor: glass.chosenLine }, pill]} />
           <Animated.View key={weekKey} entering={reduced || !dir ? undefined : (dir > 0 ? FadeInRight : FadeInLeft).duration(280)} style={{ flexDirection: "row", flex: 1 }}>
             {week.map((d, i) => {
               const closed = C.isClosed(d);
@@ -644,15 +603,15 @@ function DayView({
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={`${C.shortDay(d)}${closed ? ", closed" : `, ${loads[d]?.count ?? 0} bookings`}`}
-                  style={{ width: cell, alignItems: "center", justifyContent: "center", gap: 1, opacity: closed ? 0.4 : 1 }}
+                  style={{ width: cell, alignItems: "center", justifyContent: "center", gap: 1, opacity: closed ? 0.5 : 1 }}
                 >
-                  <GT size={11} w="bold" c={on ? glass.ink : glass.faint}>
+                  <GT size={13} c={glass.soft}>
                     {C.WEEKDAYS[C.dayOfWeek(d)][0]}
                   </GT>
-                  <GT size={17} w="bold" c={on ? glass.ink : d === today ? glass.gold2 : glass.cream} style={{ fontVariant: ["tabular-nums"] }}>
+                  <GT size={17} w={on || d === today ? "bold" : "medium"} style={{ fontVariant: ["tabular-nums"] }}>
                     {C.dayNum(d)}
                   </GT>
-                  <LoadBar load={closed ? 0 : l} on={on} delay={i * 40} />
+                  <LoadBar load={closed ? 0 : l} delay={i * 40} />
                 </Pressable>
               );
             })}
@@ -664,7 +623,7 @@ function DayView({
   );
 }
 
-function LoadBar({ load, on, delay }: { load: number; on: boolean; delay: number }) {
+function LoadBar({ load, delay }: { load: number; delay: number }) {
   const reduced = useReducedMotion();
   const s = useSharedValue(reduced ? load : 0);
   useEffect(() => {
@@ -672,8 +631,8 @@ function LoadBar({ load, on, delay }: { load: number; on: boolean; delay: number
   }, [load, reduced, delay, s]);
   const st = useAnimatedStyle(() => ({ transform: [{ scaleX: s.value }] }));
   return (
-    <View style={{ width: 22, height: 3, borderRadius: 3, marginTop: 2, overflow: "hidden", backgroundColor: on ? "rgba(42,26,18,0.2)" : "rgba(255,244,236,0.12)" }}>
-      <Animated.View style={[{ height: 3, borderRadius: 3, backgroundColor: on ? glass.ink : glass.gold2, transformOrigin: "left" }, st]} />
+    <View style={{ width: 22, height: 3, borderRadius: 3, marginTop: 2, overflow: "hidden", backgroundColor: glass.veil(0.2) }}>
+      <Animated.View style={[{ height: 3, borderRadius: 3, backgroundColor: glass.gold2, transformOrigin: "left" }, st]} />
     </View>
   );
 }
@@ -721,6 +680,7 @@ function Timeline({
   const now = new Date();
   const nowMin = C.salonMinutesNow(now);
   const list = E.appointmentsOn(data, day).filter((a) => a.status !== "CANCELLED" && (mode === "all" || a.staffId === meId));
+  const inNow = mode === "me" && list.some((a) => C.minutesOf(a.time) <= nowMin && nowMin <= C.minutesOf(a.time) + a.minutes);
   const myLeave = meId ? E.leaveOn(data, meId, day) : null;
   const stylists = data.staff.filter((s) => s.active);
   const cols: { id: string | null; name: string; initial: string; color: string }[] =
@@ -763,20 +723,20 @@ function Timeline({
   const body = (
     <View style={{ width: wide ? gutter + colW * cols.length : width, flex: 1 }}>
       {mode === "all" ? (
-        <View style={{ flexDirection: "row", paddingLeft: gutter, paddingVertical: 8, backgroundColor: "rgba(40,25,20,0.6)", borderTopLeftRadius: 22, borderTopRightRadius: wide ? 0 : 22 }}>
+        <View style={{ flexDirection: "row", paddingLeft: gutter, paddingVertical: 8, backgroundColor: glass.shade(0.6), borderTopLeftRadius: 22, borderTopRightRadius: wide ? 0 : 22 }}>
           {cols.map((c) => (
             <View key={c.id ?? "any"} style={{ width: colW, alignItems: "center", gap: 3 }}>
               <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.color, alignItems: "center", justifyContent: "center" }}>
-                <GT size={12} w="heavy" c={glass.ink}>
+                <GT size={13} w="bold" c={glass.ink}>
                   {c.initial}
                 </GT>
               </View>
-              <GT size={11.5} w="bold" c={c.id === meId ? glass.gold2 : glass.soft}>
+              <GT size={13} c={glass.cream}>
                 {c.name}
               </GT>
               {c.id && E.leaveOn(data, c.id, day) ? (
-                <GT size={9.5} w="heavy" c="#9FB8E6">
-                  ON LEAVE
+                <GT size={11.5} c={glass.leave}>
+                  On leave
                 </GT>
               ) : null}
             </View>
@@ -789,8 +749,8 @@ function Timeline({
           {Array.from({ length: (CLOSE_MIN - OPEN_MIN) / 60 + 1 }, (_, i) => {
             const h = OPEN_MIN / 60 + i;
             return (
-              <View key={h} pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: TL_TOP + i * PX, borderTopWidth: 1, borderColor: "rgba(255,244,236,0.08)" }}>
-                <GT size={11} w="bold" c={glass.faint} style={{ position: "absolute", left: 0, top: -8, width: 40, textAlign: "right" }}>
+              <View key={h} pointerEvents="none" style={{ position: "absolute", left: gutter, right: 0, top: TL_TOP + i * PX, borderTopWidth: 1, borderColor: glass.hair }}>
+                <GT size={13} c={glass.soft} style={{ position: "absolute", left: -gutter, top: -9, width: 40, textAlign: "right" }}>
                   {((h + 11) % 12) + 1}
                   {h < 12 ? "a" : "p"}
                 </GT>
@@ -798,22 +758,28 @@ function Timeline({
             );
           })}
           {mode === "me" && myLeave && !C.isClosed(day) ? (
-            <View style={{ position: "absolute", left: gutter, right: 10, top: TL_TOP + 40, padding: 14, borderRadius: 18, backgroundColor: "rgba(159,184,230,0.16)", borderWidth: 1, borderColor: "rgba(159,184,230,0.45)", gap: 2 }}>
-              <GT size={16} w="heavy">
+            <View style={{ position: "absolute", left: gutter, right: 10, top: TL_TOP + 40, padding: 14, borderRadius: 18, backgroundColor: glass.tint(0.16), borderWidth: 1, borderColor: glass.goldA(0.45), gap: 2 }}>
+              <GT size={17}>
                 You're on leave
               </GT>
-              <GT size={12.5} c={glass.soft}>
+              <GT size={13.5} c={glass.soft}>
                 {({ CASUAL: "Casual", SICK: "Sick", OTHER: "Other" } as const)[myLeave.type]} · approved by the owner{myLeave.bookings === "REASSIGNED" ? " · your bookings were moved" : ""}. Nobody can book you today.
               </GT>
             </View>
           ) : C.isClosed(day) ? (
-            <GT size={14} c={glass.faint} style={{ position: "absolute", left: gutter, right: 10, top: TL_TOP + 60, textAlign: "center" }}>
+            <GT size={15} c={glass.soft} style={{ position: "absolute", left: gutter, right: 10, top: TL_TOP + 60, textAlign: "center" }}>
               Closed. {C.WEEKDAYS[C.dayOfWeek(day)]} is the weekly off.
             </GT>
           ) : !list.length ? (
-            <GT size={14} c={glass.faint} style={{ position: "absolute", left: gutter, right: 10, top: TL_TOP + 60, textAlign: "center" }}>
+            <GT size={15} c={glass.soft} style={{ position: "absolute", left: gutter, right: 10, top: TL_TOP + 60, textAlign: "center" }}>
               No bookings yet.{mode === "me" ? " Tap a time to book." : ""}
             </GT>
+          ) : null}
+          {day === today && nowMin >= OPEN_MIN && nowMin <= CLOSE_MIN ? (
+            // Behind the bookings, and never through the words of the one happening now.
+            <View pointerEvents="none" style={[{ position: "absolute", left: 42, top: yOf(nowMin), height: 2, backgroundColor: glass.gold2 }, inNow ? { width: gutter - 38 } : { right: 0 }]}>
+              <View style={{ position: "absolute", left: -5, top: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: glass.gold2 }} />
+            </View>
           ) : null}
           {list.map((a) => {
             const col = mode === "me" ? 0 : cols.findIndex((c) => c.id === a.staffId);
@@ -836,11 +802,6 @@ function Timeline({
               />
             );
           })}
-          {day === today && nowMin >= OPEN_MIN && nowMin <= CLOSE_MIN ? (
-            <View pointerEvents="none" style={{ position: "absolute", left: 42, right: 0, top: yOf(nowMin), height: 2, backgroundColor: glass.gold2 }}>
-              <View style={{ position: "absolute", left: -5, top: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: glass.gold2 }} />
-            </View>
-          ) : null}
         </Animated.View>
       </ScrollView>
     </View>
@@ -848,7 +809,7 @@ function Timeline({
 
   return (
     <GestureDetector gesture={pan}>
-      <View style={{ flex: 1, borderTopLeftRadius: 22, borderTopRightRadius: 22, backgroundColor: glass.card, borderWidth: 1, borderBottomWidth: 0, borderColor: glass.line, overflow: "hidden" }}>
+      <View style={{ flex: 1, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: glass.card, borderWidth: 1, borderBottomWidth: 0, borderColor: glass.veil(0.14), overflow: "hidden" }}>
         {wide ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
             {body}
@@ -889,8 +850,8 @@ function Block({
     if (fresh) halo.value = withDelay(400, withTiming(0, { duration: 1600, easing: easeOut }));
   }, [fresh, halo]);
   const haloStyle = useAnimatedStyle(() => ({ opacity: halo.value }));
-  const bg = state === "done" || state === "noshow" ? "rgba(255,244,236,0.06)" : state === "inchair" ? "rgba(228,166,123,0.34)" : "rgba(228,166,123,0.18)";
-  const edge = state === "done" || state === "noshow" ? "rgba(255,248,241,0.25)" : state === "late" ? glass.late : accent;
+  const bg = state === "done" || state === "noshow" ? glass.veil(0.06) : state === "inchair" ? glass.cards.hot.colors[1] : glass.shade(0.5);
+  const edge = state === "done" || state === "noshow" ? glass.veil(0.25) : state === "late" ? glass.dotLate : state === "inchair" ? glass.cream : accent;
   const dim = state === "done" || state === "noshow";
   const t = C.clock(a.time);
   return (
@@ -902,11 +863,11 @@ function Block({
         accessibilityLabel={`${t.time} ${t.ampm}, ${a.customerName}, ${a.serviceNames.join(" and ")}${a.stylistName ? ` with ${a.stylistName}` : ""}, ${state}`}
         style={{ flex: 1, borderRadius: 12, backgroundColor: bg, borderLeftWidth: 3, borderLeftColor: edge, paddingHorizontal: 9, paddingVertical: 5, overflow: "hidden" }}
       >
-        <GT size={13.5} w="bold" c={dim ? glass.faint : glass.cream} numberOfLines={1} style={{ paddingRight: showChip ? 70 : 0 }}>
+        <GT size={15} c={dim ? glass.faint : glass.cream} numberOfLines={1} style={{ paddingRight: showChip ? 70 : 0 }}>
           {a.customerName}
         </GT>
         {height > 34 ? (
-          <GT size={11.5} c={dim ? glass.faint : glass.soft} numberOfLines={1}>
+          <GT size={13} c={dim ? glass.faint : glass.soft} numberOfLines={1}>
             {t.time} · {a.serviceNames.join(" + ")}
           </GT>
         ) : null}
@@ -958,7 +919,7 @@ function BookingCard({ id, meId, onClose }: { id: string | null; meId: string | 
             <GT size={22} w="heavy">
               {a.customerName}
             </GT>
-            <GT size={13.5} c={glass.soft}>
+            <GT size={14.5} c={glass.soft}>
               {a.serviceNames.join(" + ")} · {a.minutes} min · {a.stylistName ? `with ${a.stylistName.split(" ")[0]}` : "anyone free"}
             </GT>
           </View>
@@ -970,7 +931,7 @@ function BookingCard({ id, meId, onClose }: { id: string | null; meId: string | 
           <Fact label="Bill" value={inr(price)} />
         </View>
         {a.note ? (
-          <GT size={13} c={glass.soft}>
+          <GT size={14} c={glass.soft}>
             “{a.note}”
           </GT>
         ) : null}
@@ -1014,7 +975,7 @@ function BookingCard({ id, meId, onClose }: { id: string | null; meId: string | 
           </View>
         ) : null}
         {a.status === "BOOKED" && !isToday ? (
-          <GT size={12} c={glass.faint} style={{ textAlign: "center" }}>
+          <GT size={14} c={glass.soft} style={{ textAlign: "center" }}>
             Arrived opens on the day.
           </GT>
         ) : null}
@@ -1031,10 +992,10 @@ function BookingCard({ id, meId, onClose }: { id: string | null; meId: string | 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1, padding: 10, borderRadius: 14, backgroundColor: glass.card, borderWidth: 1, borderColor: glass.line }}>
-      <GT size={11} w="bold" c={glass.faint}>
+      <GT size={13} c={glass.soft}>
         {label}
       </GT>
-      <GT size={15} w="heavy" numberOfLines={1}>
+      <GT size={15.5} numberOfLines={1}>
         {value}
       </GT>
     </View>

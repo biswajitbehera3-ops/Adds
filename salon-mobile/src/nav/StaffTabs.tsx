@@ -1,5 +1,5 @@
 /**
- * The stylist's bottom bar (BUILD-SPEC 4.9): Home · Customers · gold + (customer walked in) ·
+ * The stylist's bottom bar (BUILD-SPEC 4.9): Home · Customers · white + (customer walked in) ·
  * Calendar · Profile. Each tab stays mounted once opened, so switching back keeps its place.
  * Tab switches are instant on purpose: staff switch tabs all day (MOTION.md, frequency rule).
  * Each tab screen draws the dock itself, under its own sheets, so a sheet always covers it.
@@ -77,19 +77,19 @@ export function StaffDock() {
         accessibilityState={{ selected: on }}
         accessibilityLabel={`${label}${badge ? `, ${badge} new` : ""}`}
         scaleTo={0.94}
-        style={{ flex: 1, alignItems: "center", gap: 3, paddingVertical: 7, borderRadius: 16, backgroundColor: on ? glass.gold : "transparent" }}
+        style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 1 }}
       >
-        <View>
-          <Icon name={icon} color={on ? glass.ink : glass.soft} size={20} />
+        <View style={{ width: 50, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: on ? glass.dockOn : "transparent" }}>
+          <Icon name={icon} color={glass.cream} size={21} strokeWidth={1.45} />
           {badge ? (
-            <View style={{ position: "absolute", top: -5, right: -11, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#F08C6A", alignItems: "center", justifyContent: "center" }}>
-              <GT size={10} w="heavy" c="#2a1210">
+            <View style={{ position: "absolute", top: -3, right: 2, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: glass.badge, alignItems: "center", justifyContent: "center" }}>
+              <GT size={10.5} w="bold" c={glass.badgeInk}>
                 {badge > 99 ? "99+" : badge}
               </GT>
             </View>
           ) : null}
         </View>
-        <GT size={10.5} w={on ? "heavy" : "semibold"} c={on ? glass.ink : glass.soft}>
+        <GT size={11.5} w={on ? "bold" : "medium"} c={on ? glass.cream : glass.soft} numberOfLines={1}>
           {label}
         </GT>
       </Press>
@@ -98,18 +98,18 @@ export function StaffDock() {
   return (
     <View
       accessibilityRole="tablist"
-      style={{ position: "absolute", left: 14, right: 14, bottom: insets.bottom + 12, flexDirection: "row", alignItems: "flex-end", padding: 7, borderRadius: 24, backgroundColor: "rgba(38,22,17,0.94)", borderWidth: 1, borderColor: glass.line, shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}
+      style={{ position: "absolute", left: 11, right: 11, bottom: Math.max(insets.bottom, 12), height: 62, flexDirection: "row", alignItems: "stretch", paddingHorizontal: 6, borderRadius: 31, backgroundColor: glass.dock, shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 }}
     >
       {item("home", "home", "Home")}
       {item("customers", "customers", "Customers", toRemind)}
-      <View style={{ flex: 1, alignItems: "center" }}>
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <Press
           onPress={() => nav.push({ name: "counter" })}
           accessibilityLabel="Customer walked in: enter their mobile number"
           scaleTo={0.92}
-          style={{ width: 54, height: 54, marginTop: -28, borderRadius: 27, backgroundColor: glass.gold, alignItems: "center", justifyContent: "center", borderWidth: 6, borderColor: "rgba(38,22,17,0.94)" }}
+          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: glass.action, alignItems: "center", justifyContent: "center" }}
         >
-          <Icon name="plus" color={glass.ink} size={24} strokeWidth={2.6} />
+          <Icon name="plus" color={glass.ink} size={23} strokeWidth={1.7} />
         </Press>
       </View>
       {item("calendar", "calendar", "Calendar")}

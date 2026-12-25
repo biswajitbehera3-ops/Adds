@@ -1,6 +1,6 @@
 /**
- * The receipt's PAID stamp (motion P5), brown glass: a gold ring with "PAID" drops in large
- * and tilted, lands with a short weighted settle felt as a haptic, and a faint gold ring
+ * The receipt's PAID stamp (motion P5), drawn in the skin's accent: a ring with "PAID" drops in large
+ * and tilted, lands with a short weighted settle felt as a haptic, and a faint ring
  * spreads from the impact. Reduce Motion shows it already set.
  */
 import * as Haptics from "expo-haptics";
@@ -31,8 +31,8 @@ export function Stamp({ size = 92 }: { size?: number }) {
   return (
     <View style={{ width: size + 20, height: size + 20, alignItems: "center", justifyContent: "center" }} accessible accessibilityLabel="Paid">
       <Animated.View pointerEvents="none" style={[{ position: "absolute", width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: glass.gold }, ink]} />
-      <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, borderWidth: size * 0.09, borderColor: glass.gold, alignItems: "center", justifyContent: "center" }, seal]}>
-        <GT size={size * 0.22} w="heavy" c={glass.gold} style={{ letterSpacing: 3 }}>
+      <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, borderWidth: size * 0.05, borderColor: glass.gold, alignItems: "center", justifyContent: "center" }, seal]}>
+        <GT size={size * 0.215} w="bold" c={glass.gold} style={{ letterSpacing: 3, marginLeft: 3 }}>
           PAID
         </GT>
       </Animated.View>

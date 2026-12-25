@@ -80,7 +80,7 @@ function P({ children }: { children: string }) {
 function Bullet({ children }: { children: string }) {
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
-      <GT size={14} c={glass.gold2} accessibilityElementsHidden importantForAccessibility="no">
+      <GT size={14} c={glass.soft} accessibilityElementsHidden importantForAccessibility="no">
         •
       </GT>
       <GT size={14} c={glass.soft} style={{ flex: 1, lineHeight: 20 }}>
@@ -92,11 +92,11 @@ function Bullet({ children }: { children: string }) {
 
 function Line({ k, v }: { k: string; v: string }) {
   return (
-    <GlassCard style={{ flexDirection: "row", gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14 }}>
-      <GT size={12.5} c={glass.faint} style={{ width: 76 }}>
+    <GlassCard style={{ flexDirection: "row", gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 18 }}>
+      <GT size={14} c={glass.soft} style={{ width: 76 }}>
         {k}
       </GT>
-      <GT size={14} w="bold" style={{ flex: 1 }} selectable>
+      <GT size={14.5} style={{ flex: 1 }} selectable>
         {v}
       </GT>
     </GlassCard>
@@ -112,7 +112,7 @@ function LinkRow({ label, url }: { label: string; url: string }) {
       accessibilityLabel={real ? label : `${label}, not set up yet`}
       style={{ minHeight: 44, justifyContent: "center" }}
     >
-      <GT size={14.5} w="bold" c={real ? glass.gold2 : glass.faint} style={real ? { textDecorationLine: "underline" } : undefined}>
+      <GT size={14.5} w="bold" c={real ? glass.cream : glass.faint} style={real ? { textDecorationLine: "underline" } : undefined}>
         {real ? label : `${label} (link not set yet)`}
       </GT>
     </Pressable>

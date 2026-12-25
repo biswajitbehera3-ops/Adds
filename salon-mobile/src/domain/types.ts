@@ -39,6 +39,13 @@ export type VisitStatus = "OPEN" | "PAID" | "VOID" | "LEFT";
 /** A service not in the salon's list ("Other"): needs the owner's approval before payment. */
 export type VisitExtra = { name: string; price: number; approvedAt: string | null };
 
+/** What kind of service it is, shown as a small tag so staff see at a glance what a customer comes for. */
+export const SERVICE_TYPES = ["Hair", "Skin", "Beard", "Colour", "Spa", "Nails", "Make-up", "Other"] as const;
+export type ServiceType = (typeof SERVICE_TYPES)[number];
+
+/** One line of a bill as it was charged: the name and price that day, whatever the price list says later. */
+export type BillLine = { id: string | null; kind: "service" | "addon" | "other"; name: string; price: number; type: ServiceType };
+
 export type Visit = {
   id: string;
   customerId: string;
@@ -64,6 +71,8 @@ export type Visit = {
   leftBy?: string | null;
   /** "Other" services typed in at the counter. */
   extras?: VisitExtra[];
+  /** The bill's lines, saved at payment. Absent on bills made before 25 Dec 2026: their line prices are today's. */
+  lines?: BillLine[];
   /** Set when the customer confirmed a wallet spend above the salon's limit with a WhatsApp code. */
   walletCodeAt?: string | null;
 };
@@ -238,8 +247,8 @@ export type ClockWatch = {
   hold: { from: string; to: string } | null;
 };
 
-export type CatalogService = { id: string; name: string; price: number; cycleDays: number; minutes: number; active?: boolean };
-export type CatalogAddOn = { id: string; name: string; price: number; suggestWith: string[]; active?: boolean };
+export type CatalogService = { id: string; name: string; price: number; cycleDays: number; minutes: number; active?: boolean; type?: ServiceType };
+export type CatalogAddOn = { id: string; name: string; price: number; suggestWith: string[]; active?: boolean; type?: ServiceType };
 export type Catalog = { services: CatalogService[]; addOns: CatalogAddOn[] };
 
 export type CheckSettings = {
@@ -247,6 +256,8 @@ export type CheckSettings = {
   walletCodeAbove: number;
   /** Referral rewards one customer can earn in a calendar month. */
   referralMonthlyLimit: number;
+  /** "Suggest today" on the walk-in card; absent = on. */
+  suggest?: boolean;
 };
 
 export type DayClosing = {

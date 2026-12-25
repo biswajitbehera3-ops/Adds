@@ -4,6 +4,7 @@
  */
 import config, { type SalonConfig } from "../config/salon";
 import { UserError } from "./errors";
+import { SERVICE_TYPES, type ServiceType } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -115,3 +116,18 @@ export function isLate(checkInAt: Date | string, cfg: SalonConfig = config, shif
 export function renderTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? vars[k] : m));
 }
+
+/** A first guess at what kind of service a name is; the owner can change it in Services & prices. */
+export function guessType(name: string): ServiceType {
+  const n = name.toLowerCase();
+  if (/colou?r|highlight|balayage|root touch/.test(n)) return "Colour";
+  if (/beard|shav|moustache/.test(n)) return "Beard";
+  if (/facial|clean-?\s?up|bleach|tan\b|face|skin|threading|wax/.test(n)) return "Skin";
+  if (/nail|manicure|pedicure/.test(n)) return "Nails";
+  if (/make-?\s?up|bridal/.test(n)) return "Make-up";
+  if (/hair|cut\b|keratin|smooth|straight|blow|wash|styling/.test(n)) return "Hair";
+  if (/massage|spa\b/.test(n)) return "Spa";
+  return "Other";
+}
+
+export const typeOf = (x: { name: string; type?: ServiceType }): ServiceType => (x.type && SERVICE_TYPES.includes(x.type) ? x.type : guessType(x.name));
