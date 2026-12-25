@@ -1,0 +1,6 @@
+{
+  "_readme": "The neutral demo salon. A real salon's logo goes in salons/<name>/private/brand.json (see metro.config.js).",
+  "video": true,
+  "mark": null,
+  "word": null
+}

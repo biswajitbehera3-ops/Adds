@@ -1,0 +1,100 @@
+{
+  "_readme": "Mirror Unisex Salon, Bhubaneswar: preview build only. Everything in [brackets] comes from the owner before go-live. Haircut, hair spa, keratin and party make-up prices are the ones the salon publishes; beard trim, hair colour, facial and add-on prices, minutes, due-back days, hours and stylists are samples to confirm.",
+  "salonName": "Mirror",
+  "look": "ember",
+  "business": {
+    "legalName": "[Salon legal name]",
+    "address": "[Full shop address, city, PIN]",
+    "city": "Bhubaneswar",
+    "gstin": "",
+    "phone": "[Salon phone]",
+    "email": "[Salon email]",
+    "grievance": {
+      "name": "[Owner name]",
+      "phone": "[Owner phone]",
+      "email": "[Owner email]"
+    }
+  },
+  "legal": {
+    "noticeVersion": "2026-10-15",
+    "effectiveDate": "[Go-live date]",
+    "privacyUrl": "[https://… privacy policy page]",
+    "termsUrl": "[https://… terms page]",
+    "providerName": "[Your business name]",
+    "providerAddress": "[Your address]",
+    "providerGstin": "",
+    "providerEmail": "[Your support email]",
+    "providerPhone": "[Your support phone]",
+    "cloudProvider": "[Cloud provider]",
+    "cloudRegion": "India (Mumbai)"
+  },
+  "contract": {
+    "setupFee": "[setup fee]",
+    "monthlyFee": "[monthly fee]",
+    "supportHours": "[support hours]",
+    "deliveryDays": 14
+  },
+  "retention": {
+    "inactiveCustomerDays": 1095,
+    "attendancePhotoDays": 365,
+    "reminderLogDays": 365
+  },
+  "services": [
+    {
+      "id": "haircut",
+      "name": "Haircut",
+      "price": 300,
+      "cycleDays": 30,
+      "minutes": 30,
+      "type": "Hair"
+    },
+    {
+      "id": "beard",
+      "name": "Beard trim",
+      "price": 150,
+      "cycleDays": 14,
+      "minutes": 15,
+      "type": "Beard"
+    },
+    {
+      "id": "hair-spa",
+      "name": "Hair spa",
+      "price": 1200,
+      "cycleDays": 60,
+      "minutes": 60,
+      "type": "Hair"
+    },
+    {
+      "id": "keratin",
+      "name": "Keratin",
+      "price": 3500,
+      "cycleDays": 120,
+      "minutes": 120,
+      "type": "Hair"
+    },
+    {
+      "id": "hair-colour",
+      "name": "Hair colour",
+      "price": 1200,
+      "cycleDays": 45,
+      "minutes": 90,
+      "type": "Colour"
+    },
+    {
+      "id": "facial",
+      "name": "Facial",
+      "price": 900,
+      "cycleDays": 30,
+      "minutes": 45,
+      "type": "Skin"
+    },
+    {
+      "id": "party-makeup",
+      "name": "Party make-up",
+      "price": 2500,
+      "cycleDays": 180,
+      "minutes": 60,
+      "type": "Make-up"
+    }
+  ]
+}
